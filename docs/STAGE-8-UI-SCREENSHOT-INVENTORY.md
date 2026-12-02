@@ -44,6 +44,13 @@ Captured by `e2e/stage8-departments.spec.ts` (desktop/mobile) during execution; 
 
 Enrollment/removal notifications are email/queue features without a new screen; no screenshot required.
 
+## Stage 8G — `docs/evidence/stage-8/8g/`
+
+| File                     | View                      | Purpose                                       |
+| ------------------------ | ------------------------- | --------------------------------------------- |
+| `monitoring-desktop.png` | Badge Issuance Monitoring | Cards, filters, required-badge table, exports |
+| `monitoring-mobile.png`  | Monitoring (mobile)       | Responsive monitoring layout                  |
+
 ## Pending
 
-8G–8H screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.
+8H route-by-route screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

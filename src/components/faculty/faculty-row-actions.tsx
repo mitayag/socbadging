@@ -107,7 +107,7 @@ export function FacultyRowActions({
         className="text-button"
         href={`/faculty/${encodeURIComponent(faculty.id)}/delegation`}
       >
-        <ShieldCheck aria-hidden="true" size={16} /> Roles
+        <ShieldCheck aria-hidden="true" size={16} /> Manage Roles & Permissions
       </Link>
       <button
         aria-label={`Edit ${faculty.name}`}

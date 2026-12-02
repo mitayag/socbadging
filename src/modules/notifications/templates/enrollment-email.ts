@@ -17,6 +17,7 @@ export function renderEnrollmentEmail(input: {
   portalUrl: string;
   activationUrl?: string;
   activationExpiresAt?: Date;
+  activationPending?: boolean;
   supportContact?: string;
   institutionName?: string;
 }): RenderedEmail {
@@ -50,7 +51,9 @@ export function renderEnrollmentEmail(input: {
       ? `Activate your student account: ${activationUrl}\nThis link expires on ${formatDate(
           input.activationExpiresAt ?? input.effectiveAt,
         )} and can be used once.`
-      : `Sign in to the Student Portal with your existing account: ${portalUrl}\nIf you cannot access it, use the Forgot Password recovery process on the student sign-in page or contact support.`
+      : input.activationPending
+        ? `An activation email was already sent for this account. Check your inbox for the latest link. If it expired or is unavailable, use the Student Portal recovery process or contact support: ${portalUrl}`
+        : `Sign in to the Student Portal with your existing account: ${portalUrl}\nIf you cannot access it, use the Forgot Password recovery process on the student sign-in page or contact support.`
     : `You can still sign in to the Student Portal: ${portalUrl}\nYour account, earned badges and credential records are retained.`;
   const accessHtml = welcome
     ? activationUrl
@@ -59,9 +62,13 @@ export function renderEnrollmentEmail(input: {
         )}</strong> and can be used once.</p><p><a href="${escapeHtml(
           activationUrl,
         )}">Activate student account</a></p>`
-      : `<p>Sign in to the Student Portal with your existing account.</p><p><a href="${escapeHtml(
-          portalUrl,
-        )}">Open Student Portal</a></p><p>If you cannot access it, use the Forgot Password recovery process on the student sign-in page or contact support.</p>`
+      : input.activationPending
+        ? `<p>An activation email was already sent for this account. Check your inbox for the latest link. If it expired or is unavailable, use the Student Portal recovery process or contact support.</p><p><a href="${escapeHtml(
+            portalUrl,
+          )}">Open Student Portal</a></p>`
+        : `<p>Sign in to the Student Portal with your existing account.</p><p><a href="${escapeHtml(
+            portalUrl,
+          )}">Open Student Portal</a></p><p>If you cannot access it, use the Forgot Password recovery process on the student sign-in page or contact support.</p>`
     : `<p>Your access to <strong>${escapeHtml(course)}</strong> ends on <strong>${escapeHtml(
         formatDate(input.effectiveAt),
       )}</strong>. Your account, earned badges, credentials and public verification links are not deleted.</p><p><a href="${escapeHtml(

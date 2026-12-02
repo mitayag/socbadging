@@ -312,6 +312,49 @@ describe("enrollment notifications", () => {
     expect(sent.some((text) => text.includes("Activate your student account"))).toBe(true);
   });
 
+  it("preserves a still-valid activation link after ambiguous SMTP failure", async () => {
+    const student = await addStudent(faculty, classId, {
+      studentNumber: `S8F-${suffix}-005`,
+      firstName: "Ambiguous",
+      lastName: "Delivery",
+      email: `s8f-ambiguous-${suffix}@example.test`,
+    });
+    extraStudentIds.push(student.id);
+    await processEnrollmentNotifications(
+      prisma,
+      {
+        send: async () => {
+          throw Object.assign(new Error("timeout"), { code: "ETIMEDOUT" });
+        },
+      },
+      config,
+    );
+    const failed = await prisma.enrollmentNotification.findFirstOrThrow({
+      where: { studentId: student.id, type: "STUDENT_WELCOME" },
+    });
+    const tokenId = failed.activationTokenId;
+    expect(tokenId).toBeTruthy();
+    const sent: string[] = [];
+    await processEnrollmentNotifications(
+      prisma,
+      {
+        send: async ({ email }) => {
+          sent.push(email.text);
+          return { messageId: "ambiguous-retry" };
+        },
+      },
+      config,
+      new Date(Date.now() + 2 * 60 * 60 * 1000),
+    );
+    const retried = await prisma.enrollmentNotification.findUniqueOrThrow({
+      where: { id: failed.id },
+    });
+    expect(retried.status).toBe("SENT");
+    expect(retried.activationTokenId).toBe(tokenId);
+    expect(await prisma.studentToken.count({ where: { studentId: student.id } })).toBe(1);
+    expect(sent.some((text) => text.includes("already sent"))).toBe(true);
+  });
+
   it("delivers queued notices through the worker without storing raw activation tokens", async () => {
     await setEnrollmentStatus(faculty, classId, studentId, "REMOVED");
     await addStudent(faculty, classId, {

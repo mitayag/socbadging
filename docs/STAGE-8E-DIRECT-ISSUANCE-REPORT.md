@@ -28,7 +28,7 @@ No migration. Uses existing classes, enrollments, badge templates, issuances, no
 | ----------------------------------------- | -------------------------- |
 | Format / lint / typecheck                 | PASS                       |
 | Unit                                      | **932 passed / 127 files** |
-| Integration (MariaDB)                     | **181 passed / 29 files**  |
+| Integration (MariaDB)                     | **184 passed / 30 files**  |
 | E2E direct issuance UI (desktop + mobile) | **2 passed**               |
 | Production build                          | PASS                       |
 

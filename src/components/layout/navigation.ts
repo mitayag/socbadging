@@ -33,6 +33,12 @@ const dashboard: NavigationItem = {
 const adminItems: NavigationItem[] = [
   { label: "Course Catalog", href: "/catalog", icon: BookMarked, phase: "available" },
   { label: "Badge Library", href: "/library", icon: Library, phase: "available" },
+  {
+    label: "Badge Issuance Monitoring",
+    href: "/monitoring",
+    icon: ClipboardList,
+    phase: "available",
+  },
   { label: "Departments", href: "/departments", icon: Building2, phase: "available" },
   {
     label: "Roles & Permissions",
@@ -92,6 +98,12 @@ export function getNavigationItems(role: Role): NavigationItem[] {
         classes,
         issuedBadges,
         { label: "Badge Library", href: "/library", icon: Library, phase: "available" },
+        {
+          label: "Badge Issuance Monitoring",
+          href: "/monitoring",
+          icon: ClipboardList,
+          phase: "available",
+        },
         { label: "Faculty Support", href: "/faculty-support", icon: LifeBuoy, phase: "available" },
         profile,
       ];

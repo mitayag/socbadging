@@ -14,17 +14,19 @@ export function RecordPagination({
   pagination,
   previousHref,
   nextHref,
+  recordLabel = "record",
 }: {
   label: string;
   pagination: RecordPaginationState;
+  recordLabel?: string;
   previousHref?: string;
   nextHref?: string;
 }) {
   return (
     <div className="dashboard-record-footer">
       <p className="dashboard-record-meta" role="status">
-        Page {pagination.page} of {pagination.totalPages} ·{" "}
-        {pagination.total.toLocaleString("en-PH")} record{pagination.total === 1 ? "" : "s"}
+        {pagination.total.toLocaleString("en-PH")} {recordLabel}
+        {pagination.total === 1 ? "" : "s"} · Page {pagination.page} of {pagination.totalPages}
       </p>
       <nav aria-label={label} className="dashboard-record-pager">
         {previousHref ? (

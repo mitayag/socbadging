@@ -10,6 +10,7 @@ describe("getNavigationItems", () => {
       "Issued Badges",
       "Course Catalog",
       "Badge Library",
+      "Badge Issuance Monitoring",
       "Departments",
       "Roles & Permissions",
       "Faculty Support",
@@ -27,6 +28,7 @@ describe("getNavigationItems", () => {
       "Classes",
       "Issued Badges",
       "Badge Library",
+      "Badge Issuance Monitoring",
       "Faculty Support",
       "My Profile",
     ]);

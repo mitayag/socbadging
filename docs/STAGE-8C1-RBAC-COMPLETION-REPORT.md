@@ -57,7 +57,7 @@ Migration `20261202110000_stage8c1_resource_scopes` (local 26 migrations):
 | --------------------------------------- | ----------------------------------------------------- |
 | Format / lint / typecheck               | PASS                                                  |
 | Unit                                    | **932 passed / 127 files**                            |
-| Integration (MariaDB, 26 migrations)    | **181 passed / 29 files**                             |
+| Integration (MariaDB, 26 migrations)    | **184 passed / 30 files**                             |
 | E2E roles/delegation (desktop + mobile) | **6 passed**                                          |
 | E2E departments (desktop + mobile)      | 4 passed                                              |
 | Production build                        | PASS                                                  |

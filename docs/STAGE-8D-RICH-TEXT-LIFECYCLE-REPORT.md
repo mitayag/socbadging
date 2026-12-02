@@ -43,7 +43,7 @@ No Stage 8D migration. Rich text uses existing `description`, `competencies`, `a
 | -------------------------------------------------------- | -------------------------- |
 | Format / lint / typecheck                                | PASS                       |
 | Unit                                                     | **932 passed / 127 files** |
-| Integration (MariaDB)                                    | **181 passed / 29 files**  |
+| Integration (MariaDB)                                    | **184 passed / 30 files**  |
 | E2E Stage 8D rich text/draft deletion (desktop + mobile) | **2 passed**               |
 | Existing Stage 7 shared-badge E2E regression             | **4 passed**               |
 | Production build                                         | PASS                       |

@@ -3587,3 +3587,46 @@ textarea:disabled {
   white-space: nowrap;
   width: 1px;
 }
+
+.monitoring-filters {
+  margin-block: 1rem 0.35rem;
+}
+.monitoring-cards {
+  margin-top: 1rem;
+}
+.monitoring-reason-form {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+}
+.monitoring-reason-form select {
+  min-width: 8rem;
+}
+.monitoring-table td,
+.monitoring-table th {
+  vertical-align: top;
+}
+
+.faculty-result-meta {
+  margin: 12px 0 10px;
+}
+.filters {
+  margin-block: 12px 14px;
+}
+.data-table-scroll {
+  margin-block: 12px 14px;
+}
+.dashboard-record-footer {
+  margin-top: 6px;
+  padding-top: 10px;
+}
+.table-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 14px 0 10px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}

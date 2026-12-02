@@ -199,6 +199,7 @@ async function deliverEnrollmentNotification(
 
   let activationUrl: string | undefined;
   let activationExpiresAt: Date | undefined;
+  let activationPending = false;
   if (row.type === "STUDENT_WELCOME") {
     const decision = await prisma.$transaction(async (tx) => {
       const [locked] = await tx.$queryRaw<
@@ -235,6 +236,18 @@ async function deliverEnrollmentNotification(
           };
         }
         if (row.activationTokenId) {
+          const prior = await tx.studentToken.findUnique({
+            where: { id: row.activationTokenId },
+            select: { id: true, usedAt: true, expiresAt: true },
+          });
+          if (
+            prior &&
+            prior.usedAt === null &&
+            prior.expiresAt > now &&
+            row.lastErrorCategory !== "PERMANENT"
+          ) {
+            return { kind: "none" as const, reason: "pending_activation" };
+          }
           await tx.studentToken.updateMany({
             where: { id: row.activationTokenId, studentId: locked.id, usedAt: null },
             data: { usedAt: now },
@@ -287,6 +300,18 @@ async function deliverEnrollmentNotification(
         return { kind: "fail" as const, code: "ACCOUNT_NOT_ACTIVE", category: "PERMANENT" };
       }
       if (row.activationTokenId) {
+        const prior = await tx.studentToken.findUnique({
+          where: { id: row.activationTokenId },
+          select: { id: true, usedAt: true, expiresAt: true },
+        });
+        if (
+          prior &&
+          prior.usedAt === null &&
+          prior.expiresAt > now &&
+          row.lastErrorCategory !== "PERMANENT"
+        ) {
+          return { kind: "none" as const, reason: "pending_activation" };
+        }
         await tx.studentToken.updateMany({
           where: { id: row.activationTokenId, studentId: locked.id, usedAt: null },
           data: { usedAt: now },
@@ -333,6 +358,9 @@ async function deliverEnrollmentNotification(
       await failNotification(prisma, row.id, decision.code, decision.category, now);
       return "degraded";
     }
+    if (decision.kind === "none" && decision.reason === "pending_activation") {
+      activationPending = true;
+    }
     if (decision.kind === "activation") {
       activationUrl = new URL(
         `/student/activate/${encodeURIComponent(decision.token)}`,
@@ -366,6 +394,7 @@ async function deliverEnrollmentNotification(
     portalUrl: row.portalUrl,
     ...(activationUrl ? { activationUrl } : {}),
     ...(activationExpiresAt ? { activationExpiresAt } : {}),
+    ...(activationPending ? { activationPending } : {}),
     ...(supportContact ? { supportContact } : {}),
   });
 

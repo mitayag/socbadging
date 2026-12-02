@@ -128,6 +128,15 @@ enum StudentLoginStatus {
   UNKNOWN
 }
 
+enum NonIssuanceReasonCategory {
+  NOT_ELIGIBLE
+  EXEMPT
+  INCOMPLETE
+  TRANSFER
+  WITHDRAWN
+  OTHER
+}
+
 enum NotificationDeliveryStatus {
   PENDING
   PROCESSING
@@ -192,41 +201,43 @@ enum RecipientSuppressionStatus {
 }
 
 model User {
-  id                      String                   @id @default(cuid())
+  id                      String                        @id @default(cuid())
   name                    String
-  email                   String                   @unique @db.VarChar(191)
-  normalizedEmail         String                   @unique @map("normalized_email") @db.VarChar(191)
-  emailVerified           DateTime?                @map("email_verified")
-  image                   String?                  @db.Text
-  passwordHash            String                   @map("password_hash") @db.VarChar(255)
+  email                   String                        @unique @db.VarChar(191)
+  normalizedEmail         String                        @unique @map("normalized_email") @db.VarChar(191)
+  emailVerified           DateTime?                     @map("email_verified")
+  image                   String?                       @db.Text
+  passwordHash            String                        @map("password_hash") @db.VarChar(255)
   role                    Role
-  status                  UserStatus               @default(ACTIVE)
-  sessionVersion          Int                      @default(0) @map("session_version")
-  mustChangePassword      Boolean                  @default(false) @map("must_change_password")
-  lastLoginAt             DateTime?                @map("last_login_at")
-  deletedAt               DateTime?                @map("deleted_at")
-  createdAt               DateTime                 @default(now()) @map("created_at")
-  updatedAt               DateTime                 @updatedAt @map("updated_at")
+  status                  UserStatus                    @default(ACTIVE)
+  sessionVersion          Int                           @default(0) @map("session_version")
+  mustChangePassword      Boolean                       @default(false) @map("must_change_password")
+  lastLoginAt             DateTime?                     @map("last_login_at")
+  deletedAt               DateTime?                     @map("deleted_at")
+  createdAt               DateTime                      @default(now()) @map("created_at")
+  updatedAt               DateTime                      @updatedAt @map("updated_at")
   accounts                Account[]
   sessions                Session[]
-  auditLogs               AuditLog[]               @relation("AuditActor")
+  auditLogs               AuditLog[]                    @relation("AuditActor")
   facultyProfile          FacultyProfile?
-  headedDepartments       Department[]             @relation("DepartmentHead")
-  facultyRoleAssignments  FacultyRoleAssignment[]  @relation("FacultyRoleAssignmentUser")
-  facultyPermissionGrants FacultyPermissionGrant[] @relation("FacultyPermissionGrantUser")
-  ownedClasses            Class[]                  @relation("ClassOwner")
-  ownedBadgeTemplates     BadgeTemplate[]          @relation("BadgeOwner")
-  createdBadgeDefinitions BadgeDefinition[]        @relation("BadgeDefinitionCreator")
-  createdBadgeVersions    BadgeDefinitionVersion[] @relation("BadgeVersionCreator")
-  approvedBadgeVersions   BadgeDefinitionVersion[] @relation("BadgeVersionApprover")
-  badgeDefinitionReviews  BadgeDefinitionReview[]  @relation("BadgeReviewActor")
-  classBadgeAssignments   ClassBadgeAssignment[]   @relation("BadgeAssignmentActor")
-  rosterImportPreviews    RosterImportPreview[]    @relation("ImportActor")
-  issuedBadgeIssuances    BadgeIssuance[]          @relation("IssuanceIssuer")
-  issuanceBatches         IssuanceBatch[]          @relation("BatchFaculty")
+  headedDepartments       Department[]                  @relation("DepartmentHead")
+  facultyRoleAssignments  FacultyRoleAssignment[]       @relation("FacultyRoleAssignmentUser")
+  facultyPermissionGrants FacultyPermissionGrant[]      @relation("FacultyPermissionGrantUser")
+  requiredBadgeMappings   RequiredBadgeMapping[]        @relation("RequiredBadgeCreator")
+  monitoringReasons       MonitoringNonIssuanceReason[] @relation("MonitoringReasonCreator")
+  ownedClasses            Class[]                       @relation("ClassOwner")
+  ownedBadgeTemplates     BadgeTemplate[]               @relation("BadgeOwner")
+  createdBadgeDefinitions BadgeDefinition[]             @relation("BadgeDefinitionCreator")
+  createdBadgeVersions    BadgeDefinitionVersion[]      @relation("BadgeVersionCreator")
+  approvedBadgeVersions   BadgeDefinitionVersion[]      @relation("BadgeVersionApprover")
+  badgeDefinitionReviews  BadgeDefinitionReview[]       @relation("BadgeReviewActor")
+  classBadgeAssignments   ClassBadgeAssignment[]        @relation("BadgeAssignmentActor")
+  rosterImportPreviews    RosterImportPreview[]         @relation("ImportActor")
+  issuedBadgeIssuances    BadgeIssuance[]               @relation("IssuanceIssuer")
+  issuanceBatches         IssuanceBatch[]               @relation("BatchFaculty")
   studentAccount          StudentAccount?
-  studentTokens           StudentToken[]           @relation("StudentTokenUser")
-  createdStudentTokens    StudentToken[]           @relation("StudentTokenCreator")
+  studentTokens           StudentToken[]                @relation("StudentTokenUser")
+  createdStudentTokens    StudentToken[]                @relation("StudentTokenCreator")
 
   @@map("users")
 }
@@ -355,6 +366,7 @@ model Course {
   badgeDefinitions BadgeDefinition[]
   roleAssignments  FacultyRoleAssignment[]  @relation("RoleAssignmentCourse")
   permissionGrants FacultyPermissionGrant[] @relation("PermissionGrantCourse")
+  requiredBadges   RequiredBadgeMapping[]
 
   @@index([status, code])
   @@index([title])
@@ -362,26 +374,27 @@ model Course {
 }
 
 model Class {
-  id                      String                   @id @default(cuid())
+  id                      String                        @id @default(cuid())
   enrollmentNotifications EnrollmentNotification[]
-  ownerUserId             String                   @map("owner_user_id")
-  courseId                String?                  @map("course_id")
-  courseCode              String                   @map("course_code") @db.VarChar(100)
-  title                   String                   @db.VarChar(191)
-  section                 String                   @db.VarChar(100)
-  term                    String                   @db.VarChar(100)
-  academicYear            String                   @map("academic_year") @db.VarChar(20)
-  description             String?                  @db.Text
-  status                  ClassStatus              @default(ACTIVE)
-  createdAt               DateTime                 @default(now()) @map("created_at")
-  updatedAt               DateTime                 @updatedAt @map("updated_at")
-  owner                   User                     @relation("ClassOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
-  course                  Course?                  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  monitoringReasons       MonitoringNonIssuanceReason[]
+  ownerUserId             String                        @map("owner_user_id")
+  courseId                String?                       @map("course_id")
+  courseCode              String                        @map("course_code") @db.VarChar(100)
+  title                   String                        @db.VarChar(191)
+  section                 String                        @db.VarChar(100)
+  term                    String                        @db.VarChar(100)
+  academicYear            String                        @map("academic_year") @db.VarChar(20)
+  description             String?                       @db.Text
+  status                  ClassStatus                   @default(ACTIVE)
+  createdAt               DateTime                      @default(now()) @map("created_at")
+  updatedAt               DateTime                      @updatedAt @map("updated_at")
+  owner                   User                          @relation("ClassOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  course                  Course?                       @relation(fields: [courseId], references: [id], onDelete: SetNull)
   enrollments             ClassStudent[]
   badgeTemplates          BadgeTemplate[]
   badgeAssignments        ClassBadgeAssignment[]
-  roleAssignments         FacultyRoleAssignment[]  @relation("RoleAssignmentClass")
-  permissionGrants        FacultyPermissionGrant[] @relation("PermissionGrantClass")
+  roleAssignments         FacultyRoleAssignment[]       @relation("RoleAssignmentClass")
+  permissionGrants        FacultyPermissionGrant[]      @relation("PermissionGrantClass")
   rosterImportPreviews    RosterImportPreview[]
   badgeIssuances          BadgeIssuance[]
   issuanceBatches         IssuanceBatch[]
@@ -394,19 +407,20 @@ model Class {
 }
 
 model Student {
-  id                      String                   @id @default(cuid())
-  studentNumber           String                   @unique @map("student_number") @db.VarChar(100)
-  firstName               String                   @map("first_name") @db.VarChar(191)
-  lastName                String                   @map("last_name") @db.VarChar(191)
-  email                   String                   @db.VarChar(191)
-  metadataJson            Json?                    @map("metadata_json")
-  createdAt               DateTime                 @default(now()) @map("created_at")
-  updatedAt               DateTime                 @updatedAt @map("updated_at")
+  id                      String                        @id @default(cuid())
+  studentNumber           String                        @unique @map("student_number") @db.VarChar(100)
+  firstName               String                        @map("first_name") @db.VarChar(191)
+  lastName                String                        @map("last_name") @db.VarChar(191)
+  email                   String                        @db.VarChar(191)
+  metadataJson            Json?                         @map("metadata_json")
+  createdAt               DateTime                      @default(now()) @map("created_at")
+  updatedAt               DateTime                      @updatedAt @map("updated_at")
   enrollments             ClassStudent[]
   badgeIssuances          BadgeIssuance[]
   account                 StudentAccount?
   tokens                  StudentToken[]
   enrollmentNotifications EnrollmentNotification[]
+  monitoringReasons       MonitoringNonIssuanceReason[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -476,17 +490,19 @@ model BadgeTemplate {
 }
 
 model BadgeDefinition {
-  id              String                   @id @default(cuid())
-  courseId        String                   @map("course_id")
-  name            String                   @db.VarChar(191)
-  createdByUserId String                   @map("created_by_user_id")
-  status          BadgeDefinitionStatus    @default(DRAFT)
-  createdAt       DateTime                 @default(now()) @map("created_at")
-  updatedAt       DateTime                 @updatedAt @map("updated_at")
-  course          Course                   @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  createdBy       User                     @relation("BadgeDefinitionCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
-  versions        BadgeDefinitionVersion[]
-  assignments     ClassBadgeAssignment[]
+  id                String                        @id @default(cuid())
+  courseId          String                        @map("course_id")
+  name              String                        @db.VarChar(191)
+  createdByUserId   String                        @map("created_by_user_id")
+  status            BadgeDefinitionStatus         @default(DRAFT)
+  createdAt         DateTime                      @default(now()) @map("created_at")
+  updatedAt         DateTime                      @updatedAt @map("updated_at")
+  course            Course                        @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  createdBy         User                          @relation("BadgeDefinitionCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  versions          BadgeDefinitionVersion[]
+  assignments       ClassBadgeAssignment[]
+  requiredMappings  RequiredBadgeMapping[]
+  monitoringReasons MonitoringNonIssuanceReason[]
 
   @@index([courseId, status])
   @@index([name])
@@ -853,6 +869,48 @@ model EnrollmentNotification {
   @@index([studentId, createdAt])
   @@index([classId, createdAt])
   @@map("enrollment_notifications")
+}
+
+model RequiredBadgeMapping {
+  id                String          @id @default(cuid())
+  courseId          String          @map("course_id")
+  term              String?         @db.VarChar(100)
+  gradingPeriod     String          @map("grading_period") @db.VarChar(100)
+  badgeDefinitionId String          @map("badge_definition_id")
+  deadlineAt        DateTime?       @map("deadline_at")
+  active            Boolean         @default(true)
+  createdByUserId   String          @map("created_by_user_id")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  course            Course          @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  badgeDefinition   BadgeDefinition @relation(fields: [badgeDefinitionId], references: [id], onDelete: Restrict)
+  createdBy         User            @relation("RequiredBadgeCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([courseId, term, gradingPeriod, badgeDefinitionId])
+  @@index([courseId, active])
+  @@index([badgeDefinitionId])
+  @@map("required_badge_mappings")
+}
+
+model MonitoringNonIssuanceReason {
+  id                String                    @id @default(cuid())
+  classId           String                    @map("class_id")
+  studentId         String?                   @map("student_id")
+  badgeDefinitionId String                    @map("badge_definition_id")
+  category          NonIssuanceReasonCategory
+  note              String?                   @db.Text
+  createdByUserId   String                    @map("created_by_user_id")
+  createdAt         DateTime                  @default(now()) @map("created_at")
+  updatedAt         DateTime                  @updatedAt @map("updated_at")
+  class             Class                     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student           Student?                  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  badgeDefinition   BadgeDefinition           @relation(fields: [badgeDefinitionId], references: [id], onDelete: Restrict)
+  createdBy         User                      @relation("MonitoringReasonCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([classId, studentId, badgeDefinitionId])
+  @@index([classId, badgeDefinitionId])
+  @@index([studentId])
+  @@map("monitoring_non_issuance_reasons")
 }
 
 model RateLimitBucket {

@@ -3,7 +3,7 @@
 **Work package:** 8F — Separate Student Login Portal and Enrollment Notifications
 **Requirements:** FR-S8-006.1–006.5 and FR-S8-004.1–004.9
 **Status:** Student login portal and enrollment/removal notifications implemented and tested with documented advisories.
-**Local application:** http://127.0.0.1:3000 (healthy, 27 migrations)
+**Local application:** http://127.0.0.1:3000 (healthy, 31 migrations)
 
 ## 1. Implementation
 
@@ -30,7 +30,7 @@
 - Idempotency: queue dedupe key per enrollment transition; worker claims rows atomically; retries use the existing exponential retry policy.
 - Existing issuance notifications remain unchanged.
 
-Migration `20261202120000_stage8f_enrollment_notifications` adds the queue and login-history columns (local 27 migrations; production untouched).
+Migration `20261202120000_stage8f_enrollment_notifications` adds the queue and login-history columns (local 31 migrations; production untouched).
 
 ## 3. Tests (actual)
 
@@ -83,4 +83,4 @@ Migration `20261202120000_stage8f_enrollment_notifications` adds the queue and l
 - Brevo webhook delivery/bounce events now update the enrollment queue; provider-specific bulk reconciliation remains part of operational monitoring.
 - Enrollment notifications are stored in the durable queue and audit log but are not yet shown in the existing issuance notification admin list.
 - No external email was sent in tests; the integration worker used a fake SMTP transport.
-- Local app: http://127.0.0.1:3000, healthy, 27 migrations.
+- Local app: http://127.0.0.1:3000, healthy, 31 migrations.

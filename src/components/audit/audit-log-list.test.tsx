@@ -37,7 +37,7 @@ describe("AuditLogList", () => {
     expect(within(table).getByText("Badge Revoked")).toBeInTheDocument();
     expect(within(table).getByText("Professor Reyes")).toBeInTheDocument();
     expect(within(table).getByText("BadgeIssuance")).toBeInTheDocument();
-    expect(screen.getAllByText(/Page 1 of 1/)).toHaveLength(2);
+    expect(screen.getAllByText(/Page 1 of 1/)).toHaveLength(1);
     expect(screen.getByText(/1 audit record/)).toBeInTheDocument();
     expect(screen.queryByText("internal-issuance-id")).not.toBeInTheDocument();
     expect(screen.queryByText(/student@example.test/i)).not.toBeInTheDocument();

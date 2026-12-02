@@ -38,7 +38,7 @@ The migration backfills previously logged-in accounts from `firstLoginAt` and `A
 | Gate                                         | Result                     |
 | -------------------------------------------- | -------------------------- |
 | Unit                                         | **932 passed / 127 files** |
-| Integration                                  | **181 passed / 29 files**  |
+| Integration                                  | **184 passed / 30 files**  |
 | E2E rich text/draft lifecycle desktop+mobile | **4 passed**               |
 | E2E student login/boundaries desktop+mobile  | **4 passed**               |
 | E2E roles desktop                            | **3 passed**               |
@@ -49,7 +49,7 @@ Prior Stage 8 E2E runs: roles 6 (desktop+mobile), departments 4, student portal 
 
 ## 4. Database migration status
 
-- Local application: **30 applied migrations**, health ready, enrollment/role/webhook tables present.
+- Local application: **31 applied migrations**, health ready, enrollment/role/webhook tables present.
 - Isolated test and E2E databases: migration deploy succeeded.
 - **Not completed:** production-equivalent migration rehearsal, backup restoration test, and preservation verification against a production copy.
 
@@ -89,9 +89,10 @@ Not updated: Administrator, Faculty and Student manuals; deployment/rollback pla
 
 ## 11. Unresolved blockers
 
-1. Stage 8G monitoring/compliance is not implemented.
-2. Stage 8H UI/UX audit is not completed.
-3. Stage 8I production-equivalent migration/backup rehearsal, credential-integrity comparison, privacy update, manuals, accessibility/performance/security validation are incomplete.
-4. `npm audit` advisories require an authorized remediation/compatibility decision.
+1. Stage 8H full route-by-route visual/accessibility evidence is not complete.
+2. Stage 8I production-equivalent migration/backup rehearsal and pre/post credential-integrity comparison are not complete.
+3. Privacy Impact Assessment and performance/accessibility suites are incomplete.
+4. Monitoring reminders are not implemented; automated reminders remain off.
+5. `npm audit` advisories require an authorized remediation/compatibility decision.
 
 Release must remain blocked until these are completed and reviewed.

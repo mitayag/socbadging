@@ -276,6 +276,12 @@ function quickActions(actor: Actor, firstActiveClassId: string | null): Dashboar
         icon: "award",
       },
       {
+        label: "Badge Issuance Monitoring",
+        href: "/monitoring",
+        description: "Review required-badge coverage and outstanding students.",
+        icon: "clipboard",
+      },
+      {
         label: "Audit Logs",
         href: "/audit-logs",
         description: "Review sensitive system activity.",

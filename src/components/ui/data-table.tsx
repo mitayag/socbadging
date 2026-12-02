@@ -21,8 +21,8 @@ export function DataTable<T>({
   pagination,
   previousHref,
   nextHref,
-  recordLabel = "record",
   tableClassName = "",
+  recordLabel = "record",
 }: {
   id?: string;
   label: string;
@@ -35,18 +35,12 @@ export function DataTable<T>({
   pagination?: RecordPaginationState;
   previousHref?: string;
   nextHref?: string;
-  recordLabel?: string;
   tableClassName?: string;
+  recordLabel?: string;
 }) {
   return (
     <section aria-label={label} id={id}>
       {toolbar}
-      {pagination ? (
-        <p className="faculty-result-meta" role="status">
-          {pagination.total} {recordLabel}
-          {pagination.total === 1 ? "" : "s"} · Page {pagination.page} of {pagination.totalPages}
-        </p>
-      ) : null}
       {rows.length ? (
         <div aria-label={`${label} table`} className="data-table-scroll" role="region" tabIndex={0}>
           <table className={`data-table ${tableClassName}`.trim()}>
@@ -80,6 +74,7 @@ export function DataTable<T>({
         <RecordPagination
           label={`${label} pages`}
           nextHref={nextHref}
+          recordLabel={recordLabel}
           pagination={pagination}
           previousHref={previousHref}
         />
