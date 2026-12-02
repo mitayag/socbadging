@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { BadgeVersionFields } from "@/components/library/badge-version-fields";
 import { ConfirmDialogButton } from "@/components/ui/confirm-dialog-button";
+import { RichText } from "@/components/ui/rich-text";
 import {
   detectDuplicateCandidates,
   getBadgeDefinition,
@@ -16,6 +17,8 @@ import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import {
   archiveBadgeDefinitionAction,
   assignBadgeAction,
+  deleteDraftDefinitionAction,
+  deleteDraftVersionAction,
   reviewBadgeDefinitionAction,
   reviseBadgeDefinitionAction,
   submitBadgeDefinitionAction,
@@ -37,6 +40,8 @@ const noticeMessages: Record<string, string> = {
   reviewed: "Approval decision recorded.",
   archived: "Badge definition and active assignments archived.",
   "version-created": "A new version was created. Existing credentials are unchanged.",
+  "version-deleted": "Draft version deleted. Historical credentials were not changed.",
+  "draft-deleted": "Draft badge definition deleted.",
   assigned: "Badge assigned to the class section.",
 };
 
@@ -95,6 +100,12 @@ export default async function BadgeDefinitionPage({
   const canRevise = isAdmin || (isOwner && !approved);
   const canAssign =
     definition.status === "APPROVED" && Boolean(approved) && activeClasses.length > 0;
+  const canDeleteDefinition =
+    (isAdmin || isOwner) &&
+    (definition.status === "DRAFT" || definition.status === "REJECTED") &&
+    !definition.versions.some(
+      (version) => version.status === "APPROVED" || version.status === "PENDING_APPROVAL",
+    );
 
   return (
     <AppShell actor={actor} title="Badge Library">
@@ -246,6 +257,16 @@ export default async function BadgeDefinitionPage({
               </form>
             </div>
           ) : null}
+          {canDeleteDefinition ? (
+            <ConfirmDialogButton
+              action={deleteDraftDefinitionAction}
+              confirmLabel="Delete Draft"
+              description="This permanently deletes the draft definition, its versions and reviews. It cannot delete assignments, approved versions, templates or credentials; artwork is retained to avoid breaking any reference."
+              fields={{ definitionId: definition.id }}
+              title={`Delete draft ${definition.name}?`}
+              triggerLabel="Delete Draft"
+            />
+          ) : null}
           {isAdmin && definition.status !== "ARCHIVED" ? (
             <ConfirmDialogButton
               action={archiveBadgeDefinitionAction}
@@ -354,13 +375,28 @@ export default async function BadgeDefinitionPage({
                     <td>
                       <details>
                         <summary className="text-button">View</summary>
-                        <p>{version.description}</p>
+                        <RichText value={version.description} />
                         <strong>Competencies</strong>
-                        <p>{version.competencies}</p>
+                        <RichText value={version.competencies} />
                         <strong>Assessment Criteria</strong>
-                        <p>{version.assessmentCriteria}</p>
+                        <RichText value={version.assessmentCriteria} />
                         {version.rejectionReason ? (
                           <p className="notice error">Rejected: {version.rejectionReason}</p>
+                        ) : null}
+                        {(isAdmin || (isOwner && !approved)) &&
+                        (version.status === "DRAFT" || version.status === "REJECTED") &&
+                        definition.versions.length > 1 ? (
+                          <ConfirmDialogButton
+                            action={deleteDraftVersionAction}
+                            confirmLabel="Delete Version"
+                            description="This deletes only the selected draft/rejected version. Approved versions, assignments, templates and issued credentials are preserved."
+                            fields={{
+                              definitionId: definition.id,
+                              versionId: version.id,
+                            }}
+                            title={`Delete v${version.version}?`}
+                            triggerLabel="Delete Draft Version"
+                          />
                         ) : null}
                       </details>
                     </td>

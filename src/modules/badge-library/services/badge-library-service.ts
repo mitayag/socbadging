@@ -10,6 +10,7 @@ import {
 } from "@/modules/access/services/faculty-permission-service";
 import { requireRole, requireStaff } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
+import { validateRichTextField, richTextToPlainText } from "@/modules/badge-library/rich-text";
 import { prisma } from "@/platform/db/prisma";
 import { validateBadgeImage } from "@/platform/storage/image-validation";
 import { putBadgeImage } from "@/platform/storage/local-storage";
@@ -32,9 +33,9 @@ export type BadgeLibraryFilters = {
 const versionInputSchema = z.object({
   courseId: z.string().trim().min(1),
   name: z.string().trim().min(2).max(191),
-  description: z.string().trim().min(10).max(4000),
-  competencies: z.string().trim().min(2).max(8000),
-  assessmentCriteria: z.string().trim().min(10).max(8000),
+  description: z.string().trim().min(10).max(20000),
+  competencies: z.string().trim().min(2).max(30000),
+  assessmentCriteria: z.string().trim().min(10).max(30000),
   gradingPeriod: z.string().trim().max(100).optional().or(z.literal("")),
   issuingInstitution: z.string().trim().min(2).max(191),
   validityDays: z.union([z.coerce.number().int().min(1).max(3650), z.literal("")]).optional(),
@@ -53,6 +54,31 @@ function metadataFor(skills: string | undefined) {
 
 function rejectionReasonFor(note: string | undefined) {
   return note?.trim() || null;
+}
+
+function normalizeVersionContent(input: z.infer<typeof versionInputSchema>) {
+  const description = validateRichTextField(input.description, {
+    label: "Description",
+    min: 10,
+    max: 4000,
+  });
+  const competencies = validateRichTextField(input.competencies, {
+    label: "Competencies",
+    min: 2,
+    max: 8000,
+  });
+  const assessmentCriteria = validateRichTextField(input.assessmentCriteria, {
+    label: "Assessment criteria",
+    min: 10,
+    max: 8000,
+  });
+  return {
+    ...input,
+    description,
+    competencies,
+    assessmentCriteria,
+    criteria: richTextToPlainText(assessmentCriteria),
+  };
 }
 
 export function rollupDefinitionStatus(
@@ -330,7 +356,7 @@ export async function getBadgeUsage(actor: Actor, definitionId: string) {
 
 export async function createBadgeDefinition(actor: Actor, raw: unknown, file?: File) {
   const staff = requireStaff(actor);
-  const input = versionInputSchema.parse(raw);
+  const input = normalizeVersionContent(versionInputSchema.parse(raw));
   const course = await prisma.course.findUniqueOrThrow({ where: { id: input.courseId } });
   if (course.status !== "ACTIVE") throw new Error("Badges can only be created for active courses.");
   if (!file?.size) throw new Error("Badge artwork is required");
@@ -340,7 +366,7 @@ export async function createBadgeDefinition(actor: Actor, raw: unknown, file?: F
   const duplicates = await detectDuplicateCandidates(actor, {
     courseId: input.courseId,
     name: input.name,
-    criteria: input.assessmentCriteria,
+    criteria: input.criteria,
     imagePath,
   });
   const result = await prisma.$transaction(async (tx) => {
@@ -364,7 +390,7 @@ export async function createBadgeDefinition(actor: Actor, raw: unknown, file?: F
         issuingInstitution: input.issuingInstitution,
         validityDays: input.validityDays === "" ? null : (input.validityDays ?? null),
         imagePath,
-        criteria: input.assessmentCriteria,
+        criteria: input.criteria,
         metadataJson: metadataFor(input.skills),
         status: "DRAFT",
         createdByUserId: staff.id,
@@ -409,7 +435,7 @@ export async function reviseBadgeDefinition(
     throw new Error("Only administrators can revise an approved shared badge definition.");
   }
   if (definition.status === "ARCHIVED") throw new Error("Archived badges cannot be revised.");
-  const input = versionInputSchema.parse(raw);
+  const input = normalizeVersionContent(versionInputSchema.parse(raw));
   if (input.courseId !== definition.courseId) {
     throw new Error("A badge version must remain associated with its original course.");
   }
@@ -435,7 +461,7 @@ export async function reviseBadgeDefinition(
         issuingInstitution: input.issuingInstitution,
         validityDays: input.validityDays === "" ? null : (input.validityDays ?? null),
         imagePath,
-        criteria: input.assessmentCriteria,
+        criteria: input.criteria,
         metadataJson: metadataFor(input.skills),
         status: "DRAFT",
         createdByUserId: staff.id,
@@ -466,7 +492,7 @@ export async function reviseBadgeDefinition(
   const duplicates = await detectDuplicateCandidates(actor, {
     courseId: input.courseId,
     name: input.name,
-    criteria: input.assessmentCriteria,
+    criteria: input.criteria,
     imagePath,
   });
   return { version: result, duplicates };
@@ -679,6 +705,122 @@ export async function archiveBadgeDefinition(actor: Actor, definitionId: string,
       },
     });
     return definition;
+  });
+}
+
+export async function deleteBadgeDefinitionDraft(
+  actor: Actor,
+  definitionId: string,
+  reason?: string,
+) {
+  const staff = requireStaff(actor);
+  const definition = await prisma.badgeDefinition.findUniqueOrThrow({
+    where: { id: definitionId },
+    include: { versions: true, assignments: { select: { id: true } } },
+  });
+  if (staff.role !== "ADMIN" && definition.createdByUserId !== staff.id) {
+    throw new Error("You can only delete your own draft badge definition.");
+  }
+  if (definition.status !== "DRAFT" && definition.status !== "REJECTED") {
+    throw new Error("Only draft or rejected badge definitions can be deleted.");
+  }
+  if (
+    definition.versions.some(
+      (version) => version.status === "APPROVED" || version.status === "PENDING_APPROVAL",
+    )
+  ) {
+    throw new Error("Badge definitions with approved or pending versions cannot be deleted.");
+  }
+  if (definition.assignments.length) {
+    throw new Error("Assigned badge definitions cannot be deleted. Archive them instead.");
+  }
+  const versionIds = definition.versions.map((version) => version.id);
+  const templateCount = await prisma.badgeTemplate.count({
+    where: { sharedDefinitionVersionId: { in: versionIds } },
+  });
+  if (templateCount) {
+    throw new Error("Badge definitions with issued or materialized templates cannot be deleted.");
+  }
+  return prisma.$transaction(async (tx) => {
+    await tx.badgeDefinition.delete({ where: { id: definitionId } });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: staff.id,
+        action: "badge.draft_deleted",
+        entityType: "BadgeDefinition",
+        entityId: definitionId,
+        contextJson: {
+          courseId: definition.courseId,
+          name: definition.name,
+          versions: definition.versions.map((version) => version.version),
+          reason: reason?.trim() || null,
+          artworkRetained: definition.versions[0]?.imagePath ?? null,
+        },
+      },
+    });
+    return { id: definitionId };
+  });
+}
+
+export async function deleteBadgeDefinitionVersionDraft(
+  actor: Actor,
+  versionId: string,
+  reason?: string,
+) {
+  const staff = requireStaff(actor);
+  const version = await prisma.badgeDefinitionVersion.findUniqueOrThrow({
+    where: { id: versionId },
+    include: {
+      badgeDefinition: { include: { versions: { orderBy: { version: "desc" } } } },
+    },
+  });
+  const definition = version.badgeDefinition;
+  if (staff.role !== "ADMIN" && definition.createdByUserId !== staff.id) {
+    throw new Error("You can only delete your own draft badge version.");
+  }
+  if (definition.status === "APPROVED" && staff.role !== "ADMIN") {
+    throw new Error("Only administrators can change an approved shared badge definition.");
+  }
+  if (version.status !== "DRAFT" && version.status !== "REJECTED") {
+    throw new Error("Only draft or rejected versions can be deleted.");
+  }
+  if (definition.versions.length <= 1) {
+    throw new Error("Delete the draft badge definition instead of its only version.");
+  }
+  const assignments = await prisma.classBadgeAssignment.count({
+    where: { badgeDefinitionVersionId: versionId },
+  });
+  const templates = await prisma.badgeTemplate.findMany({
+    where: { sharedDefinitionVersionId: versionId },
+    select: { id: true },
+  });
+  if (assignments || templates.length) {
+    throw new Error(
+      "This version is referenced by a class assignment or template and cannot be deleted.",
+    );
+  }
+  return prisma.$transaction(async (tx) => {
+    await tx.badgeDefinitionVersion.delete({ where: { id: versionId } });
+    const remaining = definition.versions.filter((item) => item.id !== versionId);
+    await tx.badgeDefinition.update({
+      where: { id: definition.id },
+      data: { status: rollupDefinitionStatus(remaining) },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: staff.id,
+        action: "badge.draft_version_deleted",
+        entityType: "BadgeDefinitionVersion",
+        entityId: versionId,
+        contextJson: {
+          badgeDefinitionId: definition.id,
+          version: version.version,
+          reason: reason?.trim() || null,
+          artworkRetained: version.imagePath,
+        },
+      },
+    });
+    return { id: versionId };
   });
 }
 

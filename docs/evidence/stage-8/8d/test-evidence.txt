@@ -1,0 +1,12 @@
+Stage 8D test evidence — 2 December 2026
+
+- npm run format: PASS
+- npm run lint: PASS
+- npm run typecheck: PASS
+- npm test: 940 passed / 127 files
+- integration (MariaDB, 26 migrations): 173 passed / 27 files
+- E2E stage8-rich-text (desktop + mobile): 2 passed
+- E2E stage7-shared-badge-library desktop regression: 4 passed
+- npm run build: PASS
+- Local app: http://127.0.0.1:3000 healthy; 26 migrations
+- Screenshots: docs/evidence/stage-8/8d/rich-text-detail-{desktop,mobile}.png

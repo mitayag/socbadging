@@ -25,6 +25,7 @@ const noticeMessages: Record<string, string> = {
   reviewed: "Approval decision recorded.",
   archived: "Badge definition archived.",
   "version-created": "New badge version created.",
+  "draft-deleted": "Draft badge definition deleted.",
   assigned: "Badge assigned to the class.",
 };
 

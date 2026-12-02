@@ -21,6 +21,13 @@ Captured by `e2e/stage8-departments.spec.ts` (desktop/mobile) during execution; 
 | `faculty-support-desktop.png`    | Faculty Support (desktop)           | Delegated password reset scope          |
 | `faculty-support-mobile.png`     | Faculty Support (mobile)            | Responsive support view                 |
 
+## Stage 8D — `docs/evidence/stage-8/8d/`
+
+| File                           | View                                | Purpose                                       |
+| ------------------------------ | ----------------------------------- | --------------------------------------------- |
+| `rich-text-detail-desktop.png` | Badge detail with formatted version | Rich headings/lists after approval            |
+| `rich-text-detail-mobile.png`  | Badge detail (mobile)               | Responsive rich-text rendering and draft flow |
+
 ## Pending
 
-8D–8H before/after screenshots, rich text previews, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.
+8E–8H before/after screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

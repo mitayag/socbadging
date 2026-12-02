@@ -1,5 +1,7 @@
 import type { BadgeDefinitionVersion } from "@prisma/client";
 
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
+
 export function BadgeVersionFields({
   courses,
   item,
@@ -71,23 +73,21 @@ export function BadgeVersionFields({
           type="number"
         />
       </label>
-      <label className="field full">
-        Description
-        <textarea defaultValue={item?.description} maxLength={4000} name="description" required />
-      </label>
-      <label className="field full">
-        Competencies
-        <textarea defaultValue={item?.competencies} maxLength={8000} name="competencies" required />
-      </label>
-      <label className="field full">
-        Assessment Criteria
-        <textarea
-          defaultValue={item?.assessmentCriteria}
-          maxLength={8000}
-          name="assessmentCriteria"
-          required
-        />
-      </label>
+      <RichTextEditor
+        defaultValue={item?.description ?? ""}
+        label="Description"
+        name="description"
+      />
+      <RichTextEditor
+        defaultValue={item?.competencies ?? ""}
+        label="Competencies"
+        name="competencies"
+      />
+      <RichTextEditor
+        defaultValue={item?.assessmentCriteria ?? ""}
+        label="Assessment Criteria"
+        name="assessmentCriteria"
+      />
       <label className="field full">
         Skills (comma-separated)
         <input defaultValue={skills} maxLength={1000} name="skills" />

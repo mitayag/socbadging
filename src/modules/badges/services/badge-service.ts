@@ -8,6 +8,7 @@ import {
 } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
+import { validateRichTextField } from "@/modules/badge-library/rich-text";
 import { validateBadgeImage } from "@/platform/storage/image-validation";
 import { putBadgeImage } from "@/platform/storage/local-storage";
 
@@ -19,8 +20,8 @@ function assertMutableTemplate(template: { sharedDefinitionVersionId: string | n
 
 const schema = z.object({
   name: z.string().trim().min(2).max(191),
-  description: z.string().trim().min(10).max(4000),
-  criteria: z.string().trim().min(10).max(8000),
+  description: z.string().trim().min(10).max(20000),
+  criteria: z.string().trim().min(10).max(30000),
   skills: z.string().trim().max(1000).optional().or(z.literal("")),
   alignmentName: z.string().trim().max(191).optional().or(z.literal("")),
   alignmentUrl: z.union([z.url(), z.literal("")]).optional(),
@@ -33,6 +34,22 @@ async function owned(actor: Actor, classId: string) {
   });
   return requireClassOwner(actor, item.ownerUserId);
 }
+function normalize(input: z.infer<typeof schema>) {
+  return {
+    ...input,
+    description: validateRichTextField(input.description, {
+      label: "Description",
+      min: 10,
+      max: 4000,
+    }),
+    criteria: validateRichTextField(input.criteria, {
+      label: "Criteria",
+      min: 10,
+      max: 8000,
+    }),
+  };
+}
+
 const metadata = (i: z.infer<typeof schema>) => ({
   skills: i.skills
     ? i.skills
@@ -67,7 +84,7 @@ export async function listBadges(
 }
 export async function createBadge(actor: Actor, classId: string, raw: unknown, file: File) {
   await owned(actor, classId);
-  const input = schema.parse(raw);
+  const input = normalize(schema.parse(raw));
   if (!file?.size) throw new Error("Badge artwork is required");
   const buffer = Buffer.from(await file.arrayBuffer());
   const image = await validateBadgeImage(buffer, file.name);
@@ -151,7 +168,7 @@ export async function editBadge(actor: Actor, badgeId: string, raw: unknown, fil
   const existing = await prisma.badgeTemplate.findUniqueOrThrow({ where: { id: badgeId } });
   assertMutableTemplate(existing);
   requireClassOwner(actor, existing.ownerUserId);
-  const input = schema.parse(raw);
+  const input = normalize(schema.parse(raw));
   let imagePath = existing.imagePath;
   if (file?.size) {
     const buffer = Buffer.from(await file.arrayBuffer());

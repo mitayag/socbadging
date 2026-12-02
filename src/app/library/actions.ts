@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import {
   archiveBadgeDefinition,
   createBadgeDefinition,
+  deleteBadgeDefinitionDraft,
+  deleteBadgeDefinitionVersionDraft,
   reviewBadgeDefinition,
   reviseBadgeDefinition,
   submitBadgeDefinition,
@@ -127,6 +129,41 @@ export async function archiveBadgeDefinitionAction(formData: FormData) {
     error
       ? `/library/${definitionId}?error=${encodeURIComponent(error)}`
       : `/library/${definitionId}?notice=archived`,
+  );
+}
+
+export async function deleteDraftDefinitionAction(formData: FormData) {
+  const actor = await staff();
+  const definitionId = String(formData.get("definitionId") ?? "");
+  let error = "";
+  try {
+    await deleteBadgeDefinitionDraft(actor, definitionId, String(formData.get("reason") ?? ""));
+  } catch (cause) {
+    error = message(cause, "Unable to delete the draft badge definition.");
+  }
+  revalidatePath("/library");
+  if (error) {
+    redirect(`/library/${definitionId}?error=${encodeURIComponent(error)}`);
+  }
+  redirect("/library?notice=draft-deleted");
+}
+
+export async function deleteDraftVersionAction(formData: FormData) {
+  const actor = await staff();
+  const definitionId = String(formData.get("definitionId") ?? "");
+  const versionId = String(formData.get("versionId") ?? "");
+  let error = "";
+  try {
+    await deleteBadgeDefinitionVersionDraft(actor, versionId, String(formData.get("reason") ?? ""));
+  } catch (cause) {
+    error = message(cause, "Unable to delete the draft badge version.");
+  }
+  revalidatePath(`/library/${definitionId}`);
+  revalidatePath("/library");
+  redirect(
+    error
+      ? `/library/${definitionId}?error=${encodeURIComponent(error)}`
+      : `/library/${definitionId}?notice=version-deleted`,
   );
 }
 

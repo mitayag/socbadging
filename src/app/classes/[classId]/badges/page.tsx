@@ -11,7 +11,10 @@ import {
   listClassAssignments,
 } from "@/modules/badge-library/services/class-badge-assignment-service";
 import { ConfirmDialogButton } from "@/components/ui/confirm-dialog-button";
+import { RichText } from "@/components/ui/rich-text";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import {
+  adoptVersionAction,
   archiveAssignmentAction,
   assignBadgeAction,
   createBadgeAction,
@@ -36,14 +39,12 @@ const BadgeFields = ({ item }: { item?: BadgeFieldItem }) => {
         Name
         <input name="name" defaultValue={item?.name} required />
       </label>
-      <label className="field">
-        Description
-        <input name="description" defaultValue={item?.description} minLength={10} required />
-      </label>
-      <label className="field full">
-        Criteria
-        <input name="criteria" defaultValue={item?.criteria} minLength={10} required />
-      </label>
+      <RichTextEditor
+        defaultValue={item?.description ?? ""}
+        label="Description"
+        name="description"
+      />
+      <RichTextEditor defaultValue={item?.criteria ?? ""} label="Criteria" name="criteria" />
       <label className="field">
         Skills, Comma-Separated
         <input
@@ -129,6 +130,11 @@ export default async function BadgesPage({
             Badge assignment archived. Historical credentials were preserved.
           </p>
         )}
+        {q.notice === "version-adopted" && (
+          <p className="notice" role="status">
+            Newly approved badge version adopted. Existing credentials were preserved.
+          </p>
+        )}
         {q.error && (
           <p className="notice error" role="alert">
             {q.error}
@@ -171,14 +177,30 @@ export default async function BadgesPage({
                       <td>{assignment.badgeTemplate?._count.badgeIssuances ?? 0}</td>
                       <td>
                         {assignment.status === "ACTIVE" ? (
-                          <ConfirmDialogButton
-                            action={archiveAssignmentAction}
-                            confirmLabel="Archive Assignment"
-                            description="Issuance for this badge stops immediately. Existing credentials, signatures and public URLs are preserved."
-                            fields={{ classId, assignmentId: assignment.id }}
-                            title={`Archive ${assignment.badgeDefinition.name}?`}
-                            triggerLabel="Archive"
-                          />
+                          <div className="inline-actions">
+                            {assignment.newerApprovedVersions[0] ? (
+                              <ConfirmDialogButton
+                                action={adoptVersionAction}
+                                confirmLabel={`Adopt v${assignment.newerApprovedVersions[0].version}`}
+                                description={`Adopt approved v${assignment.newerApprovedVersions[0].version} for future issuance. Existing credentials remain issued under v${assignment.badgeDefinitionVersion.version} and are never rewritten.`}
+                                fields={{
+                                  classId,
+                                  assignmentId: assignment.id,
+                                  versionId: assignment.newerApprovedVersions[0].id,
+                                }}
+                                title={`Adopt version v${assignment.newerApprovedVersions[0].version} for ${assignment.badgeDefinition.name}?`}
+                                triggerLabel={`Adopt v${assignment.newerApprovedVersions[0].version}`}
+                              />
+                            ) : null}
+                            <ConfirmDialogButton
+                              action={archiveAssignmentAction}
+                              confirmLabel="Archive Assignment"
+                              description="Issuance for this badge stops immediately. Existing credentials, signatures and public URLs are preserved."
+                              fields={{ classId, assignmentId: assignment.id }}
+                              title={`Archive ${assignment.badgeDefinition.name}?`}
+                              triggerLabel="Archive"
+                            />
+                          </div>
                         ) : (
                           <span className="muted">Archived</span>
                         )}
@@ -246,9 +268,9 @@ export default async function BadgesPage({
               <div>
                 <span className={`status ${b.status.toLowerCase()}`}>{b.status}</span>
                 <h2>{b.name}</h2>
-                <p>{b.description}</p>
+                <RichText value={b.description} />
                 <strong>Criteria</strong>
-                <p>{b.criteria}</p>
+                <RichText value={b.criteria} />
               </div>
               {actor.role === "FACULTY" && !b.sharedDefinitionVersionId && (
                 <details>

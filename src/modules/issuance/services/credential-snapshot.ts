@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 
 import { getServerEnv } from "@/config/env";
+import { richTextToPlainText } from "@/modules/badge-library/rich-text";
 import { isSafeRootRelativePath } from "@/modules/settings/types";
 import type {
   AchievementAlignmentSnapshot,
@@ -125,13 +126,15 @@ export function buildCredentialSnapshots(input: CredentialSnapshotInput): Creden
   }
   const alignment = toAlignmentSnapshots(input.achievement.alignment);
   const skills = [...input.achievement.skills];
+  const description = richTextToPlainText(input.achievement.description);
+  const criteriaNarrative = richTextToPlainText(input.achievement.criteria);
   const achievement: AchievementSnapshot = {
     badgeTemplateId: input.achievement.badgeTemplateId,
     id: resolveApplicationUrl(appUrl, `/achievements/${input.achievement.badgeTemplateId}`),
     type: ["Achievement"],
     name: input.achievement.name,
-    description: input.achievement.description,
-    criteria: { narrative: input.achievement.criteria },
+    description,
+    criteria: { narrative: criteriaNarrative },
     imagePath: input.achievement.imagePath,
     image: {
       id: resolveBadgeMediaUrl(appUrl, input.achievement.imagePath),

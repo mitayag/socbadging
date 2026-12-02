@@ -3350,3 +3350,114 @@ textarea:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+.rich-text-field {
+  gap: 0.45rem;
+}
+.rich-text-label {
+  font-weight: 600;
+}
+.rich-text-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--surface);
+  padding: 0.4rem;
+}
+.rich-text-tool {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  min-height: 1.9rem;
+  padding: 0.25rem 0.45rem;
+}
+.rich-text-tool:hover {
+  background: var(--accent-surface);
+}
+.rich-text-tool.active {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--accent);
+}
+.rich-text-color {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.15rem 0.35rem;
+}
+.rich-text-color input {
+  block-size: 1.25rem;
+  inline-size: 1.4rem;
+  padding: 0;
+}
+.rich-text-editor-shell,
+.rich-text-editor-preview {
+  border: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+  background: #fff;
+  min-height: 7rem;
+  padding: 0.7rem 0.85rem;
+}
+.rich-text-editor-preview {
+  border-color: var(--accent);
+}
+.rich-text-content {
+  min-height: 5.5rem;
+  outline: none;
+}
+.rich-text-content:focus {
+  outline: 2px solid var(--accent-surface);
+  outline-offset: 2px;
+}
+.rich-text-rendered {
+  overflow-wrap: anywhere;
+}
+.rich-text-rendered > :first-child {
+  margin-top: 0;
+}
+.rich-text-rendered > :last-child {
+  margin-bottom: 0;
+}
+.rich-text-rendered p,
+.rich-text-rendered ul,
+.rich-text-rendered ol,
+.rich-text-rendered table,
+.rich-text-rendered blockquote {
+  margin: 0.45rem 0;
+}
+.rich-text-rendered h1,
+.rich-text-rendered h2,
+.rich-text-rendered h3,
+.rich-text-rendered h4 {
+  color: var(--text);
+  line-height: 1.25;
+  margin: 0.7rem 0 0.35rem;
+}
+.rich-text-rendered ul,
+.rich-text-rendered ol {
+  padding-left: 1.4rem;
+}
+.rich-text-rendered table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.rich-text-rendered th,
+.rich-text-rendered td {
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+.rich-text-plain {
+  white-space: pre-wrap;
+}

@@ -60,6 +60,7 @@ export async function duplicateBadgeAction(f: FormData) {
 }
 
 import {
+  adoptApprovedVersionForAssignment,
   archiveClassBadgeAssignment,
   assignBadgeToClass,
 } from "@/modules/badge-library/services/class-badge-assignment-service";
@@ -84,6 +85,25 @@ export async function assignBadgeAction(formData: FormData) {
     error
       ? `/classes/${classId}/badges?error=${encodeURIComponent(error)}`
       : `/classes/${classId}/badges?notice=assigned`,
+  );
+}
+
+export async function adoptVersionAction(formData: FormData) {
+  const classId = String(formData.get("classId") ?? "");
+  const assignmentId = String(formData.get("assignmentId") ?? "");
+  const versionId = String(formData.get("versionId") ?? "");
+  const actor = requireStaff(await getCurrentActor());
+  let error = "";
+  try {
+    await adoptApprovedVersionForAssignment(actor, classId, assignmentId, versionId);
+  } catch (cause) {
+    error = actionError(cause, "Unable to adopt the approved badge version.");
+  }
+  revalidatePath(`/classes/${classId}/badges`);
+  redirect(
+    error
+      ? `/classes/${classId}/badges?error=${encodeURIComponent(error)}`
+      : `/classes/${classId}/badges?notice=version-adopted`,
   );
 }
 
