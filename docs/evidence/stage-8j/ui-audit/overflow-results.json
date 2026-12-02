@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T21:51:18.768Z",
+  "generatedAt": "2026-12-02T22:33:24.053Z",
   "overflow": [
     {
       "role": "admin",
@@ -1340,6 +1340,70 @@
     {
       "role": "admin",
       "path": "/faculty/phase6-e2e-faculty/delegation",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/suspension",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/suspension",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/suspension",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/suspension",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/suspension",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/suspension",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/suspension",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/suspension",
       "width": 390,
       "hasOverflow": false,
       "offenders": [],
@@ -2876,6 +2940,70 @@
     {
       "role": "public",
       "path": "/credentials/not-a-valid-public-id",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/faculty/activate/invalid-token",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/faculty/activate/invalid-token",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/faculty/activate/invalid-token",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/faculty/activate/invalid-token",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/faculty/activate/invalid-token",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/faculty/activate/invalid-token",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/faculty/activate/invalid-token",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/faculty/activate/invalid-token",
       "width": 390,
       "hasOverflow": false,
       "offenders": [],

@@ -12,3 +12,5 @@
 Screenshots: `docs/evidence/stage-8/8d`, `8e`, `8g`.
 
 Final Stage 8J.5 screenshots: `docs/evidence/stage-8j/ui-audit/`.
+
+FR-S8-010: use Faculty Management → Access for suspension/reactivation/history; new faculty receive activation instructions automatically.

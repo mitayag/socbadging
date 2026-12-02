@@ -16,3 +16,7 @@
 See `STAGE-8J1-MIGRATION-REHEARSAL-REPORT.md` and `docs/evidence/stage-8j/migration/`.
 
 Do not run this against production without separate authorization and a fresh backup.
+
+## FR-S8-010 schema note
+
+Final local schema is now **34 migrations** (faculty lifecycle + reminder webhook correlation). The previously completed 22→31 rehearsal must be repeated against 22→34 before final acceptance. No production migration was performed.

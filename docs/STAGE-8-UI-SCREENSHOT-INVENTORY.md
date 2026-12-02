@@ -61,6 +61,10 @@ Enrollment/removal notifications are email/queue features without a new screen; 
 
 43 final route screenshots for admin, faculty, student and public contexts; route coverage and overflow JSON in the same directory.
 
+## Stage 8J.5A — `docs/evidence/stage-8j/faculty-lifecycle/`
+
+Faculty Management status columns, welcome activation email (Mailpit), access/history, suspended state, suspended login denial.
+
 ## Pending
 
 8H route-by-route screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

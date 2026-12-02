@@ -47,7 +47,7 @@ async function createClass(page: Page, section: string) {
   await panel.getByRole("button", { name: "Create Class" }).click();
   await expect(page.getByText("Class created successfully.")).toBeVisible();
   const row = page.getByRole("row", { name: new RegExp(section) }).first();
-  const roster = row.getByRole("link", { name: /Open roster for/ });
+  const roster = row.getByRole("link", { name: /Roster for/ });
   const href = await roster.getAttribute("href");
   if (!href) throw new Error("Class roster link was not rendered");
   const classId = href.split("/")[2];

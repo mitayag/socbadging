@@ -23,6 +23,9 @@ export const permissionCatalogue = [
     permissions: [
       { key: "faculty.manage", label: "Manage faculty accounts" },
       { key: "faculty.password.reset", label: "Reset faculty passwords (scoped)" },
+      { key: "faculty.suspend", label: "Suspend faculty accounts (scoped)" },
+      { key: "faculty.reactivate", label: "Reactivate faculty accounts (scoped)" },
+      { key: "faculty.suspension.view", label: "View faculty suspension history" },
       { key: "student.manage", label: "Manage student accounts" },
     ],
   },

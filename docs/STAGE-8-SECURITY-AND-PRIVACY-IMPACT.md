@@ -66,3 +66,9 @@
 - Monitoring compliance metrics must not be used as sole misconduct evidence.
 - Temporary-credential delivery method (activation link preferred vs temporary password) requires owner confirmation.
 - Historical login data may be incomplete; ambiguous accounts need an authorized recovery path.
+
+## FR-S8-010 faculty lifecycle privacy scope (8J.5A)
+
+Added processing: faculty onboarding welcome notifications, activation links, first/last successful login history, login-status classification, assigned-role summaries, delegated suspension/reactivation authority, mandatory administrative suspension reasons, internal remarks, suspension history, session revocation, and suspension/reactivation email delivery.
+
+Controls: activation tokens are hash-only/single-use/48h; suspension reasons are restricted to authorized administrative interfaces and never shown on public credentials; notification emails omit confidential reasons; suspension preserves classes, credentials, signed payloads and public URLs; history is retained for accountability and not exposed to students/public. Institutional DPO/legal review and retention approval remain outstanding; no claim of legal compliance is made.

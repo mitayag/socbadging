@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
@@ -214,6 +215,45 @@ export default async function FacultyPage({
               render: (item) => item.facultyProfile?.title || <span className="muted">—</span>,
             },
             {
+              key: "roles",
+              header: "Assigned Roles",
+              render: (item) =>
+                item.facultyRoleAssignments.length ? (
+                  item.facultyRoleAssignments.map((assignment) => assignment.role.name).join(", ")
+                ) : (
+                  <span className="muted">Standard Faculty</span>
+                ),
+            },
+            {
+              key: "activation",
+              header: "Activation",
+              render: (item) => {
+                if (item.loginStatus === "PREVIOUSLY_LOGGED_IN") return "Activated";
+                if (item.facultyActivationTokens.length) return "Pending Activation";
+                return item.loginStatus === "UNKNOWN" ? "Unknown" : "Not Activated";
+              },
+            },
+            {
+              key: "firstLogin",
+              header: "First Login",
+              render: (item) =>
+                item.firstLoginAt ? item.firstLoginAt.toISOString().slice(0, 10) : "—",
+            },
+            {
+              key: "lastLogin",
+              header: "Last Login",
+              render: (item) =>
+                item.lastLoginAt ? item.lastLoginAt.toISOString().slice(0, 10) : "—",
+            },
+            {
+              key: "welcome",
+              header: "Welcome Notice",
+              render: (item) =>
+                item.facultyNotifications[0]
+                  ? `${item.facultyNotifications[0].type} · ${item.facultyNotifications[0].status}`
+                  : "—",
+            },
+            {
               key: "status",
               header: "Account Status",
               render: (item) => (
@@ -230,27 +270,32 @@ export default async function FacultyPage({
                 item.status === "DELETED" ? (
                   <span className="muted">Removed</span>
                 ) : (
-                  <FacultyRowActions
-                    actions={{
-                      edit: editFacultyAction,
-                      status: statusFacultyAction,
-                      reset: resetFacultyAction,
-                      delete: deleteFacultyAction,
-                    }}
-                    departments={departments}
-                    editOpen={params.edit === item.id}
-                    faculty={{
-                      id: item.id,
-                      name: item.name,
-                      email: item.email,
-                      employeeId: item.facultyProfile?.employeeId ?? null,
-                      departmentId: item.facultyProfile?.departmentId ?? null,
-                      title: item.facultyProfile?.title ?? null,
-                      bio: item.facultyProfile?.bio ?? null,
-                      status: item.status,
-                    }}
-                    query={actionQuery}
-                  />
+                  <div className="inline-actions">
+                    <Link className="text-button" href={`/faculty/${item.id}/suspension`}>
+                      Access
+                    </Link>
+                    <FacultyRowActions
+                      actions={{
+                        edit: editFacultyAction,
+                        status: statusFacultyAction,
+                        reset: resetFacultyAction,
+                        delete: deleteFacultyAction,
+                      }}
+                      departments={departments}
+                      editOpen={params.edit === item.id}
+                      faculty={{
+                        id: item.id,
+                        name: item.name,
+                        email: item.email,
+                        employeeId: item.facultyProfile?.employeeId ?? null,
+                        departmentId: item.facultyProfile?.departmentId ?? null,
+                        title: item.facultyProfile?.title ?? null,
+                        bio: item.facultyProfile?.bio ?? null,
+                        status: item.status,
+                      }}
+                      query={actionQuery}
+                    />
+                  </div>
                 ),
             },
           ]}

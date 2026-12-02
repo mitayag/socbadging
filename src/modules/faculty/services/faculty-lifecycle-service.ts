@@ -1,0 +1,273 @@
+import "server-only";
+
+import { createHash } from "node:crypto";
+
+import { Prisma } from "@prisma/client";
+import { hash } from "argon2";
+import { z } from "zod";
+
+import { getPermissionScope } from "@/modules/access/services/faculty-permission-service";
+import type { Actor } from "@/modules/identity/types";
+import { prisma } from "@/platform/db/prisma";
+
+import { queueFacultyNotification } from "./faculty-notification-service";
+
+const passwordSchema = z.string().min(14).max(200);
+const tokenSchema = z.string().trim().min(20).max(200);
+
+export class FacultyLifecycleError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "FacultyLifecycleError";
+  }
+}
+
+function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+async function targetFaculty(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      status: true,
+      facultyProfile: { select: { departmentId: true, department: { select: { name: true } } } },
+    },
+  });
+  if (!user || user.role !== "FACULTY")
+    throw new FacultyLifecycleError("Faculty account not found.");
+  return user;
+}
+
+async function assertScope(actor: Actor, permission: string, userId: string) {
+  if (actor.role === "ADMIN") return;
+  const target = await targetFaculty(userId);
+  if (target.id === actor.id) throw new FacultyLifecycleError("You cannot modify your own access.");
+  const scope = await getPermissionScope(actor, permission);
+  if (scope.school) return;
+  if (
+    scope.departmentIds.length &&
+    target.facultyProfile?.departmentId &&
+    scope.departmentIds.includes(target.facultyProfile.departmentId)
+  ) {
+    return;
+  }
+  throw new FacultyLifecycleError("This faculty account is outside your authorized scope.");
+}
+
+export async function suspendFaculty(
+  actor: Actor,
+  userId: string,
+  raw: { reason: string; remarks?: string; expiresAt?: string | null },
+) {
+  await assertScope(actor, "faculty.suspend", userId);
+  const reason = raw.reason.trim();
+  if (reason.length < 5) throw new FacultyLifecycleError("An administrative reason is required.");
+  const expiresAt = raw.expiresAt ? new Date(raw.expiresAt) : null;
+  if (expiresAt && Number.isNaN(expiresAt.valueOf())) {
+    throw new FacultyLifecycleError("Invalid suspension expiration.");
+  }
+  const target = await targetFaculty(userId);
+  if (target.status === "SUSPENDED")
+    throw new FacultyLifecycleError("Account is already suspended.");
+  if (target.status === "DELETED") throw new FacultyLifecycleError("Account is deleted.");
+  const now = new Date();
+  return prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { status: "SUSPENDED", sessionVersion: { increment: 1 } },
+    });
+    await tx.session.deleteMany({ where: { userId } });
+    await tx.facultyActivationToken.updateMany({
+      where: { userId, usedAt: null },
+      data: { usedAt: now },
+    });
+    await tx.passwordResetToken.deleteMany({ where: { userId } });
+    const history = await tx.facultySuspensionHistory.create({
+      data: {
+        userId,
+        action: "SUSPENDED",
+        previousStatus: target.status,
+        newStatus: "SUSPENDED",
+        reason,
+        remarks: raw.remarks?.trim() || null,
+        effectiveAt: now,
+        expiresAt,
+        actorUserId: actor.id,
+        createdByScope: actor.role,
+      },
+    });
+    await queueFacultyNotification(tx, {
+      userId,
+      type: "SUSPENDED",
+      actorUserId: actor.id,
+      dedupeKey: `faculty:suspended:${userId}:${history.id}`,
+      departmentName: target.facultyProfile?.department?.name ?? null,
+      payload: { effectiveAt: now.toISOString(), expiresAt: expiresAt?.toISOString() ?? null },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "faculty.suspended",
+        entityType: "User",
+        entityId: userId,
+        contextJson: { historyId: history.id, expiresAt: expiresAt?.toISOString() ?? null },
+      },
+    });
+    return history;
+  });
+}
+
+export async function reactivateFaculty(
+  actor: Actor,
+  userId: string,
+  raw: { reason: string; remarks?: string },
+) {
+  await assertScope(actor, "faculty.reactivate", userId);
+  const reason = raw.reason.trim();
+  if (reason.length < 5) throw new FacultyLifecycleError("A reactivation reason is required.");
+  const target = await targetFaculty(userId);
+  if (target.status !== "SUSPENDED") throw new FacultyLifecycleError("Account is not suspended.");
+  return prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { status: "ACTIVE", sessionVersion: { increment: 1 } },
+    });
+    await tx.session.deleteMany({ where: { userId } });
+    const history = await tx.facultySuspensionHistory.create({
+      data: {
+        userId,
+        action: "REACTIVATED",
+        previousStatus: "SUSPENDED",
+        newStatus: "ACTIVE",
+        reason,
+        remarks: raw.remarks?.trim() || null,
+        effectiveAt: new Date(),
+        actorUserId: actor.id,
+        createdByScope: actor.role,
+      },
+    });
+    await queueFacultyNotification(tx, {
+      userId,
+      type: "REACTIVATED",
+      actorUserId: actor.id,
+      dedupeKey: `faculty:reactivated:${userId}:${history.id}`,
+      departmentName: target.facultyProfile?.department?.name ?? null,
+      payload: { effectiveAt: history.effectiveAt.toISOString() },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "faculty.reactivated",
+        entityType: "User",
+        entityId: userId,
+        contextJson: { historyId: history.id },
+      },
+    });
+    return history;
+  });
+}
+
+export async function resendFacultyActivation(actor: Actor, userId: string) {
+  await assertScope(actor, "faculty.suspend", userId);
+  const target = await targetFaculty(userId);
+  if (target.status !== "ACTIVE")
+    throw new FacultyLifecycleError("Only active faculty can be invited.");
+  return prisma.$transaction(async (tx) => {
+    const roles = await tx.facultyRoleAssignment.findMany({
+      where: { userId },
+      include: { role: { select: { name: true } } },
+    });
+    const notification = await queueFacultyNotification(tx, {
+      userId,
+      type: "ACTIVATION_RESEND",
+      actorUserId: actor.id,
+      dedupeKey: `faculty:resend:${userId}:${Date.now()}`,
+      departmentName: target.facultyProfile?.department?.name ?? null,
+      roleSummary: roles.map((item) => item.role.name).join(", ") || "Standard Faculty",
+    });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "faculty.activation_resent",
+        entityType: "User",
+        entityId: userId,
+        contextJson: { notificationId: notification.id },
+      },
+    });
+    return notification;
+  });
+}
+
+export async function listFacultySuspensionHistory(actor: Actor, userId: string) {
+  await assertScope(actor, "faculty.suspension.view", userId);
+  return prisma.facultySuspensionHistory.findMany({
+    where: { userId },
+    include: { actor: { select: { id: true, name: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function activateFacultyAccount(rawToken: string, rawPassword: string) {
+  const token = tokenSchema.parse(rawToken);
+  const password = passwordSchema.parse(rawPassword);
+  const tokenHash = hashToken(token);
+  return prisma.$transaction(async (tx) => {
+    const [row] = await tx.$queryRaw<
+      Array<{
+        id: string;
+        userId: string;
+        expiresAt: Date;
+        usedAt: Date | null;
+        status: string;
+        loginStatus: string;
+      }>
+    >(Prisma.sql`
+      SELECT t.id, t.user_id AS userId, t.expires_at AS expiresAt, t.used_at AS usedAt,
+        u.status, u.login_status AS loginStatus
+      FROM faculty_activation_tokens t
+      INNER JOIN users u ON u.id = t.user_id
+      WHERE t.token_hash = ${tokenHash}
+      FOR UPDATE
+    `);
+    if (
+      !row ||
+      row.usedAt !== null ||
+      row.expiresAt <= new Date() ||
+      row.status !== "ACTIVE" ||
+      row.loginStatus !== "CONFIRMED_NEVER"
+    ) {
+      throw new FacultyLifecycleError("Activation link is invalid, expired or already used.");
+    }
+    const passwordHash = await hash(password, { type: 2 });
+    await tx.user.update({
+      where: { id: row.userId },
+      data: { passwordHash, mustChangePassword: false, sessionVersion: { increment: 1 } },
+    });
+    await tx.session.deleteMany({ where: { userId: row.userId } });
+    await tx.facultyActivationToken.update({
+      where: { id: row.id },
+      data: { usedAt: new Date() },
+    });
+    await tx.facultyActivationToken.updateMany({
+      where: { userId: row.userId, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: row.userId,
+        action: "faculty.account_activated",
+        entityType: "User",
+        entityId: row.userId,
+      },
+    });
+    return { userId: row.userId };
+  });
+}
+
+// Keep Prisma namespace referenced for transaction typing in generated client builds.
+export type FacultyLifecycleTransaction = Prisma.TransactionClient;

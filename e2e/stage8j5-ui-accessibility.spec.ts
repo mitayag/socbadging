@@ -128,6 +128,11 @@ test("administrator route, responsive and accessibility audit", async ({ browser
     const href = await facultyLink.getAttribute("href");
     if (href) pages.push([href, "admin-delegation"]);
   }
+  const suspensionLink = page.locator('a[href*="/suspension"]').first();
+  if (await suspensionLink.count()) {
+    const href = await suspensionLink.getAttribute("href");
+    if (href) pages.push([href, "admin-faculty-suspension"]);
+  }
   for (const [path, name] of pages) await audit(page, "admin", path!, name!);
   await context.close();
 });
@@ -180,6 +185,7 @@ test("public routes and accessibility audit", async ({ browser }) => {
     [`/credentials/${fixture.E2E_EXPIRED_PUBLIC_ID}`, "public-credential-expired"],
     [`/credentials/${fixture.E2E_REVOKED_PUBLIC_ID}`, "public-credential-revoked"],
     ["/credentials/not-a-valid-public-id", "public-credential-invalid"],
+    ["/faculty/activate/invalid-token", "public-faculty-activation"],
   ];
   for (const [path, name] of pages) await audit(page, "public", path!, name!);
   await context.close();

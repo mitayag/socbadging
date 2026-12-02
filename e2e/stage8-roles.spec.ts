@@ -122,7 +122,7 @@ test.describe.serial("Stage 8 roles and permissions", () => {
     });
     await expect(row).toBeVisible();
     await row
-      .getByLabel(new RegExp(`Manage delegated roles for Stage 8 Created Faculty ${suffix}`))
+      .getByLabel(new RegExp(`Manage Roles & Permissions for Stage 8 Created Faculty ${suffix}`))
       .click();
     await expect(
       page.getByRole("heading", { name: `Stage 8 Created Faculty ${suffix}` }),

@@ -122,6 +122,32 @@ enum EnrollmentNotificationStatus {
   FAILED
 }
 
+enum FacultyLoginStatus {
+  CONFIRMED_NEVER
+  PREVIOUSLY_LOGGED_IN
+  UNKNOWN
+}
+
+enum FacultyNotificationType {
+  WELCOME
+  ACTIVATION_RESEND
+  SUSPENDED
+  REACTIVATED
+}
+
+enum FacultyNotificationStatus {
+  PENDING
+  PROCESSING
+  RETRY_SCHEDULED
+  SENT
+  FAILED
+}
+
+enum FacultySuspensionAction {
+  SUSPENDED
+  REACTIVATED
+}
+
 enum StudentLoginStatus {
   CONFIRMED_NEVER
   PREVIOUSLY_LOGGED_IN
@@ -209,45 +235,52 @@ enum RecipientSuppressionStatus {
 }
 
 model User {
-  id                      String                        @id @default(cuid())
-  name                    String
-  email                   String                        @unique @db.VarChar(191)
-  normalizedEmail         String                        @unique @map("normalized_email") @db.VarChar(191)
-  emailVerified           DateTime?                     @map("email_verified")
-  image                   String?                       @db.Text
-  passwordHash            String                        @map("password_hash") @db.VarChar(255)
-  role                    Role
-  status                  UserStatus                    @default(ACTIVE)
-  sessionVersion          Int                           @default(0) @map("session_version")
-  mustChangePassword      Boolean                       @default(false) @map("must_change_password")
-  lastLoginAt             DateTime?                     @map("last_login_at")
-  deletedAt               DateTime?                     @map("deleted_at")
-  createdAt               DateTime                      @default(now()) @map("created_at")
-  updatedAt               DateTime                      @updatedAt @map("updated_at")
-  accounts                Account[]
-  sessions                Session[]
-  auditLogs               AuditLog[]                    @relation("AuditActor")
-  facultyProfile          FacultyProfile?
-  headedDepartments       Department[]                  @relation("DepartmentHead")
-  facultyRoleAssignments  FacultyRoleAssignment[]       @relation("FacultyRoleAssignmentUser")
-  facultyPermissionGrants FacultyPermissionGrant[]      @relation("FacultyPermissionGrantUser")
-  requiredBadgeMappings   RequiredBadgeMapping[]        @relation("RequiredBadgeCreator")
-  monitoringReasons       MonitoringNonIssuanceReason[] @relation("MonitoringReasonCreator")
-  monitoringReminders     MonitoringReminder[]          @relation("MonitoringReminderCreator")
-  reminderRecipient       MonitoringReminder[]          @relation("MonitoringReminderRecipient")
-  ownedClasses            Class[]                       @relation("ClassOwner")
-  ownedBadgeTemplates     BadgeTemplate[]               @relation("BadgeOwner")
-  createdBadgeDefinitions BadgeDefinition[]             @relation("BadgeDefinitionCreator")
-  createdBadgeVersions    BadgeDefinitionVersion[]      @relation("BadgeVersionCreator")
-  approvedBadgeVersions   BadgeDefinitionVersion[]      @relation("BadgeVersionApprover")
-  badgeDefinitionReviews  BadgeDefinitionReview[]       @relation("BadgeReviewActor")
-  classBadgeAssignments   ClassBadgeAssignment[]        @relation("BadgeAssignmentActor")
-  rosterImportPreviews    RosterImportPreview[]         @relation("ImportActor")
-  issuedBadgeIssuances    BadgeIssuance[]               @relation("IssuanceIssuer")
-  issuanceBatches         IssuanceBatch[]               @relation("BatchFaculty")
-  studentAccount          StudentAccount?
-  studentTokens           StudentToken[]                @relation("StudentTokenUser")
-  createdStudentTokens    StudentToken[]                @relation("StudentTokenCreator")
+  id                          String                        @id @default(cuid())
+  name                        String
+  email                       String                        @unique @db.VarChar(191)
+  normalizedEmail             String                        @unique @map("normalized_email") @db.VarChar(191)
+  emailVerified               DateTime?                     @map("email_verified")
+  image                       String?                       @db.Text
+  passwordHash                String                        @map("password_hash") @db.VarChar(255)
+  role                        Role
+  status                      UserStatus                    @default(ACTIVE)
+  sessionVersion              Int                           @default(0) @map("session_version")
+  mustChangePassword          Boolean                       @default(false) @map("must_change_password")
+  lastLoginAt                 DateTime?                     @map("last_login_at")
+  firstLoginAt                DateTime?                     @map("first_login_at")
+  loginStatus                 FacultyLoginStatus            @default(UNKNOWN) @map("login_status")
+  deletedAt                   DateTime?                     @map("deleted_at")
+  createdAt                   DateTime                      @default(now()) @map("created_at")
+  updatedAt                   DateTime                      @updatedAt @map("updated_at")
+  accounts                    Account[]
+  sessions                    Session[]
+  auditLogs                   AuditLog[]                    @relation("AuditActor")
+  facultyProfile              FacultyProfile?
+  headedDepartments           Department[]                  @relation("DepartmentHead")
+  facultyRoleAssignments      FacultyRoleAssignment[]       @relation("FacultyRoleAssignmentUser")
+  facultyPermissionGrants     FacultyPermissionGrant[]      @relation("FacultyPermissionGrantUser")
+  requiredBadgeMappings       RequiredBadgeMapping[]        @relation("RequiredBadgeCreator")
+  monitoringReasons           MonitoringNonIssuanceReason[] @relation("MonitoringReasonCreator")
+  monitoringReminders         MonitoringReminder[]          @relation("MonitoringReminderCreator")
+  reminderRecipient           MonitoringReminder[]          @relation("MonitoringReminderRecipient")
+  facultyActivationTokens     FacultyActivationToken[]
+  facultyNotifications        FacultyNotification[]
+  ownedClasses                Class[]                       @relation("ClassOwner")
+  ownedBadgeTemplates         BadgeTemplate[]               @relation("BadgeOwner")
+  createdBadgeDefinitions     BadgeDefinition[]             @relation("BadgeDefinitionCreator")
+  createdBadgeVersions        BadgeDefinitionVersion[]      @relation("BadgeVersionCreator")
+  approvedBadgeVersions       BadgeDefinitionVersion[]      @relation("BadgeVersionApprover")
+  badgeDefinitionReviews      BadgeDefinitionReview[]       @relation("BadgeReviewActor")
+  classBadgeAssignments       ClassBadgeAssignment[]        @relation("BadgeAssignmentActor")
+  rosterImportPreviews        RosterImportPreview[]         @relation("ImportActor")
+  issuedBadgeIssuances        BadgeIssuance[]               @relation("IssuanceIssuer")
+  issuanceBatches             IssuanceBatch[]               @relation("BatchFaculty")
+  studentAccount              StudentAccount?
+  studentTokens               StudentToken[]                @relation("StudentTokenUser")
+  createdStudentTokens        StudentToken[]                @relation("StudentTokenCreator")
+  facultyNotificationsCreated FacultyNotification[]         @relation("FacultyNotificationCreator")
+  facultySuspensionsTarget    FacultySuspensionHistory[]    @relation("FacultySuspensionTarget")
+  facultySuspensionsActor     FacultySuspensionHistory[]    @relation("FacultySuspensionActor")
 
   @@map("users")
 }
@@ -793,6 +826,7 @@ model NotificationDeliveryEvent {
   id                       String                      @id @default(cuid())
   notificationDeliveryId   String?                     @map("notification_delivery_id")
   enrollmentNotificationId String?                     @map("enrollment_notification_id")
+  monitoringReminderId     String?                     @map("monitoring_reminder_id")
   providerEventId          String                      @unique @map("provider_event_id") @db.VarChar(191)
   source                   NotificationEventSource     @default(WEBHOOK)
   eventType                NotificationEventType       @map("event_type")
@@ -806,9 +840,11 @@ model NotificationDeliveryEvent {
   metadataJson             Json?                       @map("metadata_json")
   notificationDelivery     NotificationDelivery?       @relation(fields: [notificationDeliveryId], references: [id], onDelete: SetNull)
   enrollmentNotification   EnrollmentNotification?     @relation(fields: [enrollmentNotificationId], references: [id], onDelete: SetNull)
+  monitoringReminder       MonitoringReminder?         @relation(fields: [monitoringReminderId], references: [id], onDelete: SetNull)
 
   @@index([notificationDeliveryId, occurredAt])
   @@index([enrollmentNotificationId, occurredAt], map: "notification_delivery_events_delivery_occurred_idx")
+  @@index([monitoringReminderId, occurredAt], map: "notification_delivery_events_monitoring_occurred_idx")
   @@index([providerMessageId], map: "notification_delivery_events_provider_message_idx")
   @@index([eventType, occurredAt], map: "notification_delivery_events_type_occurred_idx")
   @@map("notification_delivery_events")
@@ -924,13 +960,61 @@ model MonitoringNonIssuanceReason {
 }
 
 model MonitoringReminder {
+  id                         String                      @id @default(cuid())
+  dedupeKey                  String                      @unique @map("dedupe_key") @db.VarChar(191)
+  recipientUserId            String                      @map("recipient_user_id")
+  recipientEmail             String                      @map("recipient_email") @db.VarChar(191)
+  recipientName              String                      @map("recipient_name") @db.VarChar(191)
+  requirementsJson           Json                        @map("requirements_json")
+  status                     MonitoringReminderStatus    @default(PENDING)
+  attemptCount               Int                         @default(0) @map("attempt_count")
+  nextAttemptAt              DateTime                    @default(now()) @map("next_attempt_at")
+  claimToken                 String?                     @map("claim_token") @db.VarChar(191)
+  claimExpiresAt             DateTime?                   @map("claim_expires_at")
+  lastErrorCategory          String?                     @map("last_error_category") @db.VarChar(50)
+  safeDiagnosticCode         String?                     @map("safe_diagnostic_code") @db.VarChar(100)
+  providerMessageId          String?                     @map("provider_message_id") @db.VarChar(191)
+  providerStatus             NotificationProviderStatus? @map("provider_status")
+  providerStatusAt           DateTime?                   @map("provider_status_at")
+  sentAt                     DateTime?                   @map("sent_at")
+  createdByUserId            String                      @map("created_by_user_id")
+  createdAt                  DateTime                    @default(now()) @map("created_at")
+  updatedAt                  DateTime                    @updatedAt @map("updated_at")
+  recipient                  User                        @relation("MonitoringReminderRecipient", fields: [recipientUserId], references: [id], onDelete: Restrict)
+  createdBy                  User                        @relation("MonitoringReminderCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  notificationDeliveryEvents NotificationDeliveryEvent[]
+
+  @@index([status, nextAttemptAt])
+  @@index([recipientUserId, createdAt])
+  @@index([claimExpiresAt])
+  @@map("monitoring_reminders")
+}
+
+model FacultyActivationToken {
+  id              String    @id @default(cuid())
+  userId          String    @map("user_id")
+  tokenHash       String    @unique @map("token_hash") @db.VarChar(191)
+  expiresAt       DateTime  @map("expires_at")
+  usedAt          DateTime? @map("used_at")
+  createdByUserId String?   @map("created_by_user_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("faculty_activation_tokens")
+}
+
+model FacultyNotification {
   id                 String                      @id @default(cuid())
+  userId             String                      @map("user_id")
+  type               FacultyNotificationType
+  status             FacultyNotificationStatus   @default(PENDING)
   dedupeKey          String                      @unique @map("dedupe_key") @db.VarChar(191)
-  recipientUserId    String                      @map("recipient_user_id")
   recipientEmail     String                      @map("recipient_email") @db.VarChar(191)
   recipientName      String                      @map("recipient_name") @db.VarChar(191)
-  requirementsJson   Json                        @map("requirements_json")
-  status             MonitoringReminderStatus    @default(PENDING)
+  departmentName     String?                     @map("department_name") @db.VarChar(191)
+  roleSummary        String?                     @map("role_summary") @db.Text
+  payloadJson        Json?                       @map("payload_json")
   attemptCount       Int                         @default(0) @map("attempt_count")
   nextAttemptAt      DateTime                    @default(now()) @map("next_attempt_at")
   claimToken         String?                     @map("claim_token") @db.VarChar(191)
@@ -944,13 +1028,34 @@ model MonitoringReminder {
   createdByUserId    String                      @map("created_by_user_id")
   createdAt          DateTime                    @default(now()) @map("created_at")
   updatedAt          DateTime                    @updatedAt @map("updated_at")
-  recipient          User                        @relation("MonitoringReminderRecipient", fields: [recipientUserId], references: [id], onDelete: Restrict)
-  createdBy          User                        @relation("MonitoringReminderCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  user               User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdBy          User                        @relation("FacultyNotificationCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
 
   @@index([status, nextAttemptAt])
-  @@index([recipientUserId, createdAt])
+  @@index([userId, createdAt])
   @@index([claimExpiresAt])
-  @@map("monitoring_reminders")
+  @@map("faculty_notifications")
+}
+
+model FacultySuspensionHistory {
+  id             String                  @id @default(cuid())
+  userId         String                  @map("user_id")
+  action         FacultySuspensionAction
+  previousStatus UserStatus              @map("previous_status")
+  newStatus      UserStatus              @map("new_status")
+  reason         String                  @db.Text
+  remarks        String?                 @db.Text
+  effectiveAt    DateTime                @map("effective_at")
+  expiresAt      DateTime?               @map("expires_at")
+  actorUserId    String                  @map("actor_user_id")
+  createdByScope String?                 @map("created_by_scope") @db.VarChar(100)
+  createdAt      DateTime                @default(now()) @map("created_at")
+  user           User                    @relation("FacultySuspensionTarget", fields: [userId], references: [id], onDelete: Cascade, map: "faculty_suspension_history_user_fkey")
+  actor          User                    @relation("FacultySuspensionActor", fields: [actorUserId], references: [id], onDelete: Restrict, map: "faculty_suspension_history_actor_fkey")
+
+  @@index([userId, createdAt])
+  @@index([actorUserId])
+  @@map("faculty_suspension_history")
 }
 
 model RateLimitBucket {

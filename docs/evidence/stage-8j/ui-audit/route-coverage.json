@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T21:51:18.768Z",
+  "generatedAt": "2026-12-02T22:33:24.053Z",
   "coverage": [
     {
       "role": "admin",
@@ -118,6 +118,12 @@
     {
       "role": "admin",
       "path": "/faculty/phase6-e2e-faculty/delegation",
+      "status": "inspected",
+      "axeViolationTypes": 0
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/suspension",
       "status": "inspected",
       "axeViolationTypes": 0
     },
@@ -256,6 +262,12 @@
     {
       "role": "public",
       "path": "/credentials/not-a-valid-public-id",
+      "status": "inspected",
+      "axeViolationTypes": 0
+    },
+    {
+      "role": "public",
+      "path": "/faculty/activate/invalid-token",
       "status": "inspected",
       "axeViolationTypes": 0
     }

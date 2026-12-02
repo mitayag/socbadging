@@ -8,6 +8,7 @@ import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 import { validateDepartmentAssignment } from "@/modules/departments/services/department-service";
 import { applyDelegation } from "@/modules/faculty/services/faculty-delegation-service";
+import { queueFacultyNotification } from "@/modules/faculty/services/faculty-notification-service";
 
 const profileFields = {
   employeeId: z.string().trim().max(100).optional().or(z.literal("")),
@@ -111,7 +112,20 @@ export async function listFaculty(
   const currentPage = Math.min(Math.max(1, page), pageCount);
   const rows = await prisma.user.findMany({
     where,
-    include: { facultyProfile: { include: { department: true } } },
+    include: {
+      facultyProfile: { include: { department: true } },
+      facultyRoleAssignments: { include: { role: { select: { name: true } } } },
+      facultyActivationTokens: {
+        where: { usedAt: null, expiresAt: { gt: new Date() } },
+        select: { id: true, expiresAt: true },
+        take: 1,
+      },
+      facultyNotifications: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { type: true, status: true, createdAt: true },
+      },
+    },
     orderBy: orderByFor(sort),
     skip: (currentPage - 1) * pageSize,
     take: pageSize,
@@ -160,6 +174,8 @@ export async function createFaculty(actor: Actor, raw: unknown) {
         passwordHash,
         role: "FACULTY",
         status: "ACTIVE",
+        mustChangePassword: true,
+        loginStatus: "CONFIRMED_NEVER",
         facultyProfile: { create: profileCreateData(input, departmentId) },
       },
     });
@@ -175,9 +191,24 @@ export async function createFaculty(actor: Actor, raw: unknown) {
       roleIds: input.roleIds,
       permissions: input.permissions,
       scope: input.delegationScope,
-      departmentId: input.departmentId,
-      courseId: input.delegationCourseId,
-      classId: input.delegationClassId,
+      departmentId: input.delegationScope === "DEPARTMENT" ? input.departmentId : "",
+      courseId: input.delegationScope === "COURSE" ? input.delegationCourseId : "",
+      classId: input.delegationScope === "CLASS" ? input.delegationClassId : "",
+    });
+    const assignedRoles = await tx.facultyRoleAssignment.findMany({
+      where: { userId: user.id },
+      include: { role: { select: { name: true } } },
+    });
+    const department = departmentId
+      ? await tx.department.findUnique({ where: { id: departmentId }, select: { name: true } })
+      : null;
+    await queueFacultyNotification(tx, {
+      userId: user.id,
+      type: "WELCOME",
+      actorUserId: actor.id,
+      dedupeKey: `faculty:welcome:${user.id}`,
+      departmentName: department?.name ?? null,
+      roleSummary: assignedRoles.map((item) => item.role.name).join(", ") || "Standard Faculty",
     });
     return user;
   });

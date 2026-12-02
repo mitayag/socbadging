@@ -6,9 +6,9 @@
 
 ## Coverage
 
-- **43 page routes inspected** across Administrator, Faculty, Student and Public contexts.
-- **43/43 route coverage** in the automated matrix. Two login routes were visited but marked by a login-path heuristic; screenshots and axe scans were captured.
-- **344 responsive checks** (43 routes × 8 widths: 2560, 1920, 1440, 1366, 1280, 1024, 768, 390).
+- **45 page routes inspected** across Administrator, Faculty, Student and Public contexts.
+- **45/45 route coverage** in the automated matrix. Two login routes were visited but marked by a login-path heuristic; screenshots and axe scans were captured.
+- **360 responsive checks** (45 routes × 8 widths: 2560, 1920, 1440, 1366, 1280, 1024, 768, 390).
 - Original My Classes and Issued Badges count/pagination spacing verified; shared `RecordPagination` is the single count source.
 - Admin screenshots: dashboard, faculty, roles, departments, students, classes, roster, class badges/issued/settings, catalog, library, issued, monitoring, notifications, audit, settings, account, credential detail, delegation.
 - Faculty screenshots: dashboard, classes, class pages, library, issued, monitoring, profile, account.
@@ -39,7 +39,7 @@ Evidence: `docs/evidence/stage-8j/accessibility/axe-results.json`.
 
 ## Responsive results
 
-- 328/344 checks have no document overflow.
+- 344/360 checks have no document overflow.
 - **16 residual checks**: Issued Badges / Class Issued pages at 1280, 1024, 768 and 390 (admin and faculty) show document-level horizontal overflow while their tables retain internal scroll. Cause is the wide issuance table container; table remains usable through its horizontal scroll. This is documented as an advisory and not hidden by clipping required functionality.
 - No overlap/clipped primary controls found in other routes; screenshots and overflow JSON retained.
 

@@ -20,9 +20,11 @@ export function LoginForm({
       ? "Your password was updated. Sign in again with your new password."
       : noticeValue === "student-activated"
         ? "Your student account is active. Sign in to view your badges."
-        : noticeValue === "student-password-reset"
-          ? "Your password was reset. Sign in with your new password."
-          : "";
+        : noticeValue === "faculty-activated"
+          ? "Your faculty account is active. Sign in with your new password."
+          : noticeValue === "student-password-reset"
+            ? "Your password was reset. Sign in with your new password."
+            : "";
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);

@@ -37,7 +37,7 @@ test("Faculty sees Direct Badge Issuance with search and multi-student selection
   await panel.getByRole("button", { name: "Create Class" }).click();
   await expect(page.getByText("Class created successfully.")).toBeVisible();
   const row = page.getByRole("row", { name: new RegExp(suffix) }).first();
-  const roster = row.getByRole("link", { name: /Open roster for/ });
+  const roster = row.getByRole("link", { name: /Roster for/ });
   const href = await roster.getAttribute("href");
   const classId = href?.split("/")[2];
   if (!classId) throw new Error("Class id was not rendered");

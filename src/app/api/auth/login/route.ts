@@ -44,6 +44,24 @@ export async function POST(request: Request) {
       },
     );
   }
+  try {
+    const candidate = await prisma.user.findUnique({
+      where: { normalizedEmail: parsed.data.email },
+      select: { id: true, status: true },
+    });
+    if (candidate?.status === "SUSPENDED") {
+      const latest = await prisma.facultySuspensionHistory.findFirst({
+        where: { userId: candidate.id, action: "SUSPENDED" },
+        orderBy: { createdAt: "desc" },
+        select: { expiresAt: true },
+      });
+      if (latest?.expiresAt && latest.expiresAt <= new Date()) {
+        await prisma.user.update({ where: { id: candidate.id }, data: { status: "ACTIVE" } });
+      }
+    }
+  } catch {
+    // Optional expiry check; authentication remains authoritative.
+  }
   const actor = await authenticateWithPassword(
     prismaAuthenticationRepository,
     parsed.data.email,
@@ -70,6 +88,16 @@ export async function POST(request: Request) {
     });
     await prisma.studentAccount.updateMany({
       where: { userId: actor.id },
+      data: { lastLoginAt: loginAt, loginStatus: "PREVIOUSLY_LOGGED_IN" },
+    });
+  } else if (actor.role === "FACULTY") {
+    const loginAt = new Date();
+    await prisma.user.updateMany({
+      where: { id: actor.id, firstLoginAt: null },
+      data: { firstLoginAt: loginAt },
+    });
+    await prisma.user.updateMany({
+      where: { id: actor.id },
       data: { lastLoginAt: loginAt, loginStatus: "PREVIOUSLY_LOGGED_IN" },
     });
   }

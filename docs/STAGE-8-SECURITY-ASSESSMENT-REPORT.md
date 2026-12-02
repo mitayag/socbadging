@@ -19,3 +19,5 @@
 - Dependency advisories require an owner-approved compatible upgrade and full regression.
 - No formal penetration test, CSRF/session review or monitoring disclosure test beyond automated authorization checks.
 - Privacy/DPO review outstanding.
+
+FR-S8-010 adds server-enforced suspension that deletes sessions, invalidates activation/reset tokens, blocks login/protected operations and preserves historical credentials; delegated suspension requires explicit permission + department scope and denies self/Admin/out-of-scope targets. Faculty activation tokens are hash-only, 48h, single-use.
