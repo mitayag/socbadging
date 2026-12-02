@@ -30,6 +30,8 @@ export const sensitiveAuditActions = [
   "faculty.deleted",
   "faculty.profile_updated",
   "department.created",
+  "department.updated",
+  "department.deleted",
   "department.renamed",
   "class.created",
   "class.updated",

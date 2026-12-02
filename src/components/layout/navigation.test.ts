@@ -10,6 +10,7 @@ describe("getNavigationItems", () => {
       "Issued Badges",
       "Course Catalog",
       "Badge Library",
+      "Departments",
       "Notifications",
       "Faculty Management",
       "Students",
@@ -32,6 +33,7 @@ describe("getNavigationItems", () => {
     expect(getNavigationItems("FACULTY").some((item) => item.label === "Course Catalog")).toBe(
       false,
     );
+    expect(getNavigationItems("FACULTY").some((item) => item.label === "Departments")).toBe(false);
   });
 
   it("makes Issued Badges available to both authenticated roles", () => {

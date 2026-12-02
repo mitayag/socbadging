@@ -6,6 +6,7 @@ import {
   Gauge,
   GraduationCap,
   Library,
+  Building2,
   BookMarked,
   Settings,
   UserRound,
@@ -30,6 +31,7 @@ const dashboard: NavigationItem = {
 const adminItems: NavigationItem[] = [
   { label: "Course Catalog", href: "/catalog", icon: BookMarked, phase: "available" },
   { label: "Badge Library", href: "/library", icon: Library, phase: "available" },
+  { label: "Departments", href: "/departments", icon: Building2, phase: "available" },
   { label: "Notifications", href: "/notifications", icon: Bell, phase: "available" },
   {
     label: "Faculty Management",

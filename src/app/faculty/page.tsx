@@ -15,11 +15,6 @@ import {
 } from "@/modules/faculty/services/faculty-service";
 import { listDepartments } from "@/modules/departments/services/department-service";
 import {
-  createDepartmentAction,
-  renameDepartmentAction,
-  statusDepartmentAction,
-} from "./department-actions";
-import {
   createFacultyAction,
   deleteFacultyAction,
   editFacultyAction,
@@ -172,50 +167,6 @@ export default async function FacultyPage({
             </label>
             <button className="primary-button form-submit">Create Faculty</button>
           </form>
-        </details>
-
-        <details className="panel">
-          <summary className="panel-summary">Manage Departments</summary>
-          <form action={createDepartmentAction} className="inline-actions department-create">
-            <label className="field">
-              Department Name
-              <input minLength={2} name="name" required />
-            </label>
-            <button className="primary-button form-submit">Add Department</button>
-          </form>
-          <div className="department-list">
-            {departments.map((department) => (
-              <div className="department-row" key={department.id}>
-                <form action={renameDepartmentAction} className="inline-actions">
-                  <input name="departmentId" type="hidden" value={department.id} />
-                  <label className="field">
-                    <span className="sr-only">Rename {department.name}</span>
-                    <input defaultValue={department.name} minLength={2} name="name" required />
-                  </label>
-                  <button className="secondary-button">Rename</button>
-                </form>
-                <span className={`status ${department.status.toLowerCase()}`}>
-                  {department.status}
-                </span>
-                <form action={statusDepartmentAction}>
-                  <input name="departmentId" type="hidden" value={department.id} />
-                  <input
-                    name="status"
-                    type="hidden"
-                    value={department.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE"}
-                  />
-                  <button
-                    className={
-                      department.status === "ACTIVE" ? "danger-button" : "secondary-button"
-                    }
-                  >
-                    {department.status === "ACTIVE" ? "Archive" : "Reopen"}
-                  </button>
-                </form>
-              </div>
-            ))}
-            {!departments.length && <p className="muted">No departments have been added yet.</p>}
-          </div>
         </details>
 
         <DataTable

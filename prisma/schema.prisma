@@ -184,6 +184,7 @@ model User {
   sessions                Session[]
   auditLogs               AuditLog[]               @relation("AuditActor")
   facultyProfile          FacultyProfile?
+  headedDepartments       Department[]             @relation("DepartmentHead")
   ownedClasses            Class[]                  @relation("ClassOwner")
   ownedBadgeTemplates     BadgeTemplate[]          @relation("BadgeOwner")
   createdBadgeDefinitions BadgeDefinition[]        @relation("BadgeDefinitionCreator")
@@ -220,12 +221,17 @@ model Department {
   id              String           @id @default(cuid())
   name            String           @db.VarChar(191)
   normalizedName  String           @unique @map("normalized_name") @db.VarChar(191)
+  code            String?          @unique @db.VarChar(50)
+  description     String?          @db.Text
+  headUserId      String?          @map("head_user_id")
   status          DepartmentStatus @default(ACTIVE)
   createdAt       DateTime         @default(now()) @map("created_at")
   updatedAt       DateTime         @updatedAt @map("updated_at")
+  head            User?            @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
   facultyProfiles FacultyProfile[]
 
   @@index([status, name])
+  @@index([code])
   @@map("departments")
 }
 
