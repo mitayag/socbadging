@@ -3461,3 +3461,60 @@ textarea:disabled {
 .rich-text-plain {
   white-space: pre-wrap;
 }
+
+.direct-issue-form {
+  display: grid;
+  gap: 0.85rem;
+}
+.direct-issue-controls {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 1fr);
+}
+.direct-issue-selection {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: space-between;
+}
+.direct-issue-table th:first-child,
+.direct-issue-table td:first-child {
+  width: 4.5rem;
+}
+.direct-issue-pagination {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+.direct-issue-summary {
+  background: var(--accent-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+.direct-issue-counts,
+.direct-issue-results {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+.direct-issue-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  list-style: none;
+  padding-left: 0;
+}
+.direct-issue-results li {
+  margin-top: 0.3rem;
+}
+@media (max-width: 720px) {
+  .direct-issue-controls {
+    grid-template-columns: 1fr;
+  }
+  .direct-issue-selection {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

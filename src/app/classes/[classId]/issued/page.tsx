@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { IssueBadgeSection } from "@/components/issuance/issue-badge-section";
+import { DirectIssueBadgeSection } from "@/components/issuance/direct-issue-badge-section";
 import { IssuanceList } from "@/components/issuance/issuance-list";
 import { BatchHistory } from "@/components/issuance/batch-history";
 import { BatchIssuanceSection } from "@/components/issuance/batch-issuance-section";
@@ -9,14 +9,14 @@ import { AppShell } from "@/components/layout/app-shell";
 import { getClassTabs } from "@/components/layout/navigation";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import {
+  listDirectIssueOptions,
   listIssuances,
-  listIssueOptions,
   normalizeIssuanceFilters,
 } from "@/modules/issuance/services/issuance-query-service";
 import { listClassBatches } from "@/modules/issuance/services/batch-preview-service";
 import { getClassWorkspace } from "@/modules/rosters/services/roster-service";
 
-import { issueBadgeAction } from "./actions";
+import { directIssueBadgeAction } from "./actions";
 import { commitBatchIssuanceAction } from "./batch-actions";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +61,7 @@ export default async function IssuedClassPage({
   const [item, issued, options, batches] = await Promise.all([
     getClassWorkspace(actor, classId),
     listIssuances(actor, filters),
-    actor.role === "FACULTY" ? listIssueOptions(actor, classId) : Promise.resolve(null),
+    actor.role === "FACULTY" ? listDirectIssueOptions(actor, classId) : Promise.resolve(null),
     listClassBatches(actor, classId),
   ]);
   const notice = query.notice === "issued" || query.notice === "existing" ? query.notice : null;
@@ -95,12 +95,13 @@ export default async function IssuedClassPage({
             This badge was already issued. The existing credential was retained.
           </p>
         ) : null}
-        <IssueBadgeSection
-          classId={classId}
-          issueAction={issueBadgeAction}
-          options={options}
-          role={actor.role}
-        />
+        {options ? (
+          <DirectIssueBadgeSection
+            action={directIssueBadgeAction}
+            classId={classId}
+            options={options}
+          />
+        ) : null}
         <BatchIssuanceSection
           badgeOptions={options?.badgeOptions.map(({ id, name }) => ({ id, name })) ?? []}
           classId={classId}

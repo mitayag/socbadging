@@ -10,6 +10,7 @@ import { assignBadgeToClass } from "@/modules/badge-library/services/class-badge
 import { createClass } from "@/modules/classes/services/class-service";
 import { createCourse, mapClassToCourse } from "@/modules/catalog/services/course-service";
 import type { Actor } from "@/modules/identity/types";
+import { issueDirectBadge } from "@/modules/issuance/services/direct-issuance-service";
 import { issueBadgeForTest } from "@/modules/issuance/services/issuance-service";
 import type { SignedIssuanceSigner } from "@/modules/issuance/services/signed-issuance-service";
 import type { SignedOpenBadgeCredential } from "@/modules/open-badges/proof";
@@ -371,6 +372,86 @@ describe("shared badge assignment and issuance", () => {
     );
     expect(duplicate.alreadyIssued).toBe(true);
     expect(duplicate.issuanceId).toBe(first.issuanceId);
+  });
+
+  it("issues one badge to five selected students in one direct operation and is idempotent", async () => {
+    const studentIds: string[] = [];
+    for (let index = 0; index < 5; index += 1) {
+      const studentId = id(`direct-student-${index}`);
+      studentIds.push(studentId);
+      extraStudents.push(studentId);
+      await prisma.student.create({
+        data: {
+          id: studentId,
+          studentNumber: id(`direct-number-${index}`),
+          firstName: `Direct ${index}`,
+          lastName: "Student",
+          email: `${studentId}@example.test`,
+        },
+      });
+      await prisma.classStudent.create({
+        data: { classId: fixture.classA, studentId, enrollmentStatus: "ACTIVE" },
+      });
+    }
+
+    const summary = await issueDirectBadge(
+      fixture.facultyA,
+      {
+        classId: fixture.classA,
+        badgeTemplateId: fixture.templateA,
+        studentIds,
+      },
+      signer(fixture.keyUrl),
+    );
+    expect(summary.issued).toBe(5);
+    expect(summary.duplicates).toBe(0);
+    expect(summary.failed).toBe(0);
+    expect(summary.skipped).toBe(0);
+
+    const repeated = await issueDirectBadge(
+      fixture.facultyA,
+      {
+        classId: fixture.classA,
+        badgeTemplateId: fixture.templateA,
+        studentIds,
+      },
+      signer(fixture.keyUrl),
+    );
+    expect(repeated.issued).toBe(0);
+    expect(repeated.duplicates).toBe(5);
+    expect(
+      await prisma.badgeIssuance.count({
+        where: { classId: fixture.classA, badgeTemplateId: fixture.templateA },
+      }),
+    ).toBe(5);
+  });
+
+  it("skips removed students and preserves existing credentials", async () => {
+    const removed = id("direct-removed");
+    extraStudents.push(removed);
+    await prisma.student.create({
+      data: {
+        id: removed,
+        studentNumber: id("direct-removed-number"),
+        firstName: "Removed",
+        lastName: "Student",
+        email: `${removed}@example.test`,
+      },
+    });
+    await prisma.classStudent.create({
+      data: { classId: fixture.classA, studentId: removed, enrollmentStatus: "REMOVED" },
+    });
+    const summary = await issueDirectBadge(
+      fixture.facultyA,
+      {
+        classId: fixture.classA,
+        badgeTemplateId: fixture.templateA,
+        studentIds: [removed],
+      },
+      signer(fixture.keyUrl),
+    );
+    expect(summary.skipped).toBe(1);
+    expect(summary.issued).toBe(0);
   });
 
   it("keeps historical credentials intact when a new version is approved", async () => {

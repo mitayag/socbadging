@@ -28,6 +28,13 @@ Captured by `e2e/stage8-departments.spec.ts` (desktop/mobile) during execution; 
 | `rich-text-detail-desktop.png` | Badge detail with formatted version | Rich headings/lists after approval            |
 | `rich-text-detail-mobile.png`  | Badge detail (mobile)               | Responsive rich-text rendering and draft flow |
 
+## Stage 8E — `docs/evidence/stage-8/8e/`
+
+| File                          | View                            | Purpose                                    |
+| ----------------------------- | ------------------------------- | ------------------------------------------ |
+| `direct-issuance-desktop.png` | Direct Badge Issuance (desktop) | Badge selector, search, selection controls |
+| `direct-issuance-mobile.png`  | Direct Badge Issuance (mobile)  | Responsive multi-student workflow          |
+
 ## Pending
 
-8E–8H before/after screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.
+8F–8H before/after screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

@@ -1,0 +1,9 @@
+Stage 8E test evidence — 2 December 2026
+
+- format/lint/typecheck: PASS
+- unit: 943 passed / 128 files
+- integration: 175 passed / 27 files
+- E2E stage8-direct-issuance (desktop + mobile): 2 passed
+- build: PASS
+- local app: http://127.0.0.1:3000 healthy; 26 migrations
+- screenshots: docs/evidence/stage-8/8e/direct-issuance-{desktop,mobile}.png

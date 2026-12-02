@@ -89,6 +89,21 @@ export type IssueOptions = {
   studentOptions: Array<{ id: string; studentNumber: string; displayName: string }>;
 };
 
+export type DirectIssueStudent = {
+  id: string;
+  studentNumber: string;
+  displayName: string;
+  firstName: string;
+  lastName: string;
+  enrollmentStatus: "ACTIVE" | "REMOVED";
+  issuances: Array<{ badgeTemplateId: string; status: "ACTIVE" | "REVOKED" | "EXPIRED" }>;
+};
+
+export type DirectIssueOptions = {
+  badgeOptions: Array<{ id: string; name: string; imagePath: string }>;
+  students: DirectIssueStudent[];
+};
+
 export class IssuanceNotFoundError extends Error {
   constructor() {
     super("Issuance not found");
@@ -337,6 +352,71 @@ export async function listIssueOptions(
       id: student.id,
       studentNumber: student.studentNumber,
       displayName: `${student.firstName} ${student.lastName}`,
+    })),
+  };
+}
+
+export async function listDirectIssueOptions(
+  actor: Actor | null | undefined,
+  classId: string,
+): Promise<DirectIssueOptions> {
+  const faculty = requireRole(actor, "FACULTY");
+  const id = z.string().trim().min(1).max(191).safeParse(classId);
+  if (!id.success) throw new IssuanceNotFoundError();
+  const ownedActiveClass = await prisma.class.findFirst({
+    where: { id: id.data, ownerUserId: faculty.id, status: "ACTIVE" },
+    select: { id: true },
+  });
+  if (!ownedActiveClass) throw new IssuanceNotFoundError();
+
+  const [badgeOptions, enrollments, issuances] = await Promise.all([
+    prisma.badgeTemplate.findMany({
+      where: { classId: id.data, ownerUserId: faculty.id, status: "ACTIVE" },
+      select: { id: true, name: true, imagePath: true },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+    }),
+    prisma.classStudent.findMany({
+      where: { classId: id.data },
+      select: {
+        enrollmentStatus: true,
+        student: {
+          select: {
+            id: true,
+            studentNumber: true,
+            firstName: true,
+            lastName: true,
+          },
+        },
+      },
+      orderBy: [
+        { student: { lastName: "asc" } },
+        { student: { firstName: "asc" } },
+        { studentId: "asc" },
+      ],
+    }),
+    prisma.badgeIssuance.findMany({
+      where: { classId: id.data },
+      select: { badgeTemplateId: true, studentId: true, status: true },
+    }),
+  ]);
+
+  const byStudent = new Map<string, DirectIssueStudent["issuances"]>();
+  for (const issuance of issuances) {
+    const rows = byStudent.get(issuance.studentId) ?? [];
+    rows.push({ badgeTemplateId: issuance.badgeTemplateId, status: issuance.status });
+    byStudent.set(issuance.studentId, rows);
+  }
+
+  return {
+    badgeOptions,
+    students: enrollments.map(({ enrollmentStatus, student }) => ({
+      id: student.id,
+      studentNumber: student.studentNumber,
+      displayName: `${student.firstName} ${student.lastName}`,
+      firstName: student.firstName,
+      lastName: student.lastName,
+      enrollmentStatus,
+      issuances: byStudent.get(student.id) ?? [],
     })),
   };
 }
