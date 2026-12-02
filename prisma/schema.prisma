@@ -64,6 +64,7 @@ enum ClassBadgeAssignmentStatus {
 enum RoleScope {
   OWN
   DEPARTMENT
+  COURSE
   CLASS
   SCHOOL
 }
@@ -119,6 +120,12 @@ enum EnrollmentNotificationStatus {
   RETRY_SCHEDULED
   SENT
   FAILED
+}
+
+enum StudentLoginStatus {
+  CONFIRMED_NEVER
+  PREVIOUSLY_LOGGED_IN
+  UNKNOWN
 }
 
 enum NotificationDeliveryStatus {
@@ -292,16 +299,19 @@ model FacultyPermissionGrant {
   permission   String      @db.VarChar(100)
   scope        RoleScope   @default(OWN)
   departmentId String?     @map("department_id")
+  courseId     String?     @map("course_id")
   classId      String?     @map("class_id")
   createdAt    DateTime    @default(now()) @map("created_at")
   updatedAt    DateTime    @updatedAt @map("updated_at")
   user         User        @relation("FacultyPermissionGrantUser", fields: [userId], references: [id], onDelete: Cascade)
   department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  course       Course?     @relation("PermissionGrantCourse", fields: [courseId], references: [id], onDelete: Restrict)
   class        Class?      @relation("PermissionGrantClass", fields: [classId], references: [id], onDelete: Restrict)
 
   @@index([userId])
   @@index([permission])
   @@index([departmentId])
+  @@index([courseId])
   @@index([classId])
   @@map("faculty_permission_grants")
 }
@@ -312,34 +322,39 @@ model FacultyRoleAssignment {
   roleId       String      @map("role_id")
   scope        RoleScope   @default(OWN)
   departmentId String?     @map("department_id")
+  courseId     String?     @map("course_id")
   classId      String?     @map("class_id")
   createdAt    DateTime    @default(now()) @map("created_at")
   updatedAt    DateTime    @updatedAt @map("updated_at")
   user         User        @relation("FacultyRoleAssignmentUser", fields: [userId], references: [id], onDelete: Cascade)
   role         FacultyRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
   department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  course       Course?     @relation("RoleAssignmentCourse", fields: [courseId], references: [id], onDelete: Restrict)
   class        Class?      @relation("RoleAssignmentClass", fields: [classId], references: [id], onDelete: Restrict)
 
   @@index([userId])
   @@index([roleId])
   @@index([departmentId])
+  @@index([courseId])
   @@index([classId])
   @@map("faculty_role_assignments")
 }
 
 model Course {
-  id               String            @id @default(cuid())
-  code             String            @db.VarChar(100)
-  normalizedCode   String            @unique @map("normalized_code") @db.VarChar(100)
-  title            String            @db.VarChar(191)
-  description      String?           @db.Text
-  programsJson     Json?             @map("programs_json")
-  programsText     String?           @map("programs_text") @db.Text
-  status           CourseStatus      @default(ACTIVE)
-  createdAt        DateTime          @default(now()) @map("created_at")
-  updatedAt        DateTime          @updatedAt @map("updated_at")
+  id               String                   @id @default(cuid())
+  code             String                   @db.VarChar(100)
+  normalizedCode   String                   @unique @map("normalized_code") @db.VarChar(100)
+  title            String                   @db.VarChar(191)
+  description      String?                  @db.Text
+  programsJson     Json?                    @map("programs_json")
+  programsText     String?                  @map("programs_text") @db.Text
+  status           CourseStatus             @default(ACTIVE)
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
   classes          Class[]
   badgeDefinitions BadgeDefinition[]
+  roleAssignments  FacultyRoleAssignment[]  @relation("RoleAssignmentCourse")
+  permissionGrants FacultyPermissionGrant[] @relation("PermissionGrantCourse")
 
   @@index([status, code])
   @@index([title])
@@ -749,22 +764,25 @@ model NotificationDeliveryAttempt {
 }
 
 model NotificationDeliveryEvent {
-  id                     String                      @id @default(cuid())
-  notificationDeliveryId String?                     @map("notification_delivery_id")
-  providerEventId        String                      @unique @map("provider_event_id") @db.VarChar(191)
-  source                 NotificationEventSource     @default(WEBHOOK)
-  eventType              NotificationEventType       @map("event_type")
-  providerStatus         NotificationProviderStatus? @map("provider_status")
-  providerMessageId      String?                     @map("provider_message_id") @db.VarChar(191)
-  recipientEmail         String?                     @map("recipient_email") @db.VarChar(191)
-  occurredAt             DateTime                    @map("occurred_at")
-  receivedAt             DateTime                    @default(now()) @map("received_at")
-  payloadHash            String                      @map("payload_hash") @db.Char(64)
-  applied                Boolean                     @default(false)
-  metadataJson           Json?                       @map("metadata_json")
-  notificationDelivery   NotificationDelivery?       @relation(fields: [notificationDeliveryId], references: [id], onDelete: SetNull)
+  id                       String                      @id @default(cuid())
+  notificationDeliveryId   String?                     @map("notification_delivery_id")
+  enrollmentNotificationId String?                     @map("enrollment_notification_id")
+  providerEventId          String                      @unique @map("provider_event_id") @db.VarChar(191)
+  source                   NotificationEventSource     @default(WEBHOOK)
+  eventType                NotificationEventType       @map("event_type")
+  providerStatus           NotificationProviderStatus? @map("provider_status")
+  providerMessageId        String?                     @map("provider_message_id") @db.VarChar(191)
+  recipientEmail           String?                     @map("recipient_email") @db.VarChar(191)
+  occurredAt               DateTime                    @map("occurred_at")
+  receivedAt               DateTime                    @default(now()) @map("received_at")
+  payloadHash              String                      @map("payload_hash") @db.Char(64)
+  applied                  Boolean                     @default(false)
+  metadataJson             Json?                       @map("metadata_json")
+  notificationDelivery     NotificationDelivery?       @relation(fields: [notificationDeliveryId], references: [id], onDelete: SetNull)
+  enrollmentNotification   EnrollmentNotification?     @relation(fields: [enrollmentNotificationId], references: [id], onDelete: SetNull)
 
-  @@index([notificationDeliveryId, occurredAt], map: "notification_delivery_events_delivery_occurred_idx")
+  @@index([notificationDeliveryId, occurredAt])
+  @@index([enrollmentNotificationId, occurredAt], map: "notification_delivery_events_delivery_occurred_idx")
   @@index([providerMessageId], map: "notification_delivery_events_provider_message_idx")
   @@index([eventType, occurredAt], map: "notification_delivery_events_type_occurred_idx")
   @@map("notification_delivery_events")
@@ -811,6 +829,7 @@ model EnrollmentNotification {
   facultyName        String                       @map("faculty_name") @db.VarChar(191)
   effectiveAt        DateTime                     @map("effective_at")
   portalUrl          String                       @map("portal_url") @db.VarChar(2048)
+  activationTokenId  String?                      @map("activation_token_id") @db.VarChar(191)
   supportContact     String?                      @map("support_contact") @db.VarChar(2048)
   queuedByUserId     String?                      @map("queued_by_user_id")
   attemptCount       Int                          @default(0) @map("attempt_count")
@@ -821,11 +840,13 @@ model EnrollmentNotification {
   safeDiagnosticCode String?                      @map("safe_diagnostic_code") @db.VarChar(100)
   providerMessageId  String?                      @map("provider_message_id") @db.VarChar(191)
   providerStatus     NotificationProviderStatus?  @map("provider_status")
+  providerStatusAt   DateTime?                    @map("provider_status_at")
   sentAt             DateTime?                    @map("sent_at")
   createdAt          DateTime                     @default(now()) @map("created_at")
   updatedAt          DateTime                     @updatedAt @map("updated_at")
   student            Student                      @relation(fields: [studentId], references: [id], onDelete: Cascade)
   class              Class                        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  deliveryEvents     NotificationDeliveryEvent[]
 
   @@index([status, nextAttemptAt])
   @@index([claimExpiresAt])
@@ -1000,16 +1021,17 @@ model AuditLog {
 }
 
 model StudentAccount {
-  id           String    @id @default(cuid())
-  userId       String    @unique @map("user_id")
-  studentId    String    @unique @map("student_id")
-  activatedAt  DateTime? @map("activated_at")
-  firstLoginAt DateTime? @map("first_login_at")
-  lastLoginAt  DateTime? @map("last_login_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  student      Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  id           String             @id @default(cuid())
+  userId       String             @unique @map("user_id")
+  studentId    String             @unique @map("student_id")
+  activatedAt  DateTime?          @map("activated_at")
+  firstLoginAt DateTime?          @map("first_login_at")
+  lastLoginAt  DateTime?          @map("last_login_at")
+  loginStatus  StudentLoginStatus @default(UNKNOWN) @map("login_status")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  student      Student            @relation(fields: [studentId], references: [id], onDelete: Restrict)
 
   @@map("student_accounts")
 }

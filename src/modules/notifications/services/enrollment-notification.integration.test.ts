@@ -5,6 +5,7 @@ import { createClass } from "@/modules/classes/services/class-service";
 import { createCourse } from "@/modules/catalog/services/course-service";
 import type { Actor } from "@/modules/identity/types";
 import { addStudent, setEnrollmentStatus } from "@/modules/rosters/services/roster-service";
+import { activateStudentAccount } from "@/modules/student/services/student-account-service";
 import { prisma } from "@/platform/db/prisma";
 
 import type { DeliveryWorkerConfig } from "./delivery-worker";
@@ -137,7 +138,7 @@ describe("enrollment notifications", () => {
     ]);
   });
 
-  it("sends an account notice without credentials when an account already exists, and a removal notice that retains the account", async () => {
+  it("issues a first-time activation link for an existing account confirmed never logged in, then retains it on removal", async () => {
     const student = await addStudent(faculty, classId, {
       studentNumber: `S8F-${suffix}-002`,
       firstName: "Existing",
@@ -163,8 +164,7 @@ describe("enrollment notifications", () => {
         userId,
         studentId: student.id,
         activatedAt: new Date(),
-        firstLoginAt: new Date(),
-        lastLoginAt: new Date(),
+        loginStatus: "CONFIRMED_NEVER",
       },
     });
 
@@ -179,17 +179,26 @@ describe("enrollment notifications", () => {
     const existingMessages = sent.filter(
       (message) => message.to === `s8f-existing-${suffix}@example.test`,
     );
-    expect(existingMessages.some((message) => message.text.includes("existing account"))).toBe(
-      true,
+    const activationMessage = existingMessages.find((message) =>
+      message.text.includes("Activate your student account"),
     );
+    expect(activationMessage).toBeDefined();
+    const token = activationMessage?.text.match(/activate\/([A-Za-z0-9_-]+)/)?.[1];
+    expect(token).toBeTruthy();
+    const activationToken = await prisma.studentToken.findFirst({
+      where: { studentId: student.id, type: "ACTIVATION" },
+    });
+    expect(activationToken?.userId).toBe(userId);
+    await activateStudentAccount(token!, "FirstTimePass!2026");
+    const activatedAccount = await prisma.studentAccount.findUnique({
+      where: { studentId: student.id },
+    });
+    expect(activatedAccount?.userId).toBe(userId);
+    expect(activatedAccount?.loginStatus).toBe("CONFIRMED_NEVER");
+    expect(await prisma.studentAccount.count({ where: { studentId: student.id } })).toBe(1);
     expect(
-      existingMessages.some((message) => message.text.includes("Activate your student account")),
-    ).toBe(false);
-    expect(
-      await prisma.studentToken.count({
-        where: { studentId: student.id, type: "ACTIVATION" },
-      }),
-    ).toBe(0);
+      await prisma.studentToken.findUnique({ where: { id: activationToken!.id } }),
+    ).toMatchObject({ usedAt: expect.any(Date) });
 
     await setEnrollmentStatus(faculty, classId, student.id, "REMOVED");
     const removalSent: Array<{ subject: string; text: string }> = [];
@@ -204,6 +213,103 @@ describe("enrollment notifications", () => {
     expect(
       await prisma.studentAccount.findUnique({ where: { studentId: student.id } }),
     ).not.toBeNull();
+  });
+
+  it("does not auto-issue credentials when historical login status is unknown", async () => {
+    const student = await addStudent(faculty, classId, {
+      studentNumber: `S8F-${suffix}-003`,
+      firstName: "Unknown",
+      lastName: "History",
+      email: `s8f-unknown-${suffix}@example.test`,
+    });
+    extraStudentIds.push(student.id);
+    const userId = `s8f-unknown-user-${suffix}`;
+    userIds.push(userId);
+    await prisma.user.create({
+      data: {
+        id: userId,
+        name: "Unknown History",
+        email: `s8f-unknown-${suffix}@example.test`,
+        normalizedEmail: `s8f-unknown-${suffix}@example.test`,
+        passwordHash: "not-used-by-integration-test",
+        role: "STUDENT",
+        status: "ACTIVE",
+      },
+    });
+    await prisma.studentAccount.create({
+      data: { userId, studentId: student.id, loginStatus: "UNKNOWN" },
+    });
+    const sent: Array<{ to: string; text: string }> = [];
+    await processEnrollmentNotifications(
+      prisma,
+      {
+        send: async ({ to, email }) => {
+          sent.push({ to, text: email.text });
+          return { messageId: `unknown-${sent.length}` };
+        },
+      },
+      config,
+    );
+    const message = sent.find((item) => item.to === `s8f-unknown-${suffix}@example.test`);
+    expect(message?.text).toContain("existing account");
+    expect(message?.text).not.toContain("Activate your student account");
+    expect(
+      await prisma.studentToken.count({
+        where: { studentId: student.id, type: "ACTIVATION" },
+      }),
+    ).toBe(0);
+  });
+
+  it("rotates activation links on retry and keeps only one active token", async () => {
+    const student = await addStudent(faculty, classId, {
+      studentNumber: `S8F-${suffix}-004`,
+      firstName: "Retry",
+      lastName: "Student",
+      email: `s8f-retry-${suffix}@example.test`,
+    });
+    extraStudentIds.push(student.id);
+    const first = await processEnrollmentNotifications(
+      prisma,
+      {
+        send: async () => {
+          throw Object.assign(new Error("mail down"), { responseCode: 550 });
+        },
+      },
+      config,
+    );
+    expect(first.mailStatus).toBe("degraded");
+    const failedRow = await prisma.enrollmentNotification.findFirstOrThrow({
+      where: { studentId: student.id, type: "STUDENT_WELCOME" },
+    });
+    expect(failedRow.status).toBe("RETRY_SCHEDULED");
+    const firstTokenId = failedRow.activationTokenId;
+    expect(firstTokenId).toBeTruthy();
+
+    const sent: string[] = [];
+    await processEnrollmentNotifications(
+      prisma,
+      {
+        send: async ({ email }) => {
+          sent.push(email.text);
+          return { messageId: "retry-ok" };
+        },
+      },
+      config,
+      new Date(Date.now() + 2 * 60 * 60 * 1000),
+    );
+    const retriedRow = await prisma.enrollmentNotification.findUniqueOrThrow({
+      where: { id: failedRow.id },
+    });
+    expect(retriedRow.status).toBe("SENT");
+    expect(retriedRow.activationTokenId).not.toBe(firstTokenId);
+    const tokens = await prisma.studentToken.findMany({
+      where: { studentId: student.id, type: "ACTIVATION" },
+      orderBy: { createdAt: "asc" },
+    });
+    expect(tokens).toHaveLength(2);
+    expect(tokens.filter((token) => token.usedAt === null)).toHaveLength(1);
+    expect(tokens[0]?.usedAt).not.toBeNull();
+    expect(sent.some((text) => text.includes("Activate your student account"))).toBe(true);
   });
 
   it("delivers queued notices through the worker without storing raw activation tokens", async () => {

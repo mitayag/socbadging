@@ -107,7 +107,13 @@ function orderBy(sort: BadgeLibrarySort): Prisma.BadgeDefinitionOrderByWithRelat
 function visibleWhere(
   actor: Actor,
   filters: BadgeLibraryFilters,
-  reviewScope: { school: boolean; departmentIds: string[]; own: boolean; any: boolean } | null,
+  reviewScope: {
+    school: boolean;
+    departmentIds: string[];
+    courseIds: string[];
+    own: boolean;
+    any: boolean;
+  } | null,
 ): Prisma.BadgeDefinitionWhereInput {
   const scope = filters.scope ?? "library";
   if (actor.role === "FACULTY" && scope === "queue" && !reviewScope?.any) {
@@ -138,6 +144,9 @@ function visibleWhere(
       scopeOr.push({
         createdBy: { facultyProfile: { departmentId: { in: reviewScope.departmentIds } } },
       });
+    }
+    if (reviewScope.courseIds.length) {
+      scopeOr.push({ courseId: { in: reviewScope.courseIds } });
     }
     if (!scopeOr.length) throw new Error("Administrator access required");
     where.AND = [{ OR: scopeOr }];
@@ -270,6 +279,7 @@ export async function getBadgeDefinition(actor: Actor, definitionId: string) {
   const canReview = await hasPermission(staff, "badge.proposal.review", {
     ownerUserId: definition.createdByUserId,
     departmentId: definition.createdBy.facultyProfile?.departmentId ?? null,
+    courseId: definition.courseId,
   });
   const canSeeUnapproved =
     staff.role === "ADMIN" || definition.createdByUserId === staff.id || canReview;
@@ -577,6 +587,7 @@ export async function reviewBadgeDefinition(
       {
         ownerUserId: version.createdByUserId,
         departmentId: creator?.facultyProfile?.departmentId ?? null,
+        courseId: version.badgeDefinition.courseId,
       },
     );
     if (

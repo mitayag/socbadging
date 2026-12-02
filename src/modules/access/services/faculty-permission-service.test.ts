@@ -120,6 +120,23 @@ describe("faculty permission resolution", () => {
     ).toBe(false);
   });
 
+  it("supports COURSE-scoped grants and review scopes", async () => {
+    mocks.grantFindMany.mockResolvedValue([
+      { scope: "COURSE", departmentId: null, courseId: "course-1", classId: null },
+    ]);
+    expect(await hasPermission(faculty, "badge.proposal.review", { courseId: "course-1" })).toBe(
+      true,
+    );
+    expect(await hasPermission(faculty, "badge.proposal.review", { courseId: "course-2" })).toBe(
+      false,
+    );
+    mocks.assignmentFindMany.mockResolvedValue([
+      { scope: "COURSE", departmentId: null, courseId: "course-1" },
+    ]);
+    const scope = await getReviewScope(faculty);
+    expect(scope.courseIds).toEqual(["course-1"]);
+  });
+
   it("supports individual CLASS-scoped grants", async () => {
     mocks.grantFindMany.mockResolvedValue([
       { scope: "CLASS", departmentId: null, classId: "class-1" },

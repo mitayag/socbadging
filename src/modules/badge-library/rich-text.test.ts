@@ -21,6 +21,19 @@ describe("rich text sanitization", () => {
     expect(result).not.toContain("position");
   });
 
+  it("allows only approved font family and size styles", () => {
+    const safe = sanitizeRichText(
+      '<p><span style="font-family: Georgia; font-size: 24px">Safe</span></p>',
+    );
+    expect(safe).toContain("font-family:Georgia");
+    expect(safe).toContain("font-size:24px");
+    const unsafe = sanitizeRichText(
+      '<p><span style="font-family: Evil Font; font-size: expression(alert(1))">Unsafe</span></p>',
+    );
+    expect(unsafe).not.toContain("Evil Font");
+    expect(unsafe).not.toContain("expression");
+  });
+
   it("removes unsafe link protocols and hardens external links", () => {
     expect(sanitizeRichText('<p><a href="javascript:alert(1)">bad</a></p>')).not.toContain(
       "javascript:",

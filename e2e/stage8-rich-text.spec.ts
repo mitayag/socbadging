@@ -107,3 +107,112 @@ test.describe.serial("Stage 8D rich text and draft lifecycle", () => {
     await expect(page.getByRole("heading", { name: draftName })).toHaveCount(0);
   });
 });
+
+test("rich text toolbar supports the required formatting and preview", async ({ page }) => {
+  const toolbarSuffix = `${Date.now()}`.slice(-7);
+  const toolbarCourse = `S8D-T-${toolbarSuffix}`;
+  const toolbarTitle = `Stage 8D Toolbar ${toolbarSuffix}`;
+  await login(page, fixture.E2E_ADMIN_EMAIL, fixture.E2E_ADMIN_PASSWORD);
+  await page.goto("/catalog");
+  const coursePanel = page.locator("details", { hasText: "Create Course" });
+  await coursePanel.locator("summary").click();
+  await coursePanel.getByLabel("Course Code").fill(toolbarCourse);
+  await coursePanel.getByLabel("Course Title").fill(toolbarTitle);
+  await coursePanel.getByLabel("Description").fill("Toolbar course");
+  await coursePanel.getByLabel(/Academic Programs/).fill("BS Computer Science");
+  await coursePanel.getByRole("button", { name: "Create Course" }).click();
+  await expect(page.getByText("Course created successfully.")).toBeVisible();
+
+  await page.goto("/library");
+  const panel = page.locator("details", { hasText: "Create Badge Definition" });
+  await panel.locator("summary").click();
+  await panel
+    .getByLabel("Associated Course")
+    .selectOption({ label: `${toolbarCourse} · ${toolbarTitle}` });
+  await panel.getByLabel("Badge Name").fill(`Toolbar Badge ${toolbarSuffix}`);
+  await panel.getByLabel("Grading Period").fill("Prelim");
+
+  const descriptionField = panel.locator(".rich-text-field").nth(0);
+  const description = descriptionField.getByLabel("Description");
+  await description.fill("Formatted sample");
+  await description.press("ControlOrMeta+A");
+  for (const name of ["Bold", "Italic", "Underline", "Strikethrough"]) {
+    await descriptionField.getByRole("button", { name }).click();
+  }
+  await descriptionField.getByLabel("Font family").selectOption("Georgia");
+  await descriptionField.getByLabel("Font size").selectOption("24px");
+  await descriptionField.getByRole("button", { name: "Highlight" }).click();
+  await descriptionField.getByRole("button", { name: "Align center" }).click();
+  await descriptionField.locator('input[type="color"]').evaluate((input, value) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, "#b42318");
+  await descriptionField.getByRole("button", { name: "Heading 2" }).click();
+  await description.click();
+  await description.press("ControlOrMeta+End");
+  await description.press("Enter");
+  await description.type("Centered paragraph");
+  await descriptionField.getByRole("button", { name: "Align center" }).click();
+  await descriptionField.getByRole("button", { name: "Increase indent" }).click();
+  await description.click();
+  await description.press("ControlOrMeta+End");
+  await description.press("Enter");
+  await description.type("Example link");
+  await description.press("Shift+Home");
+  page.once("dialog", (dialog) => dialog.accept("https://example.test/resource"));
+  await descriptionField.getByRole("button", { name: "Link" }).click();
+  await description.click();
+  await description.press("ControlOrMeta+End");
+  await description.press("Enter");
+  await descriptionField.getByRole("button", { name: "Insert table" }).click();
+
+  const descriptionHtml = await descriptionField.locator('input[name="description"]').inputValue();
+  expect(descriptionHtml).toContain("<h2");
+  expect(descriptionHtml).toContain("<strong>");
+  expect(descriptionHtml).toContain("<em>");
+  expect(descriptionHtml).toContain("<u>");
+  expect(descriptionHtml).toContain("<s>");
+  expect(descriptionHtml).toContain("font-family: Georgia");
+  expect(descriptionHtml).toContain("font-size: 24px");
+  expect(descriptionHtml).toContain("text-align: center");
+  expect(descriptionHtml).toContain("margin-left:");
+  expect(descriptionHtml).toContain('href="https://example.test/resource"');
+  expect(descriptionHtml).toContain("<table");
+
+  const competenciesField = panel.locator(".rich-text-field").nth(1);
+  const competencies = competenciesField.getByLabel("Competencies");
+  await competencies.fill("First item");
+  await competencies.press("Enter");
+  await competencies.type("Nested item");
+  await competencies.press("ControlOrMeta+A");
+  await competenciesField.getByRole("button", { name: "Bulleted list" }).click();
+  await competencies.click();
+  await competencies.press("ControlOrMeta+End");
+  await competenciesField.getByRole("button", { name: "Nest list item", exact: true }).click();
+  const competenciesHtml = await competenciesField
+    .locator('input[name="competencies"]')
+    .inputValue();
+  expect(competenciesHtml).toContain("<ul>");
+  expect(competenciesHtml.match(/<li/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+
+  const assessmentField = panel.locator(".rich-text-field").nth(2);
+  const assessment = assessmentField.getByLabel("Assessment Criteria");
+  await assessment.fill("Ordered item");
+  await assessment.press("Enter");
+  await assessment.type("Second ordered item");
+  await assessment.press("ControlOrMeta+A");
+  await assessmentField.getByRole("button", { name: "Numbered list" }).click();
+  const assessmentHtml = await assessmentField
+    .locator('input[name="assessmentCriteria"]')
+    .inputValue();
+  expect(assessmentHtml).toContain("<ol>");
+
+  await descriptionField.getByRole("button", { name: "Preview" }).click();
+  await expect(descriptionField.locator(".rich-text-editor-preview")).toBeVisible();
+  await expect(descriptionField.locator(".rich-text-editor-preview h2")).toContainText(
+    "Formatted sample",
+  );
+  await descriptionField.getByRole("button", { name: "Preview" }).click();
+});

@@ -56,6 +56,8 @@ const allowedStyles: sanitizeHtml.IOptions["allowedStyles"] = {
     "background-color": [/^#[0-9a-f]{3,8}$/i, /^rgba?\([\d\s.,%]+\)$/i, /^hsla?\([\d\s.,%]+\)$/i],
     "text-align": [/^(left|right|center|justify)$/i],
     "margin-left": [/^\d{1,2}(px|em|rem)$/i],
+    "font-family": [/^(Arial|Georgia|Times New Roman|Verdana)$/i],
+    "font-size": [/^\d{1,2}(px|pt|em|rem)$/i],
   },
 };
 

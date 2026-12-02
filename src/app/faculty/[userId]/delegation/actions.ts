@@ -15,12 +15,14 @@ export async function replaceDelegationAction(formData: FormData) {
     await replaceFacultyDelegation(actor, userId, {
       roleIds: formData.getAll("roleIds").map(String),
       permissions: formData.getAll("permissions").map(String),
-      scope: (["OWN", "DEPARTMENT", "CLASS", "SCHOOL"] as const).includes(
+      scope: (["OWN", "DEPARTMENT", "COURSE", "CLASS", "SCHOOL"] as const).includes(
         String(formData.get("delegationScope")) as "OWN",
       )
-        ? (String(formData.get("delegationScope")) as "OWN" | "DEPARTMENT" | "CLASS" | "SCHOOL")
+        ? (String(formData.get("delegationScope")) as
+            "OWN" | "DEPARTMENT" | "COURSE" | "CLASS" | "SCHOOL")
         : "OWN",
       departmentId: String(formData.get("departmentId") ?? ""),
+      courseId: String(formData.get("delegationCourseId") ?? ""),
       classId: String(formData.get("delegationClassId") ?? ""),
     });
   } catch (cause) {

@@ -10,6 +10,7 @@ import {
   permissionCatalogue,
 } from "@/modules/access/services/faculty-permission-service";
 import { listDepartments } from "@/modules/departments/services/department-service";
+import { listCourseOptions } from "@/modules/catalog/services/course-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import {
   assignRoleAction,
@@ -39,11 +40,12 @@ export default async function RolesPermissionsPage({
   if (actor.role !== "ADMIN") redirect("/dashboard");
   const params = await searchParams;
   const roleQuery = params.q?.trim().toLowerCase() ?? "";
-  const [roles, assignments, faculty, departments] = await Promise.all([
+  const [roles, assignments, faculty, departments, courses] = await Promise.all([
     listFacultyRoles(actor),
     listRoleAssignments(actor),
     listAssignableFaculty(actor),
     listDepartments(actor, true),
+    listCourseOptions(actor),
   ]);
   const visibleRoles = roleQuery
     ? roles.filter(
@@ -249,6 +251,8 @@ export default async function RolesPermissionsPage({
               <select defaultValue="DEPARTMENT" name="scope">
                 <option value="OWN">Own resources</option>
                 <option value="DEPARTMENT">Department</option>
+                <option value="COURSE">Explicit course</option>
+                <option value="CLASS">Explicit class</option>
                 <option value="SCHOOL">School-wide</option>
               </select>
             </label>
@@ -262,6 +266,19 @@ export default async function RolesPermissionsPage({
                     {department.name}
                   </option>
                 ))}
+              </select>
+            </label>
+            <label className="field">
+              Course (for course scope)
+              <select name="courseId">
+                <option value="">Not applicable</option>
+                {courses
+                  .filter((course) => course.status === "ACTIVE")
+                  .map((course) => (
+                    <option key={course.id} value={course.id}>
+                      {course.code} · {course.title}
+                    </option>
+                  ))}
               </select>
             </label>
             <button className="primary-button form-submit">Assign Role</button>
@@ -279,6 +296,7 @@ export default async function RolesPermissionsPage({
                     <th scope="col">Role</th>
                     <th scope="col">Scope</th>
                     <th scope="col">Department</th>
+                    <th scope="col">Course</th>
                     <th scope="col">Effective Permissions</th>
                     <th scope="col">Actions</th>
                   </tr>
@@ -294,6 +312,11 @@ export default async function RolesPermissionsPage({
                       <td>{assignment.role.name}</td>
                       <td>{assignment.scope}</td>
                       <td>{assignment.department?.name ?? "—"}</td>
+                      <td>
+                        {assignment.course
+                          ? `${assignment.course.code} · ${assignment.course.title}`
+                          : "—"}
+                      </td>
                       <td>
                         <details>
                           <summary className="text-button">View</summary>

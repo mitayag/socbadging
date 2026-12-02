@@ -87,6 +87,7 @@ export async function assignRoleAction(formData: FormData) {
       roleId: String(formData.get("roleId") ?? ""),
       scope: String(formData.get("scope") ?? "OWN"),
       departmentId: String(formData.get("departmentId") ?? ""),
+      courseId: String(formData.get("courseId") ?? ""),
     });
   } catch (cause) {
     error = message(cause, "Unable to assign the role.");

@@ -23,9 +23,9 @@
 
 ### 1.3 Explicit resource scopes
 
-- `RoleScope` extended with **CLASS**; `classId` added to role assignments and individual grants.
+- `RoleScope` extended with **COURSE** and **CLASS**; `courseId` and `classId` added to role assignments and individual grants.
 - Individual grants table `faculty_permission_grants` supports permissions, scope, department, class.
-- Permission evaluation: union of role permissions + individual grants; resource is allowed when any assignment matches: SCHOOL, DEPARTMENT, CLASS, or OWN. No deny rules; explicit class match is tested.
+- Permission evaluation: union of role permissions + individual grants; resource is allowed when any assignment matches: SCHOOL, DEPARTMENT, COURSE, CLASS, or OWN. No deny rules; explicit course and class matches are tested. Course scope is enforced in badge review/queue checks and delegated faculty support target selection.
 - Department deletion now blocks when role assignments or permission grants reference it.
 - Scope precedence documented in `STAGE-8-AUTHORIZATION-MATRIX.md`.
 
@@ -56,8 +56,8 @@ Migration `20261202110000_stage8c1_resource_scopes` (local 26 migrations):
 | Gate                                    | Result                                                |
 | --------------------------------------- | ----------------------------------------------------- |
 | Format / lint / typecheck               | PASS                                                  |
-| Unit                                    | **935 passed / 126 files**                            |
-| Integration (MariaDB, 26 migrations)    | **168 passed / 26 files**                             |
+| Unit                                    | **932 passed / 127 files**                            |
+| Integration (MariaDB, 26 migrations)    | **181 passed / 29 files**                             |
 | E2E roles/delegation (desktop + mobile) | **6 passed**                                          |
 | E2E departments (desktop + mobile)      | 4 passed                                              |
 | Production build                        | PASS                                                  |
@@ -91,7 +91,7 @@ E2E coverage: admin creates role + assigns; delegated faculty sees review queue,
 
 ## 6. Residual advisories
 
-- Course-level (non-class) resource scopes are not implemented; CLASS is supported.
+- Course and class scopes are supported; arbitrary resource scopes beyond these are not.
 - Delegated reset does not send a security-notification email; session revocation and audit are implemented.
 - Permission revocation is effective per request; existing sessions are not forcibly logged out.
 - Editing delegations uses a dedicated delegation page linked from Faculty Management, not inline inside the edit dialog.

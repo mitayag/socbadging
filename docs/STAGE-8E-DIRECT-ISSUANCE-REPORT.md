@@ -27,8 +27,8 @@ No migration. Uses existing classes, enrollments, badge templates, issuances, no
 | Gate                                      | Result                     |
 | ----------------------------------------- | -------------------------- |
 | Format / lint / typecheck                 | PASS                       |
-| Unit                                      | **943 passed / 128 files** |
-| Integration (MariaDB)                     | **175 passed / 27 files**  |
+| Unit                                      | **932 passed / 127 files** |
+| Integration (MariaDB)                     | **181 passed / 29 files**  |
 | E2E direct issuance UI (desktop + mobile) | **2 passed**               |
 | Production build                          | PASS                       |
 
@@ -57,7 +57,7 @@ Five eligible students can be issued one badge in one confirmed operation withou
 ## 6. Advisories
 
 - The E2E test verifies the renamed workflow, search, selection controls and empty guidance; the five-student path is covered by integration with a test signer.
-- The legacy single-student component/action remains in the codebase but is no longer rendered; remove in final cleanup if no compatibility need.
+- The unused legacy single-student form/section/action and their obsolete tests were removed after confirming no active route, API or integration dependency. CSV/XLSX batch issuance remains intact.
 - UI pagination is client-side for the class roster; very large rosters should be revisited in the performance gate.
 - No production migration, deployment, issuance or email occurred.
 

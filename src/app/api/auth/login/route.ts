@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     });
     await prisma.studentAccount.updateMany({
       where: { userId: actor.id },
-      data: { lastLoginAt: loginAt },
+      data: { lastLoginAt: loginAt, loginStatus: "PREVIOUSLY_LOGGED_IN" },
     });
   }
   const response = NextResponse.json({

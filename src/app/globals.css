@@ -3567,3 +3567,23 @@ textarea:disabled {
 .student-auth-page .auth-links a {
   color: #7f1d1d;
 }
+
+.rich-text-select select {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  min-height: 1.9rem;
+  padding: 0.15rem 0.3rem;
+}
+.visually-hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

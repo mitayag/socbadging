@@ -94,7 +94,7 @@ describe("login route shared rate limit", () => {
     });
     expect(state.updateStudentLogin).toHaveBeenCalledWith({
       where: { userId: "student-1" },
-      data: { lastLoginAt: expect.any(Date) },
+      data: { lastLoginAt: expect.any(Date), loginStatus: "PREVIOUSLY_LOGGED_IN" },
     });
   });
 

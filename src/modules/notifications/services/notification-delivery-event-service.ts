@@ -127,6 +127,36 @@ async function findDelivery(
   return candidates.length === 1 ? candidates[0] : null;
 }
 
+async function findEnrollmentNotification(
+  tx: Prisma.TransactionClient,
+  event: BrevoWebhookEvent,
+  occurredAt: Date,
+) {
+  const variants = messageIdVariants(event["message-id"]);
+  if (variants.length) {
+    const exact = await tx.enrollmentNotification.findFirst({
+      where: { providerMessageId: { in: variants } },
+      orderBy: [{ sentAt: "desc" }, { id: "desc" }],
+      select: { id: true, providerStatus: true, providerStatusAt: true },
+    });
+    if (exact) return exact;
+  }
+  const candidates = await tx.enrollmentNotification.findMany({
+    where: {
+      recipientEmail: event.email,
+      status: "SENT",
+      sentAt: {
+        gte: new Date(occurredAt.getTime() - 24 * 60 * 60 * 1000),
+        lte: new Date(occurredAt.getTime() + 60 * 60 * 1000),
+      },
+    },
+    orderBy: [{ sentAt: "desc" }, { id: "desc" }],
+    take: 2,
+    select: { id: true, providerStatus: true, providerStatusAt: true },
+  });
+  return candidates.length === 1 ? candidates[0] : null;
+}
+
 function isUniqueConstraint(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
@@ -165,7 +195,10 @@ export async function processBrevoDeliveryEvent(
         }
 
         const matched = await findDelivery(tx, event, occurredAt);
-        if (!matched) {
+        const matchedEnrollment = matched
+          ? null
+          : await findEnrollmentNotification(tx, event, occurredAt);
+        if (!matched && !matchedEnrollment) {
           await tx.notificationDeliveryEvent.create({
             data: {
               providerEventId,
@@ -195,6 +228,8 @@ export async function processBrevoDeliveryEvent(
           return { status: "UNMATCHED" as const };
         }
 
+        const target = matched ?? matchedEnrollment!;
+        const table = matched ? "notification_deliveries" : "enrollment_notifications";
         const rows = await tx.$queryRaw<
           Array<{
             id: string;
@@ -203,8 +238,8 @@ export async function processBrevoDeliveryEvent(
           }>
         >(Prisma.sql`
         SELECT id, provider_status AS providerStatus, provider_status_at AS providerStatusAt
-        FROM notification_deliveries
-        WHERE id = ${matched.id}
+        FROM ${Prisma.raw(table)}
+        WHERE id = ${target.id}
         FOR UPDATE
       `);
         const current = rows[0];
@@ -214,7 +249,9 @@ export async function processBrevoDeliveryEvent(
 
         await tx.notificationDeliveryEvent.create({
           data: {
-            notificationDeliveryId: matched.id,
+            ...(matched
+              ? { notificationDeliveryId: matched.id }
+              : { enrollmentNotificationId: target.id }),
             providerEventId,
             source: "WEBHOOK",
             eventType: mapping.eventType,
@@ -233,13 +270,23 @@ export async function processBrevoDeliveryEvent(
         });
 
         if (shouldUpdate) {
-          await tx.notificationDelivery.update({
-            where: { id: matched.id },
-            data: {
-              providerStatus: mapping.providerStatus,
-              providerStatusAt: occurredAt,
-            },
-          });
+          if (matched) {
+            await tx.notificationDelivery.update({
+              where: { id: matched.id },
+              data: {
+                providerStatus: mapping.providerStatus,
+                providerStatusAt: occurredAt,
+              },
+            });
+          } else {
+            await tx.enrollmentNotification.update({
+              where: { id: target.id },
+              data: {
+                providerStatus: mapping.providerStatus,
+                providerStatusAt: occurredAt,
+              },
+            });
+          }
         }
 
         await applySuppressionForEvent(
@@ -249,12 +296,12 @@ export async function processBrevoDeliveryEvent(
           providerEventId,
           occurredAt,
           payloadHash,
-          matched.id,
+          matched?.id,
         );
 
         return shouldUpdate
-          ? { status: "APPLIED" as const, notificationDeliveryId: matched.id }
-          : { status: "STALE" as const, notificationDeliveryId: matched.id };
+          ? { status: "APPLIED" as const, notificationDeliveryId: target.id }
+          : { status: "STALE" as const, notificationDeliveryId: target.id };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
     );

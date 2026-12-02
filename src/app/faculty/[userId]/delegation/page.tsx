@@ -8,6 +8,7 @@ import {
   listFacultyRoles,
 } from "@/modules/access/services/faculty-permission-service";
 import { listDepartments } from "@/modules/departments/services/department-service";
+import { listCourseOptions } from "@/modules/catalog/services/course-service";
 import { getFacultyDelegation } from "@/modules/faculty/services/faculty-delegation-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import { replaceDelegationAction } from "./actions";
@@ -32,10 +33,11 @@ export default async function FacultyDelegationPage({
   } catch {
     notFound();
   }
-  const [roles, classes, departments] = await Promise.all([
+  const [roles, classes, departments, courses] = await Promise.all([
     listFacultyRoles(actor),
     listAssignableClasses(actor),
     listDepartments(actor, true),
+    listCourseOptions(actor),
   ]);
   const roleIds = [
     ...new Set(data.effective.flatMap((entry) => (entry.roleId ? [entry.roleId] : []))),
@@ -45,6 +47,7 @@ export default async function FacultyDelegationPage({
     .flatMap((entry) => entry.permissions);
   const scopes = [...new Set(data.effective.map((entry) => entry.scope))];
   const departmentId = data.effective.find((entry) => entry.department)?.department?.id ?? "";
+  const courseId = data.effective.find((entry) => entry.course)?.course?.id ?? "";
   const classId = data.effective.find((entry) => entry.class)?.class?.id ?? "";
 
   return (
@@ -84,7 +87,7 @@ export default async function FacultyDelegationPage({
                   <tr>
                     <th scope="col">Source</th>
                     <th scope="col">Scope</th>
-                    <th scope="col">Department / Class</th>
+                    <th scope="col">Department / Course / Class</th>
                     <th scope="col">Permissions</th>
                   </tr>
                 </thead>
@@ -115,7 +118,9 @@ export default async function FacultyDelegationPage({
             <FacultyDelegationFields
               classes={classes}
               classId={classId}
+              courseId={courseId}
               departmentId={departmentId}
+              courses={courses}
               departments={departments}
               roles={roles}
               scope={scopes[0] ?? "OWN"}

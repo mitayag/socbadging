@@ -504,11 +504,52 @@ export async function activateStudentAccount(rawToken: string, rawPassword: stri
     if (!row || row.type !== "ACTIVATION" || row.usedAt !== null || row.expiresAt <= new Date()) {
       throw new StudentAccountError("Activation link is invalid or expired");
     }
-    const existing = await tx.studentAccount.findUnique({
-      where: { studentId: row.studentId },
-      select: { id: true },
-    });
-    if (existing) throw new StudentAccountError("This student account is already active");
+    const [existingAccount] = await tx.$queryRaw<
+      Array<{
+        id: string;
+        userId: string;
+        loginStatus: "CONFIRMED_NEVER" | "PREVIOUSLY_LOGGED_IN" | "UNKNOWN";
+        firstLoginAt: Date | null;
+      }>
+    >(Prisma.sql`
+      SELECT id, user_id AS userId, login_status AS loginStatus, first_login_at AS firstLoginAt
+      FROM student_accounts
+      WHERE student_id = ${row.studentId}
+      FOR UPDATE
+    `);
+    const passwordHash = await hash(password, { type: 2 });
+
+    if (row.userId) {
+      if (
+        !existingAccount ||
+        existingAccount.userId !== row.userId ||
+        existingAccount.loginStatus !== "CONFIRMED_NEVER" ||
+        existingAccount.firstLoginAt !== null
+      ) {
+        throw new StudentAccountError("This first-time activation link is no longer valid");
+      }
+      await tx.user.update({
+        where: { id: row.userId },
+        data: { passwordHash, status: "ACTIVE", mustChangePassword: false },
+      });
+      await tx.session.deleteMany({ where: { userId: row.userId } });
+      await tx.studentToken.update({
+        where: { id: row.id },
+        data: { usedAt: new Date() },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId: row.userId,
+          action: "student.first_login_activation_completed",
+          entityType: "Student",
+          entityId: row.studentId,
+          contextJson: { studentId: row.studentId },
+        },
+      });
+      return { userId: row.userId, studentId: row.studentId };
+    }
+
+    if (existingAccount) throw new StudentAccountError("This student account is already active");
     const normalizedEmail = row.email.trim().toLowerCase();
     const existingUser = await lockUserByEmail(tx, normalizedEmail);
     if (existingUser) {
@@ -516,7 +557,6 @@ export async function activateStudentAccount(rawToken: string, rawPassword: stri
         "A user with this email already exists. Administrator review is required.",
       );
     }
-    const passwordHash = await hash(password, { type: 2 });
     const user = await tx.user.create({
       data: {
         name: fullName(row),
@@ -529,7 +569,12 @@ export async function activateStudentAccount(rawToken: string, rawPassword: stri
       select: { id: true },
     });
     await tx.studentAccount.create({
-      data: { userId: user.id, studentId: row.studentId, activatedAt: new Date() },
+      data: {
+        userId: user.id,
+        studentId: row.studentId,
+        activatedAt: new Date(),
+        loginStatus: "CONFIRMED_NEVER",
+      },
     });
     await tx.studentToken.update({
       where: { id: row.id },

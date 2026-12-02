@@ -21,7 +21,11 @@ const createSchema = z.object({
   temporaryPassword: z.string().min(14).max(200),
   roleIds: z.array(z.string()).optional().default([]),
   permissions: z.array(z.string()).optional().default([]),
-  delegationScope: z.enum(["OWN", "DEPARTMENT", "CLASS", "SCHOOL"]).optional().default("OWN"),
+  delegationScope: z
+    .enum(["OWN", "DEPARTMENT", "COURSE", "CLASS", "SCHOOL"])
+    .optional()
+    .default("OWN"),
+  delegationCourseId: z.string().trim().optional().or(z.literal("")),
   delegationClassId: z.string().trim().optional().or(z.literal("")),
   ...profileFields,
 });
@@ -172,6 +176,7 @@ export async function createFaculty(actor: Actor, raw: unknown) {
       permissions: input.permissions,
       scope: input.delegationScope,
       departmentId: input.departmentId,
+      courseId: input.delegationCourseId,
       classId: input.delegationClassId,
     });
     return user;

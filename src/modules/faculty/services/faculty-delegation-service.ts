@@ -17,8 +17,9 @@ import { consumeRateLimit } from "@/platform/security/shared-rate-limit";
 export const delegationInputSchema = z.object({
   roleIds: z.array(z.string()).default([]),
   permissions: z.array(z.string()).default([]),
-  scope: z.enum(["OWN", "DEPARTMENT", "CLASS", "SCHOOL"]).default("OWN"),
+  scope: z.enum(["OWN", "DEPARTMENT", "COURSE", "CLASS", "SCHOOL"]).default("OWN"),
   departmentId: z.string().trim().optional().or(z.literal("")),
+  courseId: z.string().trim().optional().or(z.literal("")),
   classId: z.string().trim().optional().or(z.literal("")),
 });
 
@@ -34,10 +35,13 @@ function validPermissions(values: string[]) {
 
 async function validateScope(
   input: DelegationInput,
-  tx: Pick<typeof prisma, "department" | "class">,
+  tx: Pick<typeof prisma, "department" | "course" | "class">,
 ) {
   const department = input.departmentId
     ? await tx.department.findUniqueOrThrow({ where: { id: input.departmentId } })
+    : null;
+  const course = input.courseId
+    ? await tx.course.findUniqueOrThrow({ where: { id: input.courseId } })
     : null;
   const classRecord = input.classId
     ? await tx.class.findUniqueOrThrow({ where: { id: input.classId } })
@@ -45,11 +49,17 @@ async function validateScope(
   if (input.scope === "DEPARTMENT" && !department) {
     throw new Error("A department is required for a department-scoped delegation.");
   }
+  if (input.scope === "COURSE" && !course) {
+    throw new Error("A course is required for a course-scoped delegation.");
+  }
   if (input.scope === "CLASS" && !classRecord) {
     throw new Error("A class is required for a class-scoped delegation.");
   }
   if (input.scope !== "DEPARTMENT" && department) {
     throw new Error("A department is only valid for department-scoped delegation.");
+  }
+  if (input.scope !== "COURSE" && course) {
+    throw new Error("A course is only valid for course-scoped delegation.");
   }
   if (input.scope !== "CLASS" && classRecord) {
     throw new Error("A class is only valid for class-scoped delegation.");
@@ -57,10 +67,17 @@ async function validateScope(
   if (department && department.status !== "ACTIVE") {
     throw new Error("Archived departments cannot receive new delegations.");
   }
+  if (course && course.status !== "ACTIVE") {
+    throw new Error("Archived courses cannot receive new delegations.");
+  }
   if (classRecord && classRecord.status !== "ACTIVE") {
     throw new Error("Archived classes cannot receive new delegations.");
   }
-  return { departmentId: department?.id ?? null, classId: classRecord?.id ?? null };
+  return {
+    departmentId: department?.id ?? null,
+    courseId: course?.id ?? null,
+    classId: classRecord?.id ?? null,
+  };
 }
 
 export async function applyDelegation(
@@ -79,7 +96,7 @@ export async function applyDelegation(
   if (roles.some((role) => role.isProtected || role.slug === "administrator")) {
     throw new Error("The Administrator role cannot be delegated.");
   }
-  const { departmentId, classId } = await validateScope(input, tx);
+  const { departmentId, courseId, classId } = await validateScope(input, tx);
   await tx.facultyRoleAssignment.deleteMany({ where: { userId } });
   await tx.facultyPermissionGrant.deleteMany({ where: { userId } });
   if (roles.length) {
@@ -89,6 +106,7 @@ export async function applyDelegation(
         roleId: role.id,
         scope: input.scope,
         departmentId,
+        courseId,
         classId,
       })),
     });
@@ -100,6 +118,7 @@ export async function applyDelegation(
         permission,
         scope: input.scope,
         departmentId,
+        courseId,
         classId,
       })),
     });
@@ -115,6 +134,7 @@ export async function applyDelegation(
         permissions: permissions.length,
         scope: input.scope,
         departmentId,
+        courseId,
         classId,
       },
     },
@@ -179,6 +199,9 @@ export async function listFacultyAccessTargets(actor: Actor) {
         ...(scope.departmentIds.length
           ? [{ facultyProfile: { departmentId: { in: scope.departmentIds } } }]
           : []),
+        ...(scope.courseIds.length
+          ? [{ ownedClasses: { some: { courseId: { in: scope.courseIds } } } }]
+          : []),
         ...(scope.classIds.length
           ? [{ ownedClasses: { some: { id: { in: scope.classIds } } } }]
           : []),
@@ -209,6 +232,7 @@ export async function resetFacultyAccessDelegated(
       role: true,
       status: true,
       facultyProfile: { select: { departmentId: true } },
+      ownedClasses: { select: { courseId: true } },
     },
   });
   if (target.role !== "FACULTY") {
@@ -218,6 +242,13 @@ export async function resetFacultyAccessDelegated(
   await requirePermission(staff, "faculty.password.reset", {
     ownerUserId: target.id,
     departmentId: target.facultyProfile?.departmentId ?? null,
+    courseIds: [
+      ...new Set(
+        target.ownedClasses
+          .map((classRecord) => classRecord.courseId)
+          .filter((value): value is string => Boolean(value)),
+      ),
+    ],
   });
   const limit = await consumeRateLimit({
     policy: "reset",

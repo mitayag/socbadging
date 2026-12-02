@@ -82,6 +82,7 @@ function delegationFields(form: FormData) {
     roleIds: form.getAll("roleIds").map(String),
     permissions: form.getAll("permissions").map(String),
     delegationScope: String(form.get("delegationScope") ?? "OWN"),
+    delegationCourseId: String(form.get("delegationCourseId") ?? ""),
     delegationClassId: String(form.get("delegationClassId") ?? ""),
   };
 }

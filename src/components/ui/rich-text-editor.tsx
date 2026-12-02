@@ -8,7 +8,7 @@ import TableCell from "@tiptap/extension-table-cell";
 import TableHeader from "@tiptap/extension-table-header";
 import TableRow from "@tiptap/extension-table-row";
 import TextAlign from "@tiptap/extension-text-align";
-import { TextStyle } from "@tiptap/extension-text-style";
+import { FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useState, type ReactNode } from "react";
@@ -91,6 +91,8 @@ export function RichTextEditor({
         },
       }),
       TextStyle,
+      FontFamily.configure({ types: ["textStyle"] }),
+      FontSize,
       Color,
       Highlight.configure({ multicolor: true }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -196,6 +198,41 @@ export function RichTextEditor({
         >
           <span style={{ textDecoration: "line-through" }}>S</span>
         </ToolButton>
+        <label className="rich-text-select" title="Font family">
+          <span className="visually-hidden">Font family</span>
+          <select
+            aria-label="Font family"
+            onChange={(event) =>
+              event.target.value
+                ? editor?.chain().focus().setFontFamily(event.target.value).run()
+                : editor?.chain().focus().unsetFontFamily().run()
+            }
+          >
+            <option value="">Font</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Verdana">Verdana</option>
+          </select>
+        </label>
+        <label className="rich-text-select" title="Font size">
+          <span className="visually-hidden">Font size</span>
+          <select
+            aria-label="Font size"
+            onChange={(event) =>
+              event.target.value
+                ? editor?.chain().focus().setFontSize(event.target.value).run()
+                : editor?.chain().focus().unsetFontSize().run()
+            }
+          >
+            <option value="">Size</option>
+            <option value="12px">12</option>
+            <option value="14px">14</option>
+            <option value="16px">16</option>
+            <option value="18px">18</option>
+            <option value="24px">24</option>
+          </select>
+        </label>
         <ToolButton
           active={active?.h1}
           label="Heading 1"
@@ -236,6 +273,18 @@ export function RichTextEditor({
         </ToolButton>
         <ToolButton label="Increase indent" onClick={() => changeIndent(2)}>
           Indent
+        </ToolButton>
+        <ToolButton
+          label="Nest list item"
+          onClick={() => editor?.chain().focus().sinkListItem("listItem").run()}
+        >
+          Nest
+        </ToolButton>
+        <ToolButton
+          label="Unnest list item"
+          onClick={() => editor?.chain().focus().liftListItem("listItem").run()}
+        >
+          Unnest
         </ToolButton>
         <ToolButton
           active={active?.left}

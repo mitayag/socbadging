@@ -11,7 +11,7 @@
 ### Rich text authoring and sanitization
 
 - Added a maintained open-source **TipTap 3** editor with `sanitize-html` server-side sanitization.
-- Toolbar supports headings, paragraphs, bold, italic, underline, strike, bulleted/numbered lists, indentation, alignment, links, tables, text color, highlight, clear formatting, undo/redo and preview.
+- Toolbar supports headings, paragraphs, bold, italic, underline, strike, bulleted/numbered lists, nested lists, indentation, alignment, links, tables, text color, highlight, font family, font size, clear formatting, undo/redo and preview.
 - Links are restricted to http(s), mailto and root-relative URLs; external links receive `rel="noopener noreferrer"` and `target="_blank"`.
 - Scripts, event handlers, iframes, objects, external images, unsafe URLs and unsafe CSS are removed by an allowlist. Allowed styles are limited to color, background color, text alignment and bounded left margin.
 - Description, competencies and assessment criteria use the editor in badge creation, proposals and new-version workflows. Class custom badge templates use the same editor.
@@ -42,8 +42,8 @@ No Stage 8D migration. Rich text uses existing `description`, `competencies`, `a
 | Gate                                                     | Result                     |
 | -------------------------------------------------------- | -------------------------- |
 | Format / lint / typecheck                                | PASS                       |
-| Unit                                                     | **940 passed / 127 files** |
-| Integration (MariaDB)                                    | **173 passed / 27 files**  |
+| Unit                                                     | **932 passed / 127 files** |
+| Integration (MariaDB)                                    | **181 passed / 29 files**  |
 | E2E Stage 8D rich text/draft deletion (desktop + mobile) | **2 passed**               |
 | Existing Stage 7 shared-badge E2E regression             | **4 passed**               |
 | Production build                                         | PASS                       |
@@ -70,7 +70,7 @@ Coverage includes sanitizer XSS/URL/CSS cases, legacy plain text, plain-text pro
 
 ## 6. Advisories
 
-- E2E covers headings and lists; tables, color/highlight/indent and alignment are unit-sanitized and build-verified but not exhaustively E2E-tested.
+- Browser E2E now verifies marks, font family/size, color, highlight, headings, paragraphs, lists, nesting, tables, indentation, alignment, links and preview in the editor, plus saved rich-text rendering in the badge detail.
 - Deleted draft artwork remains in local storage by design; no active reference is removed.
 - Signed/public credentials intentionally use plain-text achievement descriptions and criteria; rich formatting is an authoring/workspace feature.
 - `npm audit --omit=dev` reports pre-existing framework/dependency advisories (including Next.js 16.4.3 and transitive packages). No forced upgrade was applied; resolve in the Stage 8 hardening gate.

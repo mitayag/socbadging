@@ -1,5 +1,3 @@
-import "server-only";
-
 import { Prisma, type PrismaClient } from "@prisma/client";
 
 import { getServerEnv } from "@/config/env";
@@ -9,7 +7,6 @@ import type { DeliveryWorkerConfig } from "./delivery-worker";
 import type { SmtpTransport } from "./smtp-client";
 import { isRecipientSuppressed } from "./recipient-suppression-core";
 import { isRecipientAllowedByPolicy } from "@/config/env";
-import { getPublicSystemSettings } from "@/modules/settings/services/system-settings-service";
 import { renderEnrollmentEmail } from "../templates/enrollment-email";
 import { createHash, randomBytes } from "node:crypto";
 
@@ -202,64 +199,156 @@ async function deliverEnrollmentNotification(
 
   let activationUrl: string | undefined;
   let activationExpiresAt: Date | undefined;
-  const student = await prisma.student.findUnique({
-    where: { id: row.studentId },
-    select: {
-      id: true,
-      email: true,
-      account: { select: { userId: true, user: { select: { status: true } } } },
-    },
-  });
-  if (!student) {
-    await failNotification(prisma, row.id, "STUDENT_NOT_FOUND", "PERMANENT", now);
-    return "degraded";
-  }
-  if (row.type === "STUDENT_WELCOME" && !student.account) {
-    const existingUser = await prisma.user.findUnique({
-      where: { normalizedEmail: row.recipientEmail.trim().toLowerCase() },
-      select: { id: true, role: true },
-    });
-    if (existingUser) {
-      await failNotification(prisma, row.id, "ACCOUNT_CONFLICT_REVIEW_REQUIRED", "PERMANENT", now);
-      return "degraded";
-    }
-    const token = createToken();
-    activationExpiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
-    await prisma.$transaction(async (tx) => {
-      await tx.studentToken.updateMany({
-        where: { studentId: student.id, type: "ACTIVATION", usedAt: null },
-        data: { usedAt: now },
+  if (row.type === "STUDENT_WELCOME") {
+    const decision = await prisma.$transaction(async (tx) => {
+      const [locked] = await tx.$queryRaw<
+        Array<{
+          id: string;
+          email: string;
+          accountUserId: string | null;
+          loginStatus: "CONFIRMED_NEVER" | "PREVIOUSLY_LOGGED_IN" | "UNKNOWN" | null;
+          firstLoginAt: Date | null;
+          userStatus: string | null;
+        }>
+      >(Prisma.sql`
+        SELECT s.id, s.email, sa.user_id AS accountUserId, sa.login_status AS loginStatus,
+          sa.first_login_at AS firstLoginAt, u.status AS userStatus
+        FROM students s
+        LEFT JOIN student_accounts sa ON sa.student_id = s.id
+        LEFT JOIN users u ON u.id = sa.user_id
+        WHERE s.id = ${row.studentId}
+        FOR UPDATE
+      `);
+      if (!locked)
+        return { kind: "fail" as const, code: "STUDENT_NOT_FOUND", category: "PERMANENT" };
+
+      if (!locked.accountUserId) {
+        const existingUser = await tx.user.findUnique({
+          where: { normalizedEmail: locked.email.trim().toLowerCase() },
+          select: { id: true },
+        });
+        if (existingUser) {
+          return {
+            kind: "fail" as const,
+            code: "ACCOUNT_CONFLICT_REVIEW_REQUIRED",
+            category: "PERMANENT",
+          };
+        }
+        if (row.activationTokenId) {
+          await tx.studentToken.updateMany({
+            where: { id: row.activationTokenId, studentId: locked.id, usedAt: null },
+            data: { usedAt: now },
+          });
+        }
+        const active = await tx.studentToken.findFirst({
+          where: {
+            studentId: locked.id,
+            type: "ACTIVATION",
+            usedAt: null,
+            expiresAt: { gt: now },
+          },
+          select: { id: true },
+        });
+        if (active) return { kind: "none" as const, reason: "pending_activation" };
+        const token = createToken();
+        const expiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+        const created = await tx.studentToken.create({
+          data: {
+            studentId: locked.id,
+            type: "ACTIVATION",
+            tokenHash: hashToken(token),
+            expiresAt,
+            createdByUserId: row.queuedByUserId,
+          },
+          select: { id: true },
+        });
+        await tx.enrollmentNotification.update({
+          where: { id: row.id },
+          data: { activationTokenId: created.id },
+        });
+        await tx.auditLog.create({
+          data: {
+            action: "student.enrollment_activation_created",
+            entityType: "EnrollmentNotification",
+            entityId: row.id,
+            contextJson: { studentId: locked.id, classId: row.classId },
+          },
+        });
+        return { kind: "activation" as const, token, expiresAt };
+      }
+
+      if (locked.loginStatus === "PREVIOUSLY_LOGGED_IN") {
+        return { kind: "none" as const, reason: "previously_logged_in" };
+      }
+      if (locked.loginStatus === "UNKNOWN") {
+        return { kind: "none" as const, reason: "unknown_login_history" };
+      }
+      if (locked.userStatus !== "ACTIVE") {
+        return { kind: "fail" as const, code: "ACCOUNT_NOT_ACTIVE", category: "PERMANENT" };
+      }
+      if (row.activationTokenId) {
+        await tx.studentToken.updateMany({
+          where: { id: row.activationTokenId, studentId: locked.id, usedAt: null },
+          data: { usedAt: now },
+        });
+      }
+      const active = await tx.studentToken.findFirst({
+        where: {
+          studentId: locked.id,
+          type: "ACTIVATION",
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        select: { id: true },
       });
-      await tx.studentToken.create({
+      if (active) return { kind: "none" as const, reason: "pending_activation" };
+      const token = createToken();
+      const expiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+      const created = await tx.studentToken.create({
         data: {
-          studentId: student.id,
+          studentId: locked.id,
+          userId: locked.accountUserId,
           type: "ACTIVATION",
           tokenHash: hashToken(token),
-          expiresAt: activationExpiresAt!,
+          expiresAt,
           createdByUserId: row.queuedByUserId,
         },
+        select: { id: true },
+      });
+      await tx.enrollmentNotification.update({
+        where: { id: row.id },
+        data: { activationTokenId: created.id },
       });
       await tx.auditLog.create({
         data: {
-          action: "student.enrollment_activation_created",
+          action: "student.first_login_activation_created",
           entityType: "EnrollmentNotification",
           entityId: row.id,
-          contextJson: { studentId: student.id, classId: row.classId },
+          contextJson: { studentId: locked.id, classId: row.classId },
         },
       });
+      return { kind: "activation" as const, token, expiresAt };
     });
-    activationUrl = new URL(
-      `/student/activate/${encodeURIComponent(token)}`,
-      getServerEnv().APP_URL,
-    ).toString();
-  } else if (student.account && student.account.user.status !== "ACTIVE") {
-    await failNotification(prisma, row.id, "ACCOUNT_NOT_ACTIVE", "PERMANENT", now);
-    return "degraded";
+    if (decision.kind === "fail") {
+      await failNotification(prisma, row.id, decision.code, decision.category, now);
+      return "degraded";
+    }
+    if (decision.kind === "activation") {
+      activationUrl = new URL(
+        `/student/activate/${encodeURIComponent(decision.token)}`,
+        getServerEnv().APP_URL,
+      ).toString();
+      activationExpiresAt = decision.expiresAt;
+    }
   }
 
   let supportContact: string | null = null;
   try {
-    supportContact = (await getPublicSystemSettings()).supportContact;
+    const setting = await prisma.systemSetting.findUnique({
+      where: { id: "default" },
+      select: { supportContact: true },
+    });
+    supportContact = setting?.supportContact ?? null;
   } catch {
     supportContact = null;
   }

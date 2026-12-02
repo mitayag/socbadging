@@ -19,7 +19,11 @@
 - `EnrollmentNotification` durable queue with type, status, attempts, next attempt, claim lease, error category, provider status/message ID, sent time and audit records.
 - Welcome queued on new enrollment, individual roster add, CSV/XLSX import and re-enrollment; removal queued when enrollment changes to REMOVED.
 - Welcome content includes student/course/section/term/faculty, student portal URL, access instructions, non-official-record disclaimer and optional support contact.
-- First-time decision: when no student account exists, the worker generates a 48-hour activation token at send time, stores only its SHA-256 hash, invalidates prior activation tokens and emails the activation link. If an account already exists (including an account that has never logged in), a portal notice is sent without issuing new credentials. A conflicting user email fails safely for manual review.
+- Login history is explicitly classified as `CONFIRMED_NEVER`, `PREVIOUSLY_LOGGED_IN` or `UNKNOWN`. Migration backfills `PREVIOUSLY_LOGGED_IN` from `firstLoginAt` and `AUTH_LOGIN_SUCCEEDED` audit evidence; other historical accounts remain `UNKNOWN` rather than being assumed first-time.
+- Decision matrix: no account or confirmed-never account -> activation credentials; previously logged in -> portal notice only; unknown history -> portal notice only with recovery guidance; removal -> removal notice only.
+- For a confirmed-never existing account, the worker issues a single-use 48-hour activation token bound to the existing user and the activation flow updates that user's password without creating a second account.
+- Activation tokens are generated at delivery time (hash-only persistence), prior tokens for the notification are invalidated on retry, concurrent notifications cannot leave multiple active tokens, and login status is rechecked under a student row lock immediately before delivery.
+- A conflicting user email, inactive account, suppressed recipient or policy denial fails safely without duplicating accounts.
 - Email conflict, inactive account, suppressed recipient, policy denial and external-email-disabled states fail without creating duplicate accounts.
 - Removal content includes course/section/effective date/impact/support and states that the account, badges, credentials and public links are retained.
 - StudentAccount now records `firstLoginAt`/`lastLoginAt`; successful student login updates them. First-login tracking is persistent.
@@ -66,10 +70,17 @@ Migration `20261202120000_stage8f_enrollment_notifications` adds the queue and l
 
 `docs/evidence/stage-8/8f/student-login-{desktop,mobile}.png`
 
-## 6. Advisories
+## 6. Brevo provider integration
 
-- First-time credentials are issued only when no student account exists. An existing account with no recorded login receives a portal notice without a new activation credential; this is the conservative interpretation of the owner decision.
-- Enrollment notification provider status records SMTP acceptance. Brevo delivery/bounce webhooks are not yet mapped to this new queue type.
+- The existing authenticated Brevo webhook now correlates events by provider message ID (or a single recent recipient match) to both issuance deliveries and `EnrollmentNotification` rows.
+- `ACCEPTED` remains the SMTP-acceptance state; provider `DELIVERED`, `DEFERRED`, `BOUNCED`, `BLOCKED`, `INVALID` and `COMPLAINT` values are projected separately. Duplicate events are idempotent, out-of-order events are stale, and unknown events remain unmatched.
+- New enrollment webhook integration tests cover delivered, duplicate and out-of-order events; existing webhook authentication tests remain in force.
+
+## 7. Advisories
+
+- Existing accounts with no login evidence are conservatively `UNKNOWN`; they receive recovery guidance rather than automatic credential replacement.
+- Enrollment notifications are stored in the queue and audit log but are not yet shown in the issuance notification admin list.
+- Brevo webhook delivery/bounce events now update the enrollment queue; provider-specific bulk reconciliation remains part of operational monitoring.
 - Enrollment notifications are stored in the durable queue and audit log but are not yet shown in the existing issuance notification admin list.
 - No external email was sent in tests; the integration worker used a fake SMTP transport.
 - Local app: http://127.0.0.1:3000, healthy, 27 migrations.

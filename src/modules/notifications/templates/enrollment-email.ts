@@ -50,7 +50,7 @@ export function renderEnrollmentEmail(input: {
       ? `Activate your student account: ${activationUrl}\nThis link expires on ${formatDate(
           input.activationExpiresAt ?? input.effectiveAt,
         )} and can be used once.`
-      : `Sign in to the Student Portal with your existing account: ${portalUrl}`
+      : `Sign in to the Student Portal with your existing account: ${portalUrl}\nIf you cannot access it, use the Forgot Password recovery process on the student sign-in page or contact support.`
     : `You can still sign in to the Student Portal: ${portalUrl}\nYour account, earned badges and credential records are retained.`;
   const accessHtml = welcome
     ? activationUrl
@@ -61,7 +61,7 @@ export function renderEnrollmentEmail(input: {
         )}">Activate student account</a></p>`
       : `<p>Sign in to the Student Portal with your existing account.</p><p><a href="${escapeHtml(
           portalUrl,
-        )}">Open Student Portal</a></p>`
+        )}">Open Student Portal</a></p><p>If you cannot access it, use the Forgot Password recovery process on the student sign-in page or contact support.</p>`
     : `<p>Your access to <strong>${escapeHtml(course)}</strong> ends on <strong>${escapeHtml(
         formatDate(input.effectiveAt),
       )}</strong>. Your account, earned badges, credentials and public verification links are not deleted.</p><p><a href="${escapeHtml(

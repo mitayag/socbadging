@@ -15,6 +15,7 @@ import {
   type FacultyPageSize,
 } from "@/modules/faculty/services/faculty-service";
 import { listDepartments } from "@/modules/departments/services/department-service";
+import { listCourseOptions } from "@/modules/catalog/services/course-service";
 import {
   listAssignableClasses,
   listFacultyRoles,
@@ -85,11 +86,12 @@ export default async function FacultyPage({
   const sort = parseSort(params.sort);
   const pageSize = parsePageSize(params.pageSize);
   const page = Math.max(1, Number(params.page) || 1);
-  const [result, departments, roles, classes] = await Promise.all([
+  const [result, departments, roles, classes, courses] = await Promise.all([
     listFaculty(actor, params.q ?? "", status, page, { sort, pageSize }),
     listDepartments(actor, true),
     listFacultyRoles(actor),
     listAssignableClasses(actor),
+    listCourseOptions(actor),
   ]);
   const faculty = result.items;
   const query = {
@@ -172,7 +174,12 @@ export default async function FacultyPage({
               Title
               <input maxLength={191} name="title" />
             </label>
-            <FacultyDelegationFields classes={classes} departments={departments} roles={roles} />
+            <FacultyDelegationFields
+              classes={classes}
+              courses={courses}
+              departments={departments}
+              roles={roles}
+            />
             <button className="primary-button form-submit">Create Faculty</button>
           </form>
         </details>

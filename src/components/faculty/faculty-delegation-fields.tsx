@@ -18,25 +18,30 @@ type ClassOption = {
 };
 
 type DepartmentOption = { id: string; name: string; code: string | null; status: string };
+type CourseOption = { id: string; code: string; title: string; status: string };
 
 export function FacultyDelegationFields({
   roles,
   classes,
+  courses,
   departments,
   selectedRoleIds = [],
   selectedPermissions = [],
   scope = "OWN",
   departmentId = "",
+  courseId = "",
   classId = "",
   showDepartment = false,
 }: {
   roles: RoleOption[];
   classes: ClassOption[];
+  courses: CourseOption[];
   departments: DepartmentOption[];
   selectedRoleIds?: string[];
   selectedPermissions?: string[];
   scope?: string;
   departmentId?: string;
+  courseId?: string;
   classId?: string;
   showDepartment?: boolean;
 }) {
@@ -81,8 +86,22 @@ export function FacultyDelegationFields({
           <select defaultValue={scope} name="delegationScope">
             <option value="OWN">Own resources</option>
             <option value="DEPARTMENT">Department</option>
+            <option value="COURSE">Explicit course</option>
             <option value="CLASS">Explicit class</option>
             <option value="SCHOOL">School-wide</option>
+          </select>
+        </label>
+        <label className="field">
+          Course (for course scope)
+          <select defaultValue={courseId} name="delegationCourseId">
+            <option value="">Not applicable</option>
+            {courses
+              .filter((course) => course.status === "ACTIVE")
+              .map((course) => (
+                <option key={course.id} value={course.id}>
+                  {course.code} · {course.title}
+                </option>
+              ))}
           </select>
         </label>
         {showDepartment ? (

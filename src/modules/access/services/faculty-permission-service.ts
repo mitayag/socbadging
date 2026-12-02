@@ -65,6 +65,8 @@ export type PermissionKey = (typeof allPermissions)[number];
 export type PermissionResource = {
   ownerUserId?: string | null;
   departmentId?: string | null;
+  courseId?: string | null;
+  courseIds?: string[];
   classId?: string | null;
 };
 
@@ -84,8 +86,9 @@ const roleInputSchema = z.object({
 const assignmentInputSchema = z.object({
   userId: z.string().trim().min(1),
   roleId: z.string().trim().min(1),
-  scope: z.enum(["OWN", "DEPARTMENT", "CLASS", "SCHOOL"]),
+  scope: z.enum(["OWN", "DEPARTMENT", "COURSE", "CLASS", "SCHOOL"]),
   departmentId: z.string().trim().optional().or(z.literal("")),
+  courseId: z.string().trim().optional().or(z.literal("")),
   classId: z.string().trim().optional().or(z.literal("")),
 });
 
@@ -123,11 +126,11 @@ export async function hasPermission(
         userId: authenticated.id,
         role: { permissions: { some: { permission } } },
       },
-      select: { scope: true, departmentId: true, classId: true },
+      select: { scope: true, departmentId: true, courseId: true, classId: true },
     }),
     prisma.facultyPermissionGrant.findMany({
       where: { userId: authenticated.id, permission },
-      select: { scope: true, departmentId: true, classId: true },
+      select: { scope: true, departmentId: true, courseId: true, classId: true },
     }),
   ]);
   const entries = [...assignments, ...grants];
@@ -135,6 +138,7 @@ export async function hasPermission(
   if (
     resource.ownerUserId === undefined &&
     resource.departmentId === undefined &&
+    resource.courseId === undefined &&
     resource.classId === undefined
   ) {
     return true;
@@ -145,6 +149,11 @@ export async function hasPermission(
       return Boolean(resource.ownerUserId) && resource.ownerUserId === authenticated.id;
     if (entry.scope === "DEPARTMENT")
       return Boolean(resource.departmentId) && entry.departmentId === resource.departmentId;
+    if (entry.scope === "COURSE")
+      return Boolean(
+        (resource.courseId && entry.courseId === resource.courseId) ||
+        (entry.courseId && resource.courseIds?.includes(entry.courseId)),
+      );
     if (entry.scope === "CLASS")
       return Boolean(resource.classId) && entry.classId === resource.classId;
     return false;
@@ -273,6 +282,7 @@ export async function listRoleAssignments(actor: Actor) {
       user: { select: { id: true, name: true, email: true, role: true, status: true } },
       role: { select: { id: true, name: true, slug: true, isProtected: true } },
       department: { select: { id: true, name: true, code: true } },
+      course: { select: { id: true, code: true, title: true } },
     },
     orderBy: [{ createdAt: "desc" }],
   });
@@ -295,7 +305,7 @@ export async function listAssignableFaculty(actor: Actor) {
 export async function assignFacultyRole(actor: Actor, raw: unknown) {
   requireRole(actor, "ADMIN");
   const input = assignmentInputSchema.parse(raw);
-  const [user, role, department, classRecord] = await Promise.all([
+  const [user, role, department, course, classRecord] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       where: { id: input.userId },
       select: { id: true, role: true, status: true },
@@ -303,6 +313,9 @@ export async function assignFacultyRole(actor: Actor, raw: unknown) {
     prisma.facultyRole.findUniqueOrThrow({ where: { id: input.roleId } }),
     input.departmentId
       ? prisma.department.findUniqueOrThrow({ where: { id: input.departmentId } })
+      : Promise.resolve(null),
+    input.courseId
+      ? prisma.course.findUniqueOrThrow({ where: { id: input.courseId } })
       : Promise.resolve(null),
     input.classId
       ? prisma.class.findUniqueOrThrow({ where: { id: input.classId } })
@@ -317,17 +330,26 @@ export async function assignFacultyRole(actor: Actor, raw: unknown) {
   if (input.scope === "DEPARTMENT" && !department) {
     throw new Error("A department is required for a department-scoped role.");
   }
+  if (input.scope === "COURSE" && !course) {
+    throw new Error("A course is required for a course-scoped role.");
+  }
   if (input.scope === "CLASS" && !classRecord) {
     throw new Error("A class is required for a class-scoped role.");
   }
   if (input.scope !== "DEPARTMENT" && department) {
     throw new Error("A department is only valid for department-scoped roles.");
   }
+  if (input.scope !== "COURSE" && course) {
+    throw new Error("A course is only valid for course-scoped roles.");
+  }
   if (input.scope !== "CLASS" && classRecord) {
     throw new Error("A class is only valid for class-scoped roles.");
   }
   if (department && department.status !== "ACTIVE") {
     throw new Error("Archived departments cannot be used for new role assignments.");
+  }
+  if (course && course.status !== "ACTIVE") {
+    throw new Error("Archived courses cannot be used for new role assignments.");
   }
   if (classRecord && classRecord.status !== "ACTIVE") {
     throw new Error("Archived classes cannot be used for new role assignments.");
@@ -338,6 +360,7 @@ export async function assignFacultyRole(actor: Actor, raw: unknown) {
       roleId: input.roleId,
       scope: input.scope,
       departmentId: input.scope === "DEPARTMENT" ? input.departmentId : null,
+      courseId: input.scope === "COURSE" ? input.courseId : null,
       classId: input.scope === "CLASS" ? input.classId : null,
     },
   });
@@ -349,6 +372,8 @@ export async function assignFacultyRole(actor: Actor, raw: unknown) {
         roleId: input.roleId,
         scope: input.scope,
         departmentId: input.scope === "DEPARTMENT" ? input.departmentId : null,
+        courseId: input.scope === "COURSE" ? input.courseId : null,
+        classId: input.scope === "CLASS" ? input.classId : null,
       },
     });
     await tx.auditLog.create({
@@ -362,6 +387,7 @@ export async function assignFacultyRole(actor: Actor, raw: unknown) {
           roleId: input.roleId,
           scope: input.scope,
           departmentId: input.departmentId || null,
+          courseId: input.courseId || null,
         },
       },
     });
@@ -373,7 +399,14 @@ export async function revokeFacultyRole(actor: Actor, assignmentId: string) {
   requireRole(actor, "ADMIN");
   const assignment = await prisma.facultyRoleAssignment.findUniqueOrThrow({
     where: { id: assignmentId },
-    select: { id: true, userId: true, roleId: true, scope: true, departmentId: true },
+    select: {
+      id: true,
+      userId: true,
+      roleId: true,
+      scope: true,
+      departmentId: true,
+      courseId: true,
+    },
   });
   return prisma.$transaction(async (tx) => {
     await tx.facultyRoleAssignment.delete({ where: { id: assignmentId } });
@@ -400,6 +433,7 @@ export async function getEffectivePermissions(actor: Actor, userId?: string) {
       include: {
         role: { include: { permissions: { select: { permission: true } } } },
         department: { select: { id: true, name: true } },
+        course: { select: { id: true, code: true, title: true } },
         class: { select: { id: true, courseCode: true, section: true } },
       },
       orderBy: [{ role: { name: "asc" } }, { scope: "asc" }],
@@ -408,6 +442,7 @@ export async function getEffectivePermissions(actor: Actor, userId?: string) {
       where: { userId: targetId },
       include: {
         department: { select: { id: true, name: true } },
+        course: { select: { id: true, code: true, title: true } },
         class: { select: { id: true, courseCode: true, section: true } },
       },
       orderBy: [{ permission: "asc" }],
@@ -420,6 +455,7 @@ export async function getEffectivePermissions(actor: Actor, userId?: string) {
       roleId: assignment.role.id,
       scope: assignment.scope,
       department: assignment.department,
+      course: assignment.course,
       class: assignment.class,
       permissions: assignment.role.permissions.map((permission) => permission.permission),
     })),
@@ -429,6 +465,7 @@ export async function getEffectivePermissions(actor: Actor, userId?: string) {
       roleId: null,
       scope: grant.scope,
       department: grant.department,
+      course: grant.course,
       class: grant.class,
       permissions: [grant.permission],
     })),
@@ -438,14 +475,20 @@ export async function getEffectivePermissions(actor: Actor, userId?: string) {
 export async function getReviewScope(actor: Actor) {
   const staff = requireStaff(actor);
   if (staff.role === "ADMIN") {
-    return { school: true, departmentIds: [] as string[], own: true, any: true };
+    return {
+      school: true,
+      departmentIds: [] as string[],
+      courseIds: [] as string[],
+      own: true,
+      any: true,
+    };
   }
   const assignments = await prisma.facultyRoleAssignment.findMany({
     where: {
       userId: staff.id,
       role: { permissions: { some: { permission: "badge.proposal.review" } } },
     },
-    select: { scope: true, departmentId: true },
+    select: { scope: true, departmentId: true, courseId: true },
   });
   const departmentIds = [
     ...new Set(
@@ -454,9 +497,17 @@ export async function getReviewScope(actor: Actor) {
         .filter((value): value is string => Boolean(value)),
     ),
   ];
+  const courseIds = [
+    ...new Set(
+      assignments
+        .map((assignment) => assignment.courseId)
+        .filter((value): value is string => Boolean(value)),
+    ),
+  ];
   return {
     school: assignments.some((assignment) => assignment.scope === "SCHOOL"),
     departmentIds,
+    courseIds,
     own: assignments.some((assignment) => assignment.scope === "OWN"),
     any: assignments.length > 0,
   };
@@ -485,6 +536,7 @@ export async function getPermissionScope(actor: Actor, permission: string) {
     return {
       school: true,
       departmentIds: [] as string[],
+      courseIds: [] as string[],
       classIds: [] as string[],
       own: true,
       any: true,
@@ -493,11 +545,11 @@ export async function getPermissionScope(actor: Actor, permission: string) {
   const [assignments, grants] = await Promise.all([
     prisma.facultyRoleAssignment.findMany({
       where: { userId: staff.id, role: { permissions: { some: { permission } } } },
-      select: { scope: true, departmentId: true, classId: true },
+      select: { scope: true, departmentId: true, courseId: true, classId: true },
     }),
     prisma.facultyPermissionGrant.findMany({
       where: { userId: staff.id, permission },
-      select: { scope: true, departmentId: true, classId: true },
+      select: { scope: true, departmentId: true, courseId: true, classId: true },
     }),
   ]);
   const entries = [...assignments, ...grants];
@@ -508,6 +560,11 @@ export async function getPermissionScope(actor: Actor, permission: string) {
         entries
           .map((entry) => entry.departmentId)
           .filter((value): value is string => Boolean(value)),
+      ),
+    ],
+    courseIds: [
+      ...new Set(
+        entries.map((entry) => entry.courseId).filter((value): value is string => Boolean(value)),
       ),
     ],
     classIds: [
