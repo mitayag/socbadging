@@ -93,6 +93,6 @@ Not updated: Administrator, Faculty and Student manuals; deployment/rollback pla
 2. Stage 8I production-equivalent migration/backup rehearsal and pre/post credential-integrity comparison are not complete.
 3. Privacy Impact Assessment and performance/accessibility suites are incomplete.
 4. Monitoring reminders are not implemented; automated reminders remain off.
-5. `npm audit` advisories require an authorized remediation/compatibility decision.
+5. Remaining Prisma CLI `effect` high advisories require an authorized Prisma major/upgrade decision.
 
 Release must remain blocked until these are completed and reviewed.

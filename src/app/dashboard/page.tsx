@@ -7,6 +7,7 @@ import { QuickActions } from "@/components/dashboard/quick-actions";
 import { RecentActivities } from "@/components/dashboard/recent-activities";
 import { RecentIssuances } from "@/components/dashboard/recent-issuances";
 import { getDashboardData } from "@/modules/dashboard/services/dashboard-service";
+import { getMonitoringReport } from "@/modules/monitoring/services/monitoring-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,10 @@ export default async function DashboardPage({
     activityPage: Math.max(1, Number(params.activityPage) || 1),
   });
   const roleLabel = actor.role === "ADMIN" ? "Administrator Overview" : "Faculty Overview";
+  const monitoring =
+    actor.role === "ADMIN"
+      ? await getMonitoringReport(actor, { pageSize: 1 }).catch(() => null)
+      : null;
   const recordHref = (target: { issuancePage?: number; activityPage?: number }) => {
     const query = new URLSearchParams();
     const issuancePage = target.issuancePage ?? dashboard.issuancePagination.page;
@@ -58,6 +63,46 @@ export default async function DashboardPage({
           stats={dashboard.stats}
           trendTotal={dashboard.trend.reduce((sum, point) => sum + point.count, 0)}
         />
+
+        {monitoring ? (
+          <section className="panel dashboard-panel" aria-labelledby="monitoring-cards-heading">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">Compliance</span>
+                <h2 id="monitoring-cards-heading">Badge Issuance Monitoring</h2>
+              </div>
+              <a className="secondary-button" href="/monitoring">
+                Open Monitoring
+              </a>
+            </div>
+            <div className="stat-grid monitoring-dashboard-cards">
+              <a className="stat-card" href="/monitoring">
+                <span>Zero-issuance Faculty</span>
+                <strong>{monitoring.dashboard.zeroIssuanceFaculty}</strong>
+              </a>
+              <a className="stat-card" href="/monitoring?status=OUTSTANDING">
+                <span>Zero-issuance Classes</span>
+                <strong>{monitoring.dashboard.zeroIssuanceClasses}</strong>
+              </a>
+              <a className="stat-card" href="/monitoring">
+                <span>Outstanding Student-Badge Requirements</span>
+                <strong>{monitoring.students.length}</strong>
+              </a>
+              <a className="stat-card" href="/monitoring?status=BADGE_NOT_ASSIGNED">
+                <span>Required Badges Not Assigned</span>
+                <strong>{monitoring.dashboard.unassignedBadges}</strong>
+              </a>
+              <a className="stat-card" href="/monitoring?status=OUTSTANDING">
+                <span>Outstanding Eligible Recipients</span>
+                <strong>{monitoring.students.length}</strong>
+              </a>
+              <a className="stat-card" href="/monitoring?status=OVERDUE">
+                <span>Overdue Requirements</span>
+                <strong>{monitoring.dashboard.overdueClasses}</strong>
+              </a>
+            </div>
+          </section>
+        ) : null}
 
         <div className="dashboard-split">
           <IssuanceTrend days={dashboard.trendDays} points={dashboard.trend} />

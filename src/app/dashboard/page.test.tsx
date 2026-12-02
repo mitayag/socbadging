@@ -18,6 +18,9 @@ vi.mock("@/modules/identity/services/current-actor", () => ({
 vi.mock("@/modules/dashboard/services/dashboard-service", () => ({
   getDashboardData: vi.fn(async () => state.dashboard),
 }));
+vi.mock("@/modules/monitoring/services/monitoring-service", () => ({
+  getMonitoringReport: vi.fn(async () => null),
+}));
 vi.mock("@/components/layout/app-shell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));

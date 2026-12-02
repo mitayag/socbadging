@@ -1,0 +1,21 @@
+# STAGE-8J RELEASE GATE CHECKLIST
+
+| Gate                                                                            | Status                                               |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 8A–8F functional implementation                                                 | PASS (provisional)                                   |
+| 8G required mappings, monitoring, drill-down, reasons, exports, dashboard cards | PASS with reminders outstanding                      |
+| 8H shared spacing corrections                                                   | PASS                                                 |
+| 8H full route visual/zoom/accessibility evidence                                | BLOCKED                                              |
+| 8I complete regression suite                                                    | PASS (932 unit / 184 integration / E2E runs)         |
+| Production-equivalent migration rehearsal                                       | BLOCKED                                              |
+| Backup/restoration rehearsal                                                    | BLOCKED                                              |
+| Account/password/data preservation comparison                                   | BLOCKED                                              |
+| Credential pre/post hash/signature comparison                                   | BLOCKED                                              |
+| Dependency critical/high remediation                                            | PARTIAL (3 Prisma CLI high remain)                   |
+| Privacy Impact Assessment/DPO                                                   | BLOCKED                                              |
+| Performance testing                                                             | BLOCKED                                              |
+| Formal accessibility testing                                                    | BLOCKED                                              |
+| Manuals and release documentation                                               | PARTIAL (local manuals created; screenshots partial) |
+| Production deployment/rollback rehearsal                                        | BLOCKED                                              |
+
+**Classification: RELEASE BLOCKED**

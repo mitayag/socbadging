@@ -27,7 +27,7 @@
 ## Advisories / not implemented
 
 - Manual reminder action and reminder outbox are **not implemented**; automated reminders remain off.
-- Admin dashboard uses a monitoring quick action, not dedicated summary cards.
+- Admin dashboard monitoring cards are implemented; reminders remain absent.
 - Eligibility is reported as `UNKNOWN`; no institutional eligibility feed is configured.
 - Department/course-scoped monitoring is implemented in the service but not exhaustively browser-tested.
 - Performance on very large rosters/exports was not benchmarked.

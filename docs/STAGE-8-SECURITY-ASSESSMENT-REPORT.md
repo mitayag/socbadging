@@ -12,7 +12,7 @@
 
 ## npm audit
 
-5 vulnerabilities: critical `cross-spawn` (Windows batch injection), high `effect`/transitive Prisma tooling, moderate Next.js 16.4.3 advisories, plus transitive high findings. Next.js fix requires 16.4.6 outside the pinned range. No automatic major upgrade applied.
+After controlled remediation, `npm audit --omit=dev` reports **3 high** advisories limited to `effect` / `@prisma/config` / `prisma` CLI tooling. `cross-spawn`, `brace-expansion`, `js-yaml`, `undici`, `vite`, `vitest`, TypeScript-ESLint and Next.js advisories were remediated within compatible ranges; Next.js was updated to 16.4.6. The remaining effect fix requires the Prisma 8 release-candidate major path and was not force-applied.
 
 ## Residual risks
 
