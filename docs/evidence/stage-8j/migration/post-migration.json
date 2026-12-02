@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-02T13:24:11.771Z",
+  "appUrl": "http://127.0.0.1:3400",
+  "baseline": {
+    "adminId": "cmx65jyaa0000nxvd5l47dujw",
+    "facultyId": "cmx65jyan0001nxvd166znv7q",
+    "departmentId": "cmx65jyaw0002nxvd6i4u2ftp",
+    "courseId": "cmx65jyb70004nxvdbpk605vx",
+    "classId": "cmx65jybb0006nxvdb0yo9f04",
+    "studentIds": [
+      "cmx65jybr0009nxvdf2jkltmn",
+      "cmx65jyby000bnxvdg0ndd0b9",
+      "cmx65jyc3000dnxvdb8eydqa8"
+    ],
+    "badgeDefinitionId": "cmx65jycs000hnxvdwj97w3gd",
+    "badgeVersionId": "cmx65jyct000inxvd4jq59smg",
+    "badgeTemplateId": "cmx65jydj000qnxvdegu842lg",
+    "statusListId": "cmx65jycg000gnxvdo2a18xc6",
+    "signingKeyId": "cmx65jyca000fnxvdgvesbxsh"
+  },
+  "passwordHashDigests": {
+    "adminUnchanged": true,
+    "facultyUnchanged": true,
+    "knownPasswordWorks": true
+  },
+  "credentials": [
+    {
+      "issuanceId": "cmx65jyf1000unxvdhpw4loq1",
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "status": "ACTIVE",
+      "publicUrl": "http://127.0.0.1:3400/credentials/RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "credentialCanonicalHash": "25cb23ffc8226019a156e3ff36ac2c37dc1b9fe48548b0066cd30b2fc7666f94",
+      "credentialJsonHash": "dad7ec27ad4ee0e26662ad7f68c5173a92b51199f69b675edbe540b80ce421c6",
+      "signedCredentialHash": "25cb23ffc8226019a156e3ff36ac2c37dc1b9fe48548b0066cd30b2fc7666f94",
+      "signedSignatureVerified": true,
+      "signingKeyId": "cmx65jyca000fnxvdgvesbxsh",
+      "achievementHash": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+      "recipientHash": "5c1381c5309ba01772000eca64ed96c8a598c7d4adbfb326833e610809e3f18e",
+      "issuerHash": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+      "imagePath": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+      "hashUnchanged": true
+    },
+    {
+      "issuanceId": "cmx65jyfu000znxvdzloxv78b",
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "status": "EXPIRED",
+      "publicUrl": "http://127.0.0.1:3400/credentials/7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "credentialCanonicalHash": "d865540fd8829c1e4f223253c6f0b8fe047ebfc2afc93cf18276d57947071977",
+      "credentialJsonHash": "3d26ac2643c613f7c4c76aaa4cb0e7a028eaf4673886d30b2b5c27df58cda289",
+      "signedCredentialHash": "d865540fd8829c1e4f223253c6f0b8fe047ebfc2afc93cf18276d57947071977",
+      "signedSignatureVerified": true,
+      "signingKeyId": "cmx65jyca000fnxvdgvesbxsh",
+      "achievementHash": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+      "recipientHash": "d40b97f7f057be3737d35ea69aad92296ce5a80b57344aade64434e8018c73d9",
+      "issuerHash": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+      "imagePath": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+      "hashUnchanged": true
+    },
+    {
+      "issuanceId": "cmx65jygg0014nxvd0cbja1tc",
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "status": "REVOKED",
+      "publicUrl": "http://127.0.0.1:3400/credentials/d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "credentialCanonicalHash": "576a951e4dc0d85198de49b6047fbf49b01d2f06335643cff2a5a64084541e50",
+      "credentialJsonHash": "21588c91a792bebc30635208d2e8fac25e08c72248bd3e45a7a8781c00cfeefb",
+      "signedCredentialHash": "576a951e4dc0d85198de49b6047fbf49b01d2f06335643cff2a5a64084541e50",
+      "signedSignatureVerified": true,
+      "signingKeyId": "cmx65jyca000fnxvdgvesbxsh",
+      "achievementHash": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+      "recipientHash": "42c93db9a66a97572bd4b8ea2ffcb0c49b47bf44e04bb260e78ef8cde1f655b3",
+      "issuerHash": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+      "imagePath": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+      "hashUnchanged": true
+    }
+  ],
+  "counts": {
+    "users": 2,
+    "departments": 1,
+    "courses": 1,
+    "classes": 1,
+    "students": 3,
+    "enrollments": 3,
+    "badgeDefinitions": 1,
+    "badgeVersions": 1,
+    "badgeAssignments": 1,
+    "issuances": 3,
+    "notificationDeliveries": 3,
+    "auditLogs": 15,
+    "migrations": "31"
+  },
+  "relationshipChecks": {
+    "classCourse": true,
+    "facultyDepartment": true,
+    "versionDefinition": true,
+    "assignmentTemplate": true
+  }
+}

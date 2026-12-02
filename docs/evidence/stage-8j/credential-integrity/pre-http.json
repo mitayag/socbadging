@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-12-02T13:22:42.616Z",
+  "baseUrl": "http://127.0.0.1:3400",
+  "credentials": [
+    {
+      "issuanceId": "cmx65jyf1000unxvdhpw4loq1",
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "status": "ACTIVE",
+      "publicUrl": "http://127.0.0.1:3400/credentials/RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "credentialCanonicalHash": "25cb23ffc8226019a156e3ff36ac2c37dc1b9fe48548b0066cd30b2fc7666f94",
+      "credentialJsonHash": "dad7ec27ad4ee0e26662ad7f68c5173a92b51199f69b675edbe540b80ce421c6",
+      "signedCredentialHash": "25cb23ffc8226019a156e3ff36ac2c37dc1b9fe48548b0066cd30b2fc7666f94",
+      "signedSignatureVerified": true,
+      "signingKeyId": "cmx65jyca000fnxvdgvesbxsh",
+      "achievementHash": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+      "recipientHash": "5c1381c5309ba01772000eca64ed96c8a598c7d4adbfb326833e610809e3f18e",
+      "issuerHash": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+      "imagePath": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+      "http": {
+        "page": {
+          "status": 200,
+          "bytes": 27993,
+          "sha256": "1635114b91c33fde584dff07a62ddf6e4ce98a8c2ac1f15804fd7efd7dfce955"
+        },
+        "json": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "e1f0b7fddcc5668033682cf6d3bd92820574402cdca9158d42d82f89c54f997f"
+        },
+        "download": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "e1f0b7fddcc5668033682cf6d3bd92820574402cdca9158d42d82f89c54f997f"
+        },
+        "pdf": {
+          "status": 200,
+          "bytes": 356174,
+          "sha256": "7647eb60e1a9c8ef998fb4b98d47a4e4b97d16560a8059cdab2f4833065d971c"
+        },
+        "image": {
+          "status": 200,
+          "bytes": 454134,
+          "sha256": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02"
+        }
+      }
+    },
+    {
+      "issuanceId": "cmx65jyfu000znxvdzloxv78b",
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "status": "EXPIRED",
+      "publicUrl": "http://127.0.0.1:3400/credentials/7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "credentialCanonicalHash": "d865540fd8829c1e4f223253c6f0b8fe047ebfc2afc93cf18276d57947071977",
+      "credentialJsonHash": "3d26ac2643c613f7c4c76aaa4cb0e7a028eaf4673886d30b2b5c27df58cda289",
+      "signedCredentialHash": "d865540fd8829c1e4f223253c6f0b8fe047ebfc2afc93cf18276d57947071977",
+      "signedSignatureVerified": true,
+      "signingKeyId": "cmx65jyca000fnxvdgvesbxsh",
+      "achievementHash": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+      "recipientHash": "d40b97f7f057be3737d35ea69aad92296ce5a80b57344aade64434e8018c73d9",
+      "issuerHash": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+      "imagePath": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+      "http": {
+        "page": {
+          "status": 200,
+          "bytes": 28093,
+          "sha256": "3e36034fe59e95639fe7997dba460b10dd2822901d829af6b546e0631fd90317"
+        },
+        "json": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "4e6e9c373574a5b55633c928d7a3c6ca4219c45fe8f7f7d1e21e94c9cc9586be"
+        },
+        "download": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "4e6e9c373574a5b55633c928d7a3c6ca4219c45fe8f7f7d1e21e94c9cc9586be"
+        },
+        "pdf": {
+          "status": 200,
+          "bytes": 356165,
+          "sha256": "0fa96868cdd9254d53bfb9d855571d665cedee646d243f44ac51d04b6e8f96a1"
+        },
+        "image": {
+          "status": 200,
+          "bytes": 454134,
+          "sha256": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02"
+        }
+      }
+    },
+    {
+      "issuanceId": "cmx65jygg0014nxvd0cbja1tc",
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "status": "REVOKED",
+      "publicUrl": "http://127.0.0.1:3400/credentials/d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "credentialCanonicalHash": "576a951e4dc0d85198de49b6047fbf49b01d2f06335643cff2a5a64084541e50",
+      "credentialJsonHash": "21588c91a792bebc30635208d2e8fac25e08c72248bd3e45a7a8781c00cfeefb",
+      "signedCredentialHash": "576a951e4dc0d85198de49b6047fbf49b01d2f06335643cff2a5a64084541e50",
+      "signedSignatureVerified": true,
+      "signingKeyId": "cmx65jyca000fnxvdgvesbxsh",
+      "achievementHash": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+      "recipientHash": "42c93db9a66a97572bd4b8ea2ffcb0c49b47bf44e04bb260e78ef8cde1f655b3",
+      "issuerHash": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+      "imagePath": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+      "http": {
+        "page": {
+          "status": 200,
+          "bytes": 28186,
+          "sha256": "6f22bd03bc1bc0a6b35ec3e608172d537235ac188e56b518b657089f4d894909"
+        },
+        "json": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "a49efee904eb29649023618bf9639eafb4da360d5821a5c3bd873800b2f8ab8d"
+        },
+        "download": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "a49efee904eb29649023618bf9639eafb4da360d5821a5c3bd873800b2f8ab8d"
+        },
+        "pdf": {
+          "status": 200,
+          "bytes": 356190,
+          "sha256": "10b208c2e076073f6166ed1047506df0495d51ae29bc3d21381cdbb831e4cfca"
+        },
+        "image": {
+          "status": 200,
+          "bytes": 454134,
+          "sha256": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02"
+        }
+      }
+    }
+  ]
+}

@@ -19,12 +19,12 @@
 ## Migration validation
 
 - Local and isolated test/E2E databases apply all 31 migrations successfully.
-- **Not completed:** production-equivalent 22-migration baseline clone, representative data population, backup/restore test, rollback compatibility rehearsal.
+- **Completed in 8J.1:** isolated v1.0.0 baseline (22), populated synthetic data, backup/restore, 22→31 migration, preservation comparison and rollback/coordinated restore. See `STAGE-8J1-MIGRATION-REHEARSAL-REPORT.md`.
 
 ## Credential integrity
 
 - Existing issuance, verification, revocation and public credential regression suites pass.
-- **Not completed:** capture pre-migration signed payloads/signatures, migrate an isolated baseline, and compare post-migration hashes/signatures/downloads/artwork/URLs. This is a release blocker.
+- **Completed in 8J.2:** 3 genuine baseline credentials compared before/after; hashes unchanged, signatures valid, public URLs/downloads/artwork/revocation/expiration preserved. See `STAGE-8J2-CREDENTIAL-INTEGRITY-REPORT.md`.
 
 ## Security / privacy / performance / accessibility
 

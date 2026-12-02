@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-12-02T13:35:10.757Z",
+  "baselineRelease": "v1.0.0",
+  "baselineCommit": "c64038b5caaccb0b378609d33de487e1e82a17d1",
+  "baselineMigrations": 22,
+  "finalMigrations": 31,
+  "counts": [
+    {
+      "table": "users",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "departments",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "courses",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "classes",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "students",
+      "before": 3,
+      "after": 3,
+      "preserved": true
+    },
+    {
+      "table": "enrollments",
+      "before": 3,
+      "after": 3,
+      "preserved": true
+    },
+    {
+      "table": "badgeDefinitions",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "badgeVersions",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "badgeAssignments",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "issuances",
+      "before": 3,
+      "after": 3,
+      "preserved": true
+    },
+    {
+      "table": "notificationDeliveries",
+      "before": 3,
+      "after": 3,
+      "preserved": true
+    },
+    {
+      "table": "auditLogs",
+      "before": 15,
+      "after": 15,
+      "preserved": true
+    }
+  ],
+  "allCountsPreserved": true,
+  "passwords": {
+    "adminUnchanged": true,
+    "facultyUnchanged": true,
+    "knownPasswordWorks": true
+  },
+  "relationships": {
+    "classCourse": true,
+    "facultyDepartment": true,
+    "versionDefinition": true,
+    "assignmentTemplate": true
+  },
+  "restore": {
+    "migrations": "22",
+    "counts": {
+      "users": 2,
+      "departments": 1,
+      "courses": 1,
+      "classes": 1,
+      "students": 3,
+      "enrollments": 3,
+      "badgeDefinitions": 1,
+      "badgeVersions": 1,
+      "badgeAssignments": 1,
+      "issuances": 3,
+      "notificationDeliveries": 3,
+      "auditLogs": 16,
+      "migrations": "22"
+    },
+    "passwords": {
+      "adminUnchanged": true,
+      "facultyUnchanged": true,
+      "knownPasswordWorks": true
+    },
+    "relationships": {
+      "classCourse": true,
+      "facultyDepartment": true,
+      "versionDefinition": true,
+      "assignmentTemplate": true
+    },
+    "loginValidated": true
+  }
+}

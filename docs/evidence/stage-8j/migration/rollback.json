@@ -1,0 +1,12 @@
+{
+  "application": "v1.0.0",
+  "database": "migrated Stage 8 (31)",
+  "publicCredentialPage": 200,
+  "publicCredentialDownload": 200,
+  "login": {
+    "ok": true,
+    "role": "ADMIN",
+    "redirectTo": "/dashboard"
+  },
+  "note": "v1.0.0 app read migrated credential tables successfully; database rollback requires coordinated restore, not app downgrade."
+}

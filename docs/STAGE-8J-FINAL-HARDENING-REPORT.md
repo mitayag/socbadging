@@ -16,10 +16,20 @@
 - Final local schema: 31 migrations.
 - Route inventory, 8G/8H/8I reports, security/credential/migration/regression reports and plans updated.
 
-## Still blocking
+## 8J.1/8J.2 completed
 
-- Production-equivalent 22→31 migration rehearsal and backup/restore evidence.
-- Pre/post signed credential payload hash/signature/URL/download comparison on a baseline clone.
+- Isolated v1.0.0 baseline (22 migrations) created and populated with synthetic records and genuine signed credentials.
+- Backup restored and validated; migrated 22→31; counts, passwords, relationships and records preserved.
+- Pre/post credential hashes/signatures/public URL/download/artwork/revocation/expiration verified; rollback and coordinated restoration tested.
+- Evidence: `docs/evidence/stage-8j/`; reports: `STAGE-8J1-MIGRATION-REHEARSAL-REPORT.md`, `STAGE-8J2-CREDENTIAL-INTEGRITY-REPORT.md`.
+
+## Still blocking (outside migration/credential gates)
+
+- Complete 8H visual/zoom/accessibility route evidence.
+- Formal accessibility and performance testing.
+- Privacy Impact Assessment/DPO review.
+- Monitoring manual reminders.
+- Remaining Prisma CLI `effect` advisories / owner decision.
 - Full 8H route-by-route visual and accessibility evidence.
 - Formal axe/WCAG testing, performance benchmarks.
 - Privacy Impact Assessment institutional review.

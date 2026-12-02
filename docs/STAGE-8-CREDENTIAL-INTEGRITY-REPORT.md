@@ -6,9 +6,8 @@
 - Stage 8 does not rewrite issued credential snapshots; rich-text changes only affect new snapshots and use plain-text projections.
 - Version adoption keeps old templates/credentials.
 
-## Not completed (release blocker)
+## Completed rehearsal (8J.2)
 
-- No pre-Stage-8 production-equivalent credential baseline was captured and migrated for hash/signature comparison.
-- Artwork/public URL/download/QR and version-reference preservation were not independently verified in a post-migration baseline clone.
+Three genuine baseline credentials (active, expired, revoked) were carried through the 22→31 migration. Canonical payload hashes unchanged 3/3; signatures valid 3/3 before/after; public pages, JSON downloads, PDF and artwork endpoints 200; download/image hashes unchanged; revocation/expiration states preserved. See `STAGE-8J2-CREDENTIAL-INTEGRITY-REPORT.md` and `docs/evidence/stage-8j/credential-integrity/`.
 
-Therefore credential integrity cannot be certified for release.
+Credential integrity gate passes for the synthetic rehearsal. Production acceptance still requires the remaining Stage 8 release gates.

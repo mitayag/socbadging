@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-02T13:35:10.758Z",
+  "credentialCount": 3,
+  "allPayloadHashesUnchanged": true,
+  "allSignaturesValid": true,
+  "preRestoredSignaturesValid": true,
+  "credentials": [
+    {
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "status": "ACTIVE",
+      "hashUnchanged": true,
+      "signatureValid": true,
+      "preRestoredSignatureValid": true
+    },
+    {
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "status": "EXPIRED",
+      "hashUnchanged": true,
+      "signatureValid": true,
+      "preRestoredSignatureValid": true
+    },
+    {
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "status": "REVOKED",
+      "hashUnchanged": true,
+      "signatureValid": true,
+      "preRestoredSignatureValid": true
+    }
+  ],
+  "http": [
+    {
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "jsonHashUnchanged": true,
+      "downloadHashUnchanged": true,
+      "imageHashUnchanged": true,
+      "pageStatus": 200,
+      "downloadStatus": 200,
+      "imageStatus": 200
+    },
+    {
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "jsonHashUnchanged": true,
+      "downloadHashUnchanged": true,
+      "imageHashUnchanged": true,
+      "pageStatus": 200,
+      "downloadStatus": 200,
+      "imageStatus": 200
+    },
+    {
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "jsonHashUnchanged": true,
+      "downloadHashUnchanged": true,
+      "imageHashUnchanged": true,
+      "pageStatus": 200,
+      "downloadStatus": 200,
+      "imageStatus": 200
+    }
+  ],
+  "mediaChecksumsUnchanged": true
+}

@@ -1,0 +1,39 @@
+{
+  "restoredDatabase": "s8j_restore",
+  "migrations": "22",
+  "counts": {
+    "users": 2,
+    "departments": 1,
+    "courses": 1,
+    "classes": 1,
+    "students": 3,
+    "enrollments": 3,
+    "badgeDefinitions": 1,
+    "badgeVersions": 1,
+    "badgeAssignments": 1,
+    "issuances": 3,
+    "notificationDeliveries": 3,
+    "auditLogs": 16,
+    "migrations": "22"
+  },
+  "mediaChecksumMatch": true,
+  "login": {
+    "ok": true,
+    "role": "ADMIN",
+    "redirectTo": "/dashboard"
+  },
+  "signatures": [
+    {
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "valid": true
+    },
+    {
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "valid": true
+    },
+    {
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "valid": true
+    }
+  ]
+}

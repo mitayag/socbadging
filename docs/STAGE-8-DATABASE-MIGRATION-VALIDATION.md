@@ -5,9 +5,14 @@
 - Isolated test and E2E databases: all 31 migrations applied successfully.
 - Verified local tables include departments, roles/grants/scopes, resource scopes, enrollment notifications, login status, webhook linkage, required badge mappings and monitoring reasons.
 
-## Not completed
+## Completed rehearsal (8J.1)
 
-- Production-equivalent v1.0.0 clone with representative accounts/classes/badges/credentials/notifications/audit data.
-- Migration rehearsal, count/ID/password/login/historical preservation checks, backup and restoration, rollback compatibility.
+- Isolated v1.0.0 baseline at `c64038b`, 22 migrations.
+- Synthetic populated baseline with genuine signed active/expired/revoked credentials.
+- Backup restored and validated in a separate container/database; media checksums match; login works.
+- Migrated 22 → 31 in 2 seconds; all record counts, password hashes, relationships and credentials preserved.
+- v1.0.0 app read migrated DB for public verification/download/login; restored 22-migration DB also validated.
+
+See `STAGE-8J1-MIGRATION-REHEARSAL-REPORT.md` and `docs/evidence/stage-8j/migration/`.
 
 Do not run this against production without separate authorization and a fresh backup.
