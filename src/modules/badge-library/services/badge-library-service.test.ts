@@ -17,6 +17,7 @@ vi.mock("@/platform/db/prisma", () => ({
     },
     badgeDefinitionVersion: { findUniqueOrThrow: mocks.findVersion },
     facultyRoleAssignment: { findMany: vi.fn().mockResolvedValue([]) },
+    facultyPermissionGrant: { findMany: vi.fn().mockResolvedValue([]) },
     user: { findUnique: vi.fn().mockResolvedValue({ facultyProfile: { departmentId: null } }) },
     course: { findUniqueOrThrow: mocks.findCourse },
     $transaction: vi.fn(),
