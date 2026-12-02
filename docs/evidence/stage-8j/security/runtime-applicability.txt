@@ -1,0 +1,9 @@
+web node runtime libs:
+no-listed-runtime-libs
+worker runtime identity/libs:
+uid=0(root) gid=0(root) groups=0(root)
+no-listed-runtime-libs
+worker cross-spawn:
+7.1.2
+web effect lookup:
+effect-not-present

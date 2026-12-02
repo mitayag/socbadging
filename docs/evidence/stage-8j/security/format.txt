@@ -1,0 +1,6 @@
+
+> hau-soc-badging-system@0.5.0-rc.1 format
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!

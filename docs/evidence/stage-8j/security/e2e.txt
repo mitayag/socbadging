@@ -1,0 +1,31 @@
+
+Running 18 tests using 1 worker
+
+  ✓   1 [desktop] › e2e/stage8-direct-issuance.spec.ts:24:1 › Faculty sees Direct Badge Issuance with search and multi-student selection (8.6s)
+  ✓   2 [desktop] › e2e/stage8-monitoring.spec.ts:10:1 › Administrator opens Badge Issuance Monitoring with scoped cards and exports (1.4s)
+  ✓   3 [desktop] › e2e/stage8-rich-text.spec.ts:45:3 › Stage 8D rich text and draft lifecycle › Administrator creates formatted badge content and deletes an eligible draft (6.8s)
+  ✓   4 [desktop] › e2e/stage8-rich-text.spec.ts:111:1 › rich text toolbar supports the required formatting and preview (2.0s)
+  ✓   5 [desktop] › e2e/stage8-roles.spec.ts:29:3 › Stage 8 roles and permissions › administrator creates a delegated role and assigns it to faculty (3.6s)
+  ✓   6 [desktop] › e2e/stage8-roles.spec.ts:86:3 › Stage 8 roles and permissions › delegated faculty receives the review queue but not role administration (1.2s)
+  ✓   7 [desktop] › e2e/stage8-roles.spec.ts:105:3 › Stage 8 roles and permissions › administrator assigns a delegated role while creating a faculty account (4.2s)
+  ✓   8 [desktop] › e2e/stage8-student-login.spec.ts:17:3 › Stage 8 separate student login portal › students use the maroon portal while staff use the blue portal (2.2s)
+  ✓   9 [desktop] › e2e/stage8-student-login.spec.ts:40:3 › Stage 8 separate student login portal › server rejects each account type at the wrong portal (658ms)
+  ✓  10 [mobile] › e2e/stage8-direct-issuance.spec.ts:24:1 › Faculty sees Direct Badge Issuance with search and multi-student selection (9.1s)
+  ✓  11 [mobile] › e2e/stage8-monitoring.spec.ts:10:1 › Administrator opens Badge Issuance Monitoring with scoped cards and exports (1.9s)
+  ✓  12 [mobile] › e2e/stage8-rich-text.spec.ts:45:3 › Stage 8D rich text and draft lifecycle › Administrator creates formatted badge content and deletes an eligible draft (4.8s)
+[WebServer] ⨯ Error: The destination stream errored while writing data.
+[WebServer]     at ignore-listed frames {
+[WebServer]   digest: '455045555'
+[WebServer] }
+  ✓  13 [mobile] › e2e/stage8-rich-text.spec.ts:111:1 › rich text toolbar supports the required formatting and preview (3.2s)
+[WebServer] ⨯ Error: The destination stream errored while writing data.
+[WebServer]     at ignore-listed frames {
+[WebServer]   digest: '455045555'
+[WebServer] }
+  ✓  14 [mobile] › e2e/stage8-roles.spec.ts:29:3 › Stage 8 roles and permissions › administrator creates a delegated role and assigns it to faculty (2.3s)
+  ✓  15 [mobile] › e2e/stage8-roles.spec.ts:86:3 › Stage 8 roles and permissions › delegated faculty receives the review queue but not role administration (1.3s)
+  ✓  16 [mobile] › e2e/stage8-roles.spec.ts:105:3 › Stage 8 roles and permissions › administrator assigns a delegated role while creating a faculty account (2.4s)
+  ✓  17 [mobile] › e2e/stage8-student-login.spec.ts:17:3 › Stage 8 separate student login portal › students use the maroon portal while staff use the blue portal (1.7s)
+  ✓  18 [mobile] › e2e/stage8-student-login.spec.ts:40:3 › Stage 8 separate student login portal › server rejects each account type at the wrong portal (1.9s)
+
+  18 passed (1.4m)

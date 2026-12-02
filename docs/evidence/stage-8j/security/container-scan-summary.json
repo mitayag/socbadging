@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-02T14:29:42.590Z",
+  "scanner": "Trivy 0.76.2",
+  "images": {
+    "hau-soc-badging-web:latest": {
+      "counts": {
+        "CRITICAL": 2,
+        "HIGH": 65,
+        "MEDIUM": 127,
+        "LOW": 94,
+        "UNKNOWN": 9
+      },
+      "fixable": 54,
+      "scanFile": "docs/evidence/stage-8j/security/final-trivy-hau-soc-badging-web_latest.json.gz"
+    },
+    "hau-soc-badging-worker:latest": {
+      "counts": {
+        "CRITICAL": 2,
+        "HIGH": 66,
+        "MEDIUM": 135,
+        "LOW": 100,
+        "UNKNOWN": 9
+      },
+      "fixable": 55,
+      "scanFile": "docs/evidence/stage-8j/security/final2-trivy-hau-soc-badging-worker_latest.json.gz"
+    },
+    "hau-soc-badging-migrate:latest": {
+      "counts": {
+        "CRITICAL": 2,
+        "HIGH": 66,
+        "MEDIUM": 135,
+        "LOW": 100,
+        "UNKNOWN": 9
+      },
+      "fixable": 55,
+      "scanFile": "docs/evidence/stage-8j/security/final-trivy-hau-soc-badging-migrate_latest.json.gz"
+    },
+    "hau-soc-badging-signer:latest": {
+      "counts": {
+        "CRITICAL": 2,
+        "HIGH": 66,
+        "MEDIUM": 135,
+        "LOW": 100,
+        "UNKNOWN": 9
+      },
+      "fixable": 55,
+      "scanFile": "docs/evidence/stage-8j/security/final2-trivy-hau-soc-badging-signer_latest.json.gz"
+    }
+  },
+  "dbCreatedAt": "2026-12-02T21:58:32+08:00"
+}

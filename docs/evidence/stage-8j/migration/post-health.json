@@ -1,1 +1,8 @@
-{"status":"unavailable","service":"hau-soc-badging-system","readiness":"unavailable","database":{"status":"ready"},"notifications":{"status":"unknown","workerHeartbeat":"missing"},"signer":{"status":"unavailable","keyId":null,"cryptosuite":null}}
+{
+  "status": "unavailable",
+  "service": "hau-soc-badging-system",
+  "readiness": "unavailable",
+  "database": { "status": "ready" },
+  "notifications": { "status": "unknown", "workerHeartbeat": "missing" },
+  "signer": { "status": "unavailable", "keyId": null, "cryptosuite": null }
+}

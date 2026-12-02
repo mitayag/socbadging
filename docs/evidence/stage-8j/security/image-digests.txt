@@ -1,0 +1,4 @@
+hau-soc-badging-signer:latest sha256:faf6db333d189caac99360b91195c01b8fe8d93d364fa095e5219f5148825696
+hau-soc-badging-worker:latest sha256:5e6940e3a8e765f513a4c4d50b0b273d109872707751723b32b7f8e3939edb72
+hau-soc-badging-web:latest sha256:b1538aeca0122dd84d4d07c69886e3d4deec230cf5acdc691d63274a379abca9
+hau-soc-badging-migrate:latest sha256:c07df7fca35db8ed157fa433c87c2ac900f895eb48823b439b8c3c80ae71c9b5

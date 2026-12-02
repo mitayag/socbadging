@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-02T14:13:36.293Z",
+  "latestDeliveries": [
+    "cmx67hgxf0005gwvdnjbewwbb\tSENT\t1",
+    "cmx67glxr0005acvdmki5lnoa\tSENT\t2",
+    "cmx65jygj0017nxvdk3xs05vw\tFAILED\t5",
+    "cmx65jyfx0012nxvdixe6bk95\tFAILED\t5",
+    "cmx65jyf8000xnxvd7jpf97o3\tFAILED\t5"
+  ],
+  "newCredentialPublicId": "udXEWhwA9B5tmlHq8YD8YYd4DTVVSE7H",
+  "newCredentialPageStatus": 200,
+  "externalEmailsSent": false,
+  "mailpitContainer": "s8j-mailpit",
+  "note": "SMTP capture isolated; latest issuance notification status SENT."
+}

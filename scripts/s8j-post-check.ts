@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "@prisma/client";
-import { hash, verify } from "argon2";
+import { verify } from "argon2";
 
 import { verifyEddsaRdfc2022Proof } from "@/modules/open-badges/proof";
 
@@ -12,7 +12,9 @@ function canonicalJson(value: unknown): string {
   if (value && typeof value === "object") {
     return `{${Object.keys(value as Record<string, unknown>)
       .sort()
-      .map((key) => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`)
+      .map(
+        (key) => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`,
+      )
       .join(",")}}`;
   }
   return JSON.stringify(value);
@@ -98,13 +100,33 @@ async function main() {
       issuances: await prisma.badgeIssuance.count(),
       notificationDeliveries: await prisma.notificationDelivery.count(),
       auditLogs: await prisma.auditLog.count(),
-      migrations: (await prisma.$queryRawUnsafe<Array<{ count: bigint }>>("SELECT COUNT(*) AS count FROM _prisma_migrations"))[0]!.count.toString(),
+      migrations: (
+        await prisma.$queryRawUnsafe<Array<{ count: bigint }>>(
+          "SELECT COUNT(*) AS count FROM _prisma_migrations",
+        )
+      )[0]!.count.toString(),
     },
     relationshipChecks: {
-      classCourse: (await prisma.class.findUniqueOrThrow({ where: { id: pre.baseline.classId } })).courseId === pre.baseline.courseId,
-      facultyDepartment: (await prisma.facultyProfile.findUniqueOrThrow({ where: { userId: pre.baseline.facultyId } })).departmentId === pre.baseline.departmentId,
-      versionDefinition: (await prisma.badgeDefinitionVersion.findUniqueOrThrow({ where: { id: pre.baseline.badgeVersionId } })).badgeDefinitionId === pre.baseline.badgeDefinitionId,
-      assignmentTemplate: Boolean(await prisma.classBadgeAssignment.findFirst({ where: { badgeTemplateId: pre.baseline.badgeTemplateId, classId: pre.baseline.classId } })),
+      classCourse:
+        (await prisma.class.findUniqueOrThrow({ where: { id: pre.baseline.classId } })).courseId ===
+        pre.baseline.courseId,
+      facultyDepartment:
+        (
+          await prisma.facultyProfile.findUniqueOrThrow({
+            where: { userId: pre.baseline.facultyId },
+          })
+        ).departmentId === pre.baseline.departmentId,
+      versionDefinition:
+        (
+          await prisma.badgeDefinitionVersion.findUniqueOrThrow({
+            where: { id: pre.baseline.badgeVersionId },
+          })
+        ).badgeDefinitionId === pre.baseline.badgeDefinitionId,
+      assignmentTemplate: Boolean(
+        await prisma.classBadgeAssignment.findFirst({
+          where: { badgeTemplateId: pre.baseline.badgeTemplateId, classId: pre.baseline.classId },
+        }),
+      ),
     },
   };
   writeFileSync("/tmp/s8j-evidence/post-migration.json", JSON.stringify(snapshot, null, 2));

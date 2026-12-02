@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-12-02T14:13:53.120Z",
+  "before": {
+    "info": 0,
+    "low": 0,
+    "moderate": 10,
+    "high": 7,
+    "critical": 1,
+    "total": 18
+  },
+  "after": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 3,
+    "critical": 0,
+    "total": 3
+  },
+  "advisories": [
+    {
+      "id": "GHSA-7589-6fvf-x4pw",
+      "package": "effect",
+      "installed": "3.20.0",
+      "range": "<=3.22.0",
+      "severity": "high",
+      "path": "prisma@7.10.1 → @prisma/config@7.10.1 → effect@3.20.0",
+      "type": "transitive production dependency / Prisma CLI tooling",
+      "runtime": "Not imported by web request path; @prisma/config is loaded by Prisma CLI in migrate container. Worker/signer images include it but do not execute prisma CLI.",
+      "disposition": "Not applicable to request runtime; migrate CLI receives only trusted repository schema/migrations. Owner decision required before any Prisma major upgrade.",
+      "remediation": "No compatible patched effect for Prisma 7; forced Prisma 8 RC or downgrade prohibited."
+    },
+    {
+      "id": "GHSA-ghv9-86vm-4v8m",
+      "package": "cross-spawn",
+      "installed": "7.1.2 top-level; Next compiled 7.0.6 remains",
+      "range": "7.0.0-7.0.6",
+      "severity": "critical",
+      "path": "Next.js compiled vendor; dev tooling",
+      "type": "transitive",
+      "runtime": "Windows batch command injection; containers run Linux, no user-controlled child_process/batch invocation in runtime.",
+      "disposition": "Mitigated/not applicable on Linux deployment; top-level fixed to 7.1.2."
+    },
+    {
+      "id": "CVE-2023-45853",
+      "package": "zlib1g (system)",
+      "installed": "1.2.13.dfsg-1",
+      "range": "minizip zipOpenNewFileInZip4_6",
+      "severity": "critical",
+      "path": "Debian bookworm base image",
+      "type": "OS package",
+      "runtime": "Node binary has no libz linkage; app does not use minizip/zip extraction. Base package present but not reachable.",
+      "disposition": "Not applicable with evidence; no fixed Debian package available in base image. Owner decision for base-image OS policy."
+    }
+  ],
+  "notes": "Container base OS carries many Debian findings without fixed versions; runtime containers run minimal app paths. Full scan JSON compressed in same directory."
+}

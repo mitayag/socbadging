@@ -8,4 +8,4 @@
 
 ## Latest results
 
-Unit 932/127 files; integration 184/30 files; E2E rich text 4, student login 4, roles 3, direct issuance 1, monitoring 2; format/lint/typecheck/build pass. No failed tests in the final verified run except environment-specific reruns noted during development.
+8J.3 final: unit 932/127; integration 184/30; E2E monitoring/rich text/student login/direct issuance/roles **18 passed** (desktop+mobile); npm ci, format, lint, typecheck, build and local health pass. No failed tests in the final verified run.

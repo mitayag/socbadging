@@ -1,0 +1,31 @@
+
+> hau-soc-badging-system@0.5.0-rc.1 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/marlontayag/Desktop/SOC Badging System
+
+{"correlationId":"138d5ced-21ea-4140-99ac-9c7f6578e3d1","operation":"credential.sign","outcome":"UNAUTHORIZED","timestamp":"2026-12-02T14:26:57.975Z","event":"signer.http.request"}
+{"correlationId":"f10960e8-e226-4a3b-8926-23cc319d507f","operation":"credential.sign","outcome":"UNAUTHORIZED","timestamp":"2026-12-02T14:26:57.977Z","event":"signer.http.request"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.352Z","event":"signer.runtime.ready"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.356Z","event":"signer.runtime.unready"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.360Z","event":"signer.runtime.unready"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.363Z","event":"signer.runtime.unready"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.365Z","event":"signer.runtime.unready"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.367Z","event":"signer.runtime.unready"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.369Z","event":"signer.runtime.ready"}
+{"correlationId":"invalid-correlation-id","keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","operation":"credential.sign","outcome":"FAILED","durationMs":2,"timestamp":"2026-12-02T14:27:01.371Z","event":"signer.operation"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.374Z","event":"signer.runtime.ready"}
+{"correlationId":"invalid-correlation-id","keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","operation":"credential.sign","outcome":"FAILED","durationMs":12,"timestamp":"2026-12-02T14:27:01.386Z","event":"signer.operation"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.392Z","event":"signer.runtime.ready"}
+{"correlationId":"invalid-correlation-id","keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","operation":"credential.sign","outcome":"SUCCEEDED","durationMs":2,"timestamp":"2026-12-02T14:27:01.394Z","event":"signer.operation"}
+{"keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","cryptosuite":"eddsa-rdfc-2022","timestamp":"2026-12-02T14:27:01.397Z","event":"signer.runtime.ready"}
+{"correlationId":"invalid-correlation-id","keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","operation":"credential.sign","outcome":"SUCCEEDED","durationMs":1,"timestamp":"2026-12-02T14:27:01.399Z","event":"signer.operation"}
+{"correlationId":"invalid-correlation-id","keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","operation":"credential.verify","outcome":"SUCCEEDED","durationMs":5,"timestamp":"2026-12-02T14:27:01.404Z","event":"signer.operation"}
+{"correlationId":"invalid-correlation-id","keyId":"https://badges.example.test/api/issuers/hau-soc/keys/key-1","operation":"credential.verify","outcome":"SUCCEEDED","durationMs":3,"timestamp":"2026-12-02T14:27:01.408Z","event":"signer.operation"}
+
+ Test Files  127 passed (127)
+      Tests  932 passed (932)
+   Start at  22:26:54
+   Duration  13.09s (transform 3.77s, setup 10.55s, import 14.50s, tests 13.57s, environment 52.78s)
+

@@ -18,4 +18,4 @@
 | Manuals and release documentation                                               | PARTIAL (local manuals created; screenshots partial) |
 | Production deployment/rollback rehearsal                                        | BLOCKED                                              |
 
-**Classification: RELEASE BLOCKED** — 8J migration/credential gates pass; 8H/8I/privacy/accessibility/performance/reminders remain.
+**Classification: RELEASE BLOCKED** — 8J migration/credential gates pass; 8J.3 dependency gate blocked on owner container/base-image risk decision; 8H/8I/privacy/accessibility/performance/reminders remain.

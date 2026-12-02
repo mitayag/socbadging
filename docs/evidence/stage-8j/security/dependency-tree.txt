@@ -1,0 +1,16 @@
+hau-soc-badging-system@0.5.0-rc.1 /Users/marlontayag/Desktop/SOC Badging System
+├─┬ @prisma/client@7.10.1
+│ └── prisma@7.10.1 deduped
+├─┬ argon2@0.45.1
+│ └─┬ cross-env@10.1.0
+│   └── cross-spawn@7.1.2 deduped
+├─┬ eslint@9.39.5
+│ └── cross-spawn@7.1.2
+├── next@16.4.6
+└─┬ prisma@7.10.1
+  ├─┬ @prisma/config@7.10.1
+  │ └── effect@3.20.0
+  └─┬ @prisma/dev@0.24.17
+    └─┬ foreground-child@3.3.1
+      └── cross-spawn@7.1.2 deduped
+

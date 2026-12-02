@@ -1,4 +1,4 @@
-ARG NODE_IMAGE=node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5
+ARG NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
@@ -26,10 +26,12 @@ ENTRYPOINT ["/usr/local/bin/hau-soc-entrypoint"]
 
 FROM tools AS worker
 ENV NODE_ENV=production
+USER appuser
 CMD ["./node_modules/.bin/tsx", "src/worker.ts"]
 
 FROM tools AS signer
 ENV NODE_ENV=production
+USER appuser
 EXPOSE 3101
 CMD ["./node_modules/.bin/tsx", "src/signer.ts"]
 
