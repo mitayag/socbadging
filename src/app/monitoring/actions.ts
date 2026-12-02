@@ -8,6 +8,7 @@ import {
   createRequiredBadgeMapping,
   setNonIssuanceReason,
 } from "@/modules/monitoring/services/monitoring-service";
+import { queueMonitoringReminders } from "@/modules/monitoring/services/monitoring-reminder-service";
 
 function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
@@ -55,4 +56,24 @@ export async function reasonAction(formData: FormData) {
   const base = `/monitoring?classId=${encodeURIComponent(classId)}&badgeDefinitionId=${encodeURIComponent(badgeDefinitionId)}`;
   revalidatePath("/monitoring");
   redirect(error ? `${base}&error=${encodeURIComponent(error)}` : `${base}&notice=reason-saved`);
+}
+
+export async function sendRemindersAction(formData: FormData) {
+  const actor = await getCurrentActor();
+  let error = "";
+  let count = 0;
+  try {
+    if (!actor) throw new Error("You are not authorized.");
+    const keys = formData.getAll("keys").map(String).filter(Boolean);
+    const result = await queueMonitoringReminders(actor, keys);
+    count = result.created.length;
+  } catch (cause) {
+    error = message(cause, "Unable to queue reminders.");
+  }
+  revalidatePath("/monitoring");
+  redirect(
+    error
+      ? `/monitoring?error=${encodeURIComponent(error)}`
+      : `/monitoring?notice=reminders-queued&count=${count}`,
+  );
 }

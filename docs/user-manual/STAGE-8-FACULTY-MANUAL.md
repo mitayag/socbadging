@@ -6,6 +6,7 @@
 4. Use CSV/XLSX batch issuance when a spreadsheet is required.
 5. Add/import students and remove enrollments; welcome/removal notifications queue automatically.
 6. If delegated monitoring access is granted, use **Badge Issuance Monitoring** within your scope.
-7. Never treat unknown eligibility or aggregate zero issuance as proof of noncompliance.
+7. Delegated faculty with `monitoring.remind` can send scoped manual reminders after reviewing recipients.
+8. Never treat unknown eligibility or aggregate zero issuance as proof of noncompliance.
 
 Screenshots: `docs/evidence/stage-8/8d`, `8e`, `8g`.

@@ -5,16 +5,10 @@
       "name": "@prisma/config",
       "severity": "high",
       "isDirect": false,
-      "via": [
-        "effect"
-      ],
-      "effects": [
-        "prisma"
-      ],
+      "via": ["effect"],
+      "effects": ["prisma"],
       "range": ">=6.13.0-dev.1",
-      "nodes": [
-        "node_modules/@prisma/config"
-      ],
+      "nodes": ["node_modules/@prisma/config"],
       "fixAvailable": {
         "name": "prisma",
         "version": "6.12.0",
@@ -33,9 +27,7 @@
           "title": "Effect: ReDoS in Schema.TemplateLiteral compiled regex",
           "url": "https://github.com/advisories/GHSA-7589-6fvf-x4pw",
           "severity": "high",
-          "cwe": [
-            "CWE-1333"
-          ],
+          "cwe": ["CWE-1333"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -43,13 +35,9 @@
           "range": "<=3.22.0"
         }
       ],
-      "effects": [
-        "@prisma/config"
-      ],
+      "effects": ["@prisma/config"],
       "range": "<=3.22.0",
-      "nodes": [
-        "node_modules/effect"
-      ],
+      "nodes": ["node_modules/effect"],
       "fixAvailable": {
         "name": "prisma",
         "version": "6.12.0",
@@ -60,14 +48,10 @@
       "name": "prisma",
       "severity": "high",
       "isDirect": true,
-      "via": [
-        "@prisma/config"
-      ],
+      "via": ["@prisma/config"],
       "effects": [],
       "range": ">=6.13.0-dev.1",
-      "nodes": [
-        "node_modules/prisma"
-      ],
+      "nodes": ["node_modules/prisma"],
       "fixAvailable": {
         "name": "prisma",
         "version": "6.12.0",

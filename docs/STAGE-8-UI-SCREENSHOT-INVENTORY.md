@@ -51,6 +51,12 @@ Enrollment/removal notifications are email/queue features without a new screen; 
 | `monitoring-desktop.png` | Badge Issuance Monitoring | Cards, filters, required-badge table, exports |
 | `monitoring-mobile.png`  | Monitoring (mobile)       | Responsive monitoring layout                  |
 
+## Stage 8J.4 — `docs/evidence/stage-8j/reminders/`
+
+| File                          | View                         | Purpose                                         |
+| ----------------------------- | ---------------------------- | ----------------------------------------------- |
+| `reminder-review-desktop.png` | Manual reminder confirmation | Selected faculty, grouped requirements, preview |
+
 ## Pending
 
 8H route-by-route screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

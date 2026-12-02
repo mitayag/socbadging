@@ -128,6 +128,14 @@ enum StudentLoginStatus {
   UNKNOWN
 }
 
+enum MonitoringReminderStatus {
+  PENDING
+  PROCESSING
+  RETRY_SCHEDULED
+  SENT
+  FAILED
+}
+
 enum NonIssuanceReasonCategory {
   NOT_ELIGIBLE
   EXEMPT
@@ -225,6 +233,8 @@ model User {
   facultyPermissionGrants FacultyPermissionGrant[]      @relation("FacultyPermissionGrantUser")
   requiredBadgeMappings   RequiredBadgeMapping[]        @relation("RequiredBadgeCreator")
   monitoringReasons       MonitoringNonIssuanceReason[] @relation("MonitoringReasonCreator")
+  monitoringReminders     MonitoringReminder[]          @relation("MonitoringReminderCreator")
+  reminderRecipient       MonitoringReminder[]          @relation("MonitoringReminderRecipient")
   ownedClasses            Class[]                       @relation("ClassOwner")
   ownedBadgeTemplates     BadgeTemplate[]               @relation("BadgeOwner")
   createdBadgeDefinitions BadgeDefinition[]             @relation("BadgeDefinitionCreator")
@@ -911,6 +921,36 @@ model MonitoringNonIssuanceReason {
   @@index([classId, badgeDefinitionId])
   @@index([studentId])
   @@map("monitoring_non_issuance_reasons")
+}
+
+model MonitoringReminder {
+  id                 String                      @id @default(cuid())
+  dedupeKey          String                      @unique @map("dedupe_key") @db.VarChar(191)
+  recipientUserId    String                      @map("recipient_user_id")
+  recipientEmail     String                      @map("recipient_email") @db.VarChar(191)
+  recipientName      String                      @map("recipient_name") @db.VarChar(191)
+  requirementsJson   Json                        @map("requirements_json")
+  status             MonitoringReminderStatus    @default(PENDING)
+  attemptCount       Int                         @default(0) @map("attempt_count")
+  nextAttemptAt      DateTime                    @default(now()) @map("next_attempt_at")
+  claimToken         String?                     @map("claim_token") @db.VarChar(191)
+  claimExpiresAt     DateTime?                   @map("claim_expires_at")
+  lastErrorCategory  String?                     @map("last_error_category") @db.VarChar(50)
+  safeDiagnosticCode String?                     @map("safe_diagnostic_code") @db.VarChar(100)
+  providerMessageId  String?                     @map("provider_message_id") @db.VarChar(191)
+  providerStatus     NotificationProviderStatus? @map("provider_status")
+  providerStatusAt   DateTime?                   @map("provider_status_at")
+  sentAt             DateTime?                   @map("sent_at")
+  createdByUserId    String                      @map("created_by_user_id")
+  createdAt          DateTime                    @default(now()) @map("created_at")
+  updatedAt          DateTime                    @updatedAt @map("updated_at")
+  recipient          User                        @relation("MonitoringReminderRecipient", fields: [recipientUserId], references: [id], onDelete: Restrict)
+  createdBy          User                        @relation("MonitoringReminderCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([status, nextAttemptAt])
+  @@index([recipientUserId, createdAt])
+  @@index([claimExpiresAt])
+  @@map("monitoring_reminders")
 }
 
 model RateLimitBucket {

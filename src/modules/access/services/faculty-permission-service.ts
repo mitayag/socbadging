@@ -44,6 +44,7 @@ export const permissionCatalogue = [
     group: "Monitoring and reports",
     permissions: [
       { key: "monitoring.view", label: "View badge issuance monitoring" },
+      { key: "monitoring.remind", label: "Send manual badge issuance reminders" },
       { key: "monitoring.export", label: "Export monitoring reports" },
     ],
   },

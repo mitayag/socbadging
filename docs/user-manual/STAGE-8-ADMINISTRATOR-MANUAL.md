@@ -6,8 +6,9 @@
 4. Use Faculty Management → **Manage Roles & Permissions** for effective access.
 5. Configure required badges at `/monitoring` → Configure Required Badge; set optional deadlines.
 6. Review monitoring cards, faculty/class coverage, Not Issued links and student reasons.
-7. Export CSV/XLSX only within your authorized scope.
-8. Use Badge Library for rich-text versions; approved edits create new versions; adopt versions explicitly per class.
-9. Use Faculty Support only within delegated scope; Admin targets remain blocked.
+7. Select outstanding requirements in Monitoring and use **Review Reminder** to confirm and queue grouped manual reminders.
+8. Export CSV/XLSX only within your authorized scope.
+9. Use Badge Library for rich-text versions; approved edits create new versions; adopt versions explicitly per class.
+10. Use Faculty Support only within delegated scope; Admin targets remain blocked.
 
 Screenshots: `docs/evidence/stage-8/8c`, `8d`, `8e`, `8f`, `8g`.

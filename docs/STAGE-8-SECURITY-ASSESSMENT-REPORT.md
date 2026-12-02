@@ -12,7 +12,7 @@
 
 ## npm audit
 
-8J.3: production audit is **3 high** (`effect`/Prisma CLI only); all critical/moderate npm advisories remediated. Next.js 16.4.6, base image digest updated, and worker/signer run non-root. Container Trivy scans still show 2 critical / 65–66 high base-OS/vendor findings requiring owner risk decisions. See `STAGE-8J3-DEPENDENCY-SECURITY-REPORT.md`.
+8J.3/J.4: production npm audit is **0 vulnerabilities** after a tested `effect@3.22.1` override; Prisma generate/validate/migrate/integration pass. Next.js 16.4.6, refreshed base image, worker/signer non-root. Trivy still finds 2 critical / 65 high base-OS/vendor findings requiring owner risk decisions. See `STAGE-8J3-DEPENDENCY-SECURITY-REPORT.md` and `STAGE-8-VULNERABILITY-MANAGEMENT-POLICY.md`.
 
 ## Residual risks
 

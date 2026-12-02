@@ -26,7 +26,7 @@
 
 ## Advisories / not implemented
 
-- Manual reminder action and reminder outbox are **not implemented**; automated reminders remain off.
+- Manual reminder workflow is implemented (8J.4): selection, confirmation preview, grouped faculty email, durable queue/worker, dedupe and audit. Automated reminders remain off.
 - Admin dashboard monitoring cards are implemented; reminders remain absent.
 - Eligibility is reported as `UNKNOWN`; no institutional eligibility feed is configured.
 - Department/course-scoped monitoring is implemented in the service but not exhaustively browser-tested.

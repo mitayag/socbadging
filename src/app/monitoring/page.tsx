@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { hasPermission } from "@/modules/access/services/faculty-permission-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import { listCourseOptions } from "@/modules/catalog/services/course-service";
 import {
@@ -93,6 +94,7 @@ export default async function MonitoringPage({
     );
   }
   const admin = actor.role === "ADMIN";
+  const canRemind = admin || (await hasPermission(actor, "monitoring.remind"));
   const [courses, badges, mappings] = admin
     ? await Promise.all([
         listCourseOptions(actor),
@@ -146,6 +148,12 @@ export default async function MonitoringPage({
         {query.notice === "reason-saved" ? (
           <p className="notice" role="status">
             Non-issuance reason recorded.
+          </p>
+        ) : null}
+        {query.notice === "reminders-queued" ? (
+          <p className="notice" role="status">
+            {query.count ?? "0"} manual reminder{(query.count ?? "0") === "1" ? "" : "s"} queued for
+            isolated delivery.
           </p>
         ) : null}
         {query.error ? (
@@ -318,67 +326,108 @@ export default async function MonitoringPage({
         </div>
 
         {report.rows.length ? (
-          <div className="data-table-scroll" role="region" tabIndex={0}>
-            <table className="data-table monitoring-table">
-              <thead>
-                <tr>
-                  <th scope="col">Faculty</th>
-                  <th scope="col">Department</th>
-                  <th scope="col">Course / Section</th>
-                  <th scope="col">Term</th>
-                  <th scope="col">Period</th>
-                  <th scope="col">Required Badge</th>
-                  <th scope="col">Enrolled</th>
-                  <th scope="col">Issued</th>
-                  <th scope="col">Not Issued</th>
-                  <th scope="col">Coverage</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.rows.map((row) => (
-                  <tr key={`${row.mappingId}-${row.classId}`}>
-                    <td>{row.facultyName}</td>
-                    <td>{row.departmentName}</td>
-                    <td>
-                      {row.courseCode} · {row.courseTitle} · {row.section}
-                    </td>
-                    <td>
-                      {row.term} · {row.academicYear}
-                    </td>
-                    <td>{row.gradingPeriod}</td>
-                    <td>{row.badgeName}</td>
-                    <td>{row.enrolled}</td>
-                    <td>{row.issued}</td>
-                    <td>
-                      <Link
-                        href={href(filters, {
-                          classId: row.classId,
-                          badgeDefinitionId: row.badgeDefinitionId,
-                        })}
-                      >
-                        {row.notIssued}
-                      </Link>
-                    </td>
-                    <td>{row.coverage}%</td>
-                    <td>{row.status.replaceAll("_", " ")}</td>
-                    <td>
-                      <Link
-                        className="text-button"
-                        href={href(filters, {
-                          classId: row.classId,
-                          badgeDefinitionId: row.badgeDefinitionId,
-                        })}
-                      >
-                        Students
-                      </Link>
-                    </td>
+          <form action="/monitoring/remind" method="get">
+            <div className="data-table-scroll" role="region" tabIndex={0}>
+              <table className="data-table monitoring-table">
+                <thead>
+                  <tr>
+                    {canRemind ? <th scope="col">Remind</th> : null}
+                    <th scope="col">Faculty</th>
+                    <th scope="col">Department</th>
+                    <th scope="col">Course / Section</th>
+                    <th scope="col">Term</th>
+                    <th scope="col">Period</th>
+                    <th scope="col">Required Badge</th>
+                    <th scope="col">Enrolled</th>
+                    <th scope="col">Issued</th>
+                    <th scope="col">Not Issued</th>
+                    <th scope="col">Coverage</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {report.rows.map((row) => (
+                    <tr key={`${row.mappingId}-${row.classId}`}>
+                      {canRemind ? (
+                        <td>
+                          {["BADGE_NOT_ASSIGNED", "OUTSTANDING", "OVERDUE", "NOT_YET_DUE"].includes(
+                            row.status,
+                          ) && row.notIssued > 0 ? (
+                            <input
+                              aria-label={`Remind ${row.facultyName} for ${row.badgeName}`}
+                              name="keys"
+                              type="checkbox"
+                              value={`${row.classId}|${row.badgeDefinitionId}`}
+                            />
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                      ) : null}
+                      <td>{row.facultyName}</td>
+                      <td>{row.departmentName}</td>
+                      <td>
+                        {row.courseCode} · {row.courseTitle} · {row.section}
+                      </td>
+                      <td>
+                        {row.term} · {row.academicYear}
+                      </td>
+                      <td>{row.gradingPeriod}</td>
+                      <td>{row.badgeName}</td>
+                      <td>{row.enrolled}</td>
+                      <td>{row.issued}</td>
+                      <td>
+                        <Link
+                          href={href(filters, {
+                            classId: row.classId,
+                            badgeDefinitionId: row.badgeDefinitionId,
+                          })}
+                        >
+                          {row.notIssued}
+                        </Link>
+                      </td>
+                      <td>{row.coverage}%</td>
+                      <td>{row.status.replaceAll("_", " ")}</td>
+                      <td>
+                        <div className="inline-actions">
+                          <Link
+                            className="text-button"
+                            href={href(filters, {
+                              classId: row.classId,
+                              badgeDefinitionId: row.badgeDefinitionId,
+                            })}
+                          >
+                            Students
+                          </Link>
+                          {canRemind &&
+                          ["BADGE_NOT_ASSIGNED", "OUTSTANDING", "OVERDUE", "NOT_YET_DUE"].includes(
+                            row.status,
+                          ) &&
+                          row.notIssued > 0 ? (
+                            <Link
+                              className="text-button"
+                              href={`/monitoring/remind?keys=${encodeURIComponent(`${row.classId}|${row.badgeDefinitionId}`)}`}
+                            >
+                              Remind
+                            </Link>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {canRemind ? (
+              <div className="table-meta">
+                <span>Select one or more requirements, then review recipients before sending.</span>
+                <button className="primary-button" type="submit">
+                  Review Reminder for Selected
+                </button>
+              </div>
+            ) : null}
+          </form>
         ) : (
           <div className="empty-state">No required badge rows match these filters.</div>
         )}

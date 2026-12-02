@@ -1,7 +1,7 @@
 # STAGE-8J.3 DEPENDENCY SECURITY REPORT
 
-**Work-package classification: DEPENDENCY SECURITY GATE BLOCKED — OWNER DECISION REQUIRED**
-**Reason:** package-level critical/moderate advisories remediated; remaining Prisma CLI `effect` high is not runtime-reachable, but container base-image scans still contain 2 critical / 65–66 high findings (mostly Debian base OS and Next.js vendored Windows-only cross-spawn) requiring an owner risk decision.
+**Work-package classification: SECURITY GATE BLOCKED — RESIDUAL RISK DECISION REQUIRED**
+**Reason:** package audit is now **0 vulnerabilities** after a tested effect 3.22.1 override. Container base-image scans still contain 2 critical / 65 high findings (Debian base OS plus Next-vendored Windows-only cross-spawn) requiring an owner risk decision.
 
 ## 1. Audit before/after
 
@@ -35,7 +35,7 @@ Scanner: **Trivy 0.76.2**, DB timestamp **2026-12-02T21:58:32+08:00**.
 | migrate |        2 |   66 |      135 | 100 |       9 |      55 |
 | signer  |        2 |   66 |      135 | 100 |       9 |      55 |
 
-Hardening applied: base image digest updated to current `node:22-bookworm-slim`; worker/signer now run as `appuser` (uid 1001), verified with `id`. Web remains non-root. Raw scan JSON is compressed under `docs/evidence/stage-8j/security/`; summary in `container-scan-summary.json`.
+Hardening applied: base image digest updated to current `node:22-bookworm-slim`; worker/signer run as `appuser` (uid 1001); effect overridden to 3.22.1 in images. Final scan counts remain 2 critical / 65 high due Debian base OS and Next-vendored cross-spawn; see disposition register/evidence. Raw scan JSON compressed; summary in `container-scan-summary.json`.
 
 ## 4. Regression validation
 
@@ -58,7 +58,7 @@ Root cause of the isolated rehearsal health warning: the isolated post-migration
 
 1. Accept or remediate the Debian base-image critical/high findings / base OS policy.
 2. Accept the Next-vendored Windows-only cross-spawn residual or change vendor/runtime packaging.
-3. Decide whether Prisma 8 migration tooling upgrade is required; a forced Prisma major upgrade was not performed.
+3. Prisma major upgrade is **not necessary** after tested effect override; no forced upgrade performed.
 4. Confirm container scanning cadence and base-image update ownership.
 
 ## 7. Evidence

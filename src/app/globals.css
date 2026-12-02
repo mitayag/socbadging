@@ -3630,3 +3630,23 @@ textarea:disabled {
   color: var(--muted);
   font-size: 0.84rem;
 }
+
+.reminder-review-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+.reminder-review-card h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.25rem;
+}
+.reminder-preview {
+  background: var(--surface);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  overflow: auto;
+  padding: 0.85rem;
+  white-space: pre-wrap;
+}

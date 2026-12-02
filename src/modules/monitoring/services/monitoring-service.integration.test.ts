@@ -5,6 +5,11 @@ import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
 import { getMonitoringReport } from "./monitoring-service";
+import {
+  previewMonitoringReminders,
+  processMonitoringReminders,
+  queueMonitoringReminders,
+} from "./monitoring-reminder-service";
 
 const suffix = randomUUID().slice(0, 8);
 let admin: Actor;
@@ -167,6 +172,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await prisma.auditLog.deleteMany({ where: { actorUserId: { in: userIds } } });
+  await prisma.monitoringReminder.deleteMany({
+    where: { recipientUserId: { in: userIds } },
+  });
   await prisma.badgeIssuance.deleteMany({ where: { classId } });
   await prisma.classBadgeAssignment.deleteMany({ where: { classId } });
   await prisma.badgeTemplate.deleteMany({ where: { classId } });
@@ -218,5 +226,66 @@ describe("Stage 8G monitoring", () => {
     expect(report.rows[0]?.issued).toBe(0);
     expect(report.rows[0]?.notIssued).toBe(2);
     await expect(getMonitoringReport(faculty, {})).rejects.toThrow(/permission/i);
+  });
+});
+
+const reminderConfig = {
+  batchSize: 10,
+  claimLeaseSeconds: 120,
+  maxAttempts: 3,
+  retryBaseDelaySeconds: 60,
+  deliveryChannel: "mailpit" as const,
+  recipientPolicy: "local" as const,
+  externalEnabled: false,
+  controlledAcceptanceOnly: false,
+  allowlist: [],
+};
+
+describe("Stage 8J.4 manual reminders", () => {
+  it("authorizes, queues, deduplicates and sends an isolated reminder without student details", async () => {
+    const key = `${classId}|${badgeDefinitionId}`;
+    const preview = await previewMonitoringReminders(admin, [key]);
+    expect(preview.groups).toHaveLength(1);
+    expect(preview.groups[0]?.facultyName).toBe("Stage 8G faculty");
+    expect(preview.groups[0]?.recipientEmail).toBe("s8g-faculty-" + suffix + "@example.test");
+
+    const first = await queueMonitoringReminders(admin, [key]);
+    expect(first.created).toHaveLength(1);
+    const duplicate = await queueMonitoringReminders(admin, [key]);
+    expect(duplicate.created).toHaveLength(0);
+
+    const sent: Array<{ to: string; text: string }> = [];
+    const result = await processMonitoringReminders(
+      prisma,
+      {
+        send: async ({ to, email }) => {
+          sent.push({ to, text: email.text });
+          return { messageId: "reminder-1" };
+        },
+      },
+      reminderConfig,
+    );
+    expect(result.processed).toBeGreaterThanOrEqual(1);
+    expect(sent[0]?.to).toBe("s8g-faculty-" + suffix + "@example.test");
+    expect(sent[0]?.text).toContain("outstanding digital badge issuance requirements");
+    expect(sent[0]?.text).toContain("Stage 8G faculty");
+    expect(sent[0]?.text).toContain(`S8G-${suffix}`);
+    expect(sent[0]?.text).not.toContain("Student 0");
+    expect(sent[0]?.text).not.toContain("2026-0");
+    const row = await prisma.monitoringReminder.findFirstOrThrow({
+      where: { recipientUserId: faculty.id },
+    });
+    expect(row.status).toBe("SENT");
+    expect(row.providerStatus).toBe("ACCEPTED");
+    const audit = await prisma.auditLog.findFirst({
+      where: { action: "monitoring.reminder_sent", entityId: row.id },
+    });
+    expect(audit?.actorUserId).toBe(admin.id);
+  });
+
+  it("denies standard faculty without reminder permission", async () => {
+    await expect(
+      previewMonitoringReminders(faculty, [`${classId}|${badgeDefinitionId}`]),
+    ).rejects.toThrow(/permission/i);
   });
 });

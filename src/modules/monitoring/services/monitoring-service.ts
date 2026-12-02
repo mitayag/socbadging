@@ -22,6 +22,7 @@ export type MonitoringStatus =
 export type MonitoringRow = {
   mappingId: string;
   classId: string;
+  facultyId: string;
   facultyName: string;
   departmentName: string;
   courseCode: string;
@@ -49,6 +50,7 @@ export type MonitoringStudent = {
   studentId: string;
   studentNumber: string;
   studentName: string;
+  facultyId: string;
   facultyName: string;
   departmentName: string;
   courseCode: string;
@@ -345,6 +347,7 @@ export async function getMonitoringReport(
       academicYear: true,
       owner: {
         select: {
+          id: true,
           name: true,
           facultyProfile: { select: { department: { select: { name: true } } } },
         },
@@ -433,6 +436,7 @@ export async function getMonitoringReport(
       const row: MonitoringRow = {
         mappingId: mapping.id,
         classId: classRecord.id,
+        facultyId: classRecord.owner.id,
         facultyName: classRecord.owner.name,
         departmentName: classRecord.owner.facultyProfile?.department?.name ?? "—",
         courseCode: classRecord.courseCode,
@@ -477,6 +481,7 @@ export async function getMonitoringReport(
           studentId: item.student.id,
           studentNumber: item.student.studentNumber,
           studentName: `${item.student.firstName} ${item.student.lastName}`,
+          facultyId: classRecord.owner.id,
           facultyName: classRecord.owner.name,
           departmentName: classRecord.owner.facultyProfile?.department?.name ?? "—",
           courseCode: classRecord.courseCode,

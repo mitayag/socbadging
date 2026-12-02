@@ -1,0 +1,82 @@
+
+Running 18 tests using 1 worker
+
+  ✓   1 [desktop] › e2e/stage8-direct-issuance.spec.ts:24:1 › Faculty sees Direct Badge Issuance with search and multi-student selection (9.1s)
+  ✓   2 [desktop] › e2e/stage8-monitoring.spec.ts:10:1 › Administrator opens Badge Issuance Monitoring with scoped cards and exports (2.0s)
+  ✓   3 [desktop] › e2e/stage8-rich-text.spec.ts:45:3 › Stage 8D rich text and draft lifecycle › Administrator creates formatted badge content and deletes an eligible draft (6.5s)
+  ✓   4 [desktop] › e2e/stage8-rich-text.spec.ts:111:1 › rich text toolbar supports the required formatting and preview (1.7s)
+  ✓   5 [desktop] › e2e/stage8-roles.spec.ts:29:3 › Stage 8 roles and permissions › administrator creates a delegated role and assigns it to faculty (3.9s)
+  ✓   6 [desktop] › e2e/stage8-roles.spec.ts:86:3 › Stage 8 roles and permissions › delegated faculty receives the review queue but not role administration (1.8s)
+  ✓   7 [desktop] › e2e/stage8-roles.spec.ts:105:3 › Stage 8 roles and permissions › administrator assigns a delegated role while creating a faculty account (2.7s)
+  ✓   8 [desktop] › e2e/stage8-student-login.spec.ts:17:3 › Stage 8 separate student login portal › students use the maroon portal while staff use the blue portal (3.0s)
+  ✓   9 [desktop] › e2e/stage8-student-login.spec.ts:40:3 › Stage 8 separate student login portal › server rejects each account type at the wrong portal (600ms)
+  ✓  10 [mobile] › e2e/stage8-direct-issuance.spec.ts:24:1 › Faculty sees Direct Badge Issuance with search and multi-student selection (8.3s)
+  ✓  11 [mobile] › e2e/stage8-monitoring.spec.ts:10:1 › Administrator opens Badge Issuance Monitoring with scoped cards and exports (2.0s)
+[WebServer] ⨯ Error: The destination stream errored while writing data.
+[WebServer]     at ignore-listed frames {
+[WebServer]   digest: '455045555'
+[WebServer] }
+  ✓  12 [mobile] › e2e/stage8-rich-text.spec.ts:45:3 › Stage 8D rich text and draft lifecycle › Administrator creates formatted badge content and deletes an eligible draft (6.9s)
+  ✓  13 [mobile] › e2e/stage8-rich-text.spec.ts:111:1 › rich text toolbar supports the required formatting and preview (2.6s)
+[WebServer] ⨯ Error: The destination stream errored while writing data.
+[WebServer]     at ignore-listed frames {
+[WebServer]   digest: '455045555'
+[WebServer] }
+  ✓  14 [mobile] › e2e/stage8-roles.spec.ts:29:3 › Stage 8 roles and permissions › administrator creates a delegated role and assigns it to faculty (2.3s)
+  ✓  15 [mobile] › e2e/stage8-roles.spec.ts:86:3 › Stage 8 roles and permissions › delegated faculty receives the review queue but not role administration (1.1s)
+  ✓  16 [mobile] › e2e/stage8-roles.spec.ts:105:3 › Stage 8 roles and permissions › administrator assigns a delegated role while creating a faculty account (2.4s)
+[WebServer] [browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+[WebServer] 
+[WebServer] - A server/client branch `if (typeof window !== 'undefined')`.
+[WebServer] - Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+[WebServer] - Date formatting in a user's locale which doesn't match the server.
+[WebServer] - External changing data without sending a snapshot of it along with the HTML.
+[WebServer] - Invalid HTML tag nesting.
+[WebServer] 
+[WebServer] It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+[WebServer] 
+[WebServer] https://react.dev/link/hydration-mismatch
+[WebServer] 
+[WebServer]   ...
+[WebServer]     <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>
+[WebServer]       <RedirectBoundary>
+[WebServer]         <RedirectErrorBoundary router={{...}}>
+[WebServer]           <InnerLayoutRouter url="/student/l..." tree={[...]} params={{}} renderTree={{...}} segmentPath={[...]} ...>
+[WebServer]             <SegmentViewNode type="page" pagePath="src/studen...">
+[WebServer]               <SegmentTrieNode>
+[WebServer]               <StudentLoginPage>
+[WebServer]                 <main className="auth-page ...">
+[WebServer]                   <section>
+[WebServer]                   <section className="auth-panel" aria-labelledby="student-lo...">
+[WebServer]                     <div className="auth-card">
+[WebServer]                       <span>
+[WebServer]                       <h2>
+[WebServer]                       <p>
+[WebServer]                       <Suspense>
+[WebServer]                         <LoginForm portal="student">
+[WebServer]                           <form onSubmit={function submit} noValidate={true}>
+[WebServer]                             <label className="field">
+[WebServer]                               <input
+[WebServer]                                 name="email"
+[WebServer]                                 type="email"
+[WebServer]                                 autoComplete="username"
+[WebServer]                                 required={true}
+[WebServer] -                               style={{caret-color:"transparent"}}
+[WebServer]                               >
+[WebServer]                             <label className="field">
+[WebServer]                               <input
+[WebServer]                                 name="password"
+[WebServer]                                 type="password"
+[WebServer]                                 autoComplete="current-password"
+[WebServer]                                 required={true}
+[WebServer] -                               style={{caret-color:"transparent"}}
+[WebServer]                               >
+[WebServer]                             ...
+[WebServer]                       ...
+[WebServer]             ...
+[WebServer]           ...
+[WebServer]  
+  ✓  17 [mobile] › e2e/stage8-student-login.spec.ts:17:3 › Stage 8 separate student login portal › students use the maroon portal while staff use the blue portal (2.6s)
+  ✓  18 [mobile] › e2e/stage8-student-login.spec.ts:40:3 › Stage 8 separate student login portal › server rejects each account type at the wrong portal (684ms)
+
+  18 passed (1.4m)

@@ -22,6 +22,7 @@ import type { EmailRecipientPolicy } from "@/config/env";
 import { isDeliveryRecipientAllowed } from "./recipient-policy";
 import { isRecipientSuppressed } from "./recipient-suppression-core";
 import { processEnrollmentNotifications } from "./enrollment-notification-service";
+import { processMonitoringReminders } from "@/modules/monitoring/services/monitoring-reminder-service";
 import { calculateNextAttempt, classifySmtpFailure } from "./retry-policy";
 import type { SmtpTransport } from "./smtp-client";
 
@@ -415,5 +416,11 @@ export async function runDeliveryCycle(
     enrollmentProcessed = enrollment.processed;
     if (enrollment.mailStatus === "degraded") mailStatus = "degraded";
   }
-  return { processed: claimed.length + enrollmentProcessed, mailStatus };
+  let reminderProcessed = 0;
+  if (prisma.monitoringReminder) {
+    const reminders = await processMonitoringReminders(prisma, smtp, config);
+    reminderProcessed = reminders.processed;
+    if (reminders.mailStatus === "degraded") mailStatus = "degraded";
+  }
+  return { processed: claimed.length + enrollmentProcessed + reminderProcessed, mailStatus };
 }
