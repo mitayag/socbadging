@@ -1,6 +1,7 @@
 "use client";
 
-import { Ban, KeyRound, Pencil, Trash2, UserCheck, UserX, X } from "lucide-react";
+import { Ban, KeyRound, Pencil, ShieldCheck, Trash2, UserCheck, UserX, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { DepartmentSelect } from "./department-select";
@@ -101,6 +102,13 @@ export function FacultyRowActions({
 
   return (
     <div className="faculty-actions">
+      <Link
+        aria-label={`Manage delegated roles for ${faculty.name}`}
+        className="text-button"
+        href={`/faculty/${encodeURIComponent(faculty.id)}/delegation`}
+      >
+        <ShieldCheck aria-hidden="true" size={16} /> Roles
+      </Link>
       <button
         aria-label={`Edit ${faculty.name}`}
         className="icon-button"

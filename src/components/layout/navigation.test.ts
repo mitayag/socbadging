@@ -12,6 +12,7 @@ describe("getNavigationItems", () => {
       "Badge Library",
       "Departments",
       "Roles & Permissions",
+      "Faculty Support",
       "Notifications",
       "Faculty Management",
       "Students",
@@ -26,6 +27,7 @@ describe("getNavigationItems", () => {
       "Classes",
       "Issued Badges",
       "Badge Library",
+      "Faculty Support",
       "My Profile",
     ]);
     expect(getNavigationItems("FACULTY").some((item) => item.label === "Faculty Management")).toBe(

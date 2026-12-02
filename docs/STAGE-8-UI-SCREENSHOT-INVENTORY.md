@@ -1,0 +1,26 @@
+# STAGE-8 UI SCREENSHOT INVENTORY
+
+Screenshots use synthetic data. Baseline captures are v1.0.0; 8C.1 captures are from the isolated Stage 8 local E2E environment.
+
+## Baseline (v1.0.0) — `docs/evidence/stage-8-baseline/`
+
+Administrator dashboard, faculty management, student management, classes, course catalog, badge library, badge detail, issued credentials, credential detail, login; faculty roster, class badges, class issued; student dashboard/wallet; public verification.
+
+## Stage 8B — Department Management
+
+Captured by `e2e/stage8-departments.spec.ts` (desktop/mobile) during execution; no persistent image files were retained for 8B.
+
+## Stage 8C/8C.1 — `docs/evidence/stage-8/8c/`
+
+| File                             | View                                | Purpose                                 |
+| -------------------------------- | ----------------------------------- | --------------------------------------- |
+| `roles-permissions-desktop.png`  | Admin Roles & Permissions (desktop) | Role directory, search, assignments     |
+| `roles-permissions-mobile.png`   | Admin Roles & Permissions (mobile)  | Responsive role/assignment view         |
+| `faculty-delegation-desktop.png` | Faculty delegation page (desktop)   | Effective permissions and scope editing |
+| `faculty-delegation-mobile.png`  | Faculty delegation page (mobile)    | Responsive delegation view              |
+| `faculty-support-desktop.png`    | Faculty Support (desktop)           | Delegated password reset scope          |
+| `faculty-support-mobile.png`     | Faculty Support (mobile)            | Responsive support view                 |
+
+## Pending
+
+8D–8H before/after screenshots, rich text previews, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

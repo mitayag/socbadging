@@ -77,6 +77,15 @@ function fail(form: FormData, error: unknown, extra: Record<string, string | und
   redirect(returnPath(form, { error: errorMessage(error), ...extra }));
 }
 
+function delegationFields(form: FormData) {
+  return {
+    roleIds: form.getAll("roleIds").map(String),
+    permissions: form.getAll("permissions").map(String),
+    delegationScope: String(form.get("delegationScope") ?? "OWN"),
+    delegationClassId: String(form.get("delegationClassId") ?? ""),
+  };
+}
+
 function parseAccessStatus(value: FormDataEntryValue | null): FacultyAccessStatus | null {
   return value === "ACTIVE" || value === "INACTIVE" || value === "SUSPENDED" ? value : null;
 }
@@ -89,6 +98,7 @@ export async function createFacultyAction(form: FormData) {
   try {
     await createFaculty(actor, {
       ...fields(form),
+      ...delegationFields(form),
       temporaryPassword: String(form.get("temporaryPassword") ?? ""),
     });
   } catch (error) {

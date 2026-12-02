@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   assignmentFindUnique: vi.fn(),
   assignmentCreate: vi.fn(),
   assignmentDelete: vi.fn(),
+  grantFindMany: vi.fn(),
   roleFindUnique: vi.fn(),
   roleCreate: vi.fn(),
   roleUpdate: vi.fn(),
@@ -28,6 +29,7 @@ const tx = {
 
 vi.mock("@/platform/db/prisma", () => ({
   prisma: {
+    facultyPermissionGrant: { findMany: mocks.grantFindMany },
     facultyRoleAssignment: {
       findMany: mocks.assignmentFindMany,
       findFirst: mocks.assignmentFindFirst,
@@ -67,6 +69,7 @@ describe("faculty permission resolution", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.assignmentFindMany.mockResolvedValue([]);
+    mocks.grantFindMany.mockResolvedValue([]);
     mocks.assignmentFindFirst.mockResolvedValue(null);
     mocks.assignmentCreate.mockResolvedValue({ id: "assignment-1" });
     mocks.assignmentDelete.mockResolvedValue({ id: "assignment-1" });
@@ -115,6 +118,18 @@ describe("faculty permission resolution", () => {
     expect(
       await hasPermission(faculty, "badge.proposal.review", { ownerUserId: "faculty-2" }),
     ).toBe(false);
+  });
+
+  it("supports individual CLASS-scoped grants", async () => {
+    mocks.grantFindMany.mockResolvedValue([
+      { scope: "CLASS", departmentId: null, classId: "class-1" },
+    ]);
+    expect(await hasPermission(faculty, "badge.proposal.review", { classId: "class-1" })).toBe(
+      true,
+    );
+    expect(await hasPermission(faculty, "badge.proposal.review", { classId: "class-2" })).toBe(
+      false,
+    );
   });
 
   it("computes review scopes for delegated queues", async () => {

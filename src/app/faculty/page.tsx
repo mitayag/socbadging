@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { DepartmentSelect } from "@/components/faculty/department-select";
+import { FacultyDelegationFields } from "@/components/faculty/faculty-delegation-fields";
 import { FacultyRowActions } from "@/components/faculty/faculty-row-actions";
 import { DataTable } from "@/components/ui/data-table";
 import { requireRole } from "@/modules/identity/policies/authorization";
@@ -14,6 +15,10 @@ import {
   type FacultyPageSize,
 } from "@/modules/faculty/services/faculty-service";
 import { listDepartments } from "@/modules/departments/services/department-service";
+import {
+  listAssignableClasses,
+  listFacultyRoles,
+} from "@/modules/access/services/faculty-permission-service";
 import {
   createFacultyAction,
   deleteFacultyAction,
@@ -80,9 +85,11 @@ export default async function FacultyPage({
   const sort = parseSort(params.sort);
   const pageSize = parsePageSize(params.pageSize);
   const page = Math.max(1, Number(params.page) || 1);
-  const [result, departments] = await Promise.all([
+  const [result, departments, roles, classes] = await Promise.all([
     listFaculty(actor, params.q ?? "", status, page, { sort, pageSize }),
     listDepartments(actor, true),
+    listFacultyRoles(actor),
+    listAssignableClasses(actor),
   ]);
   const faculty = result.items;
   const query = {
@@ -165,6 +172,7 @@ export default async function FacultyPage({
               Title
               <input maxLength={191} name="title" />
             </label>
+            <FacultyDelegationFields classes={classes} departments={departments} roles={roles} />
             <button className="primary-button form-submit">Create Faculty</button>
           </form>
         </details>

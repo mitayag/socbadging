@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import type { Page } from "@playwright/test";
@@ -26,7 +26,9 @@ async function login(page: Page, email: string, password: string) {
 }
 
 test.describe.serial("Stage 8 roles and permissions", () => {
-  test("administrator creates a delegated role and assigns it to faculty", async ({ page }) => {
+  test("administrator creates a delegated role and assigns it to faculty", async ({
+    page,
+  }, testInfo) => {
     await login(page, fixture.E2E_ADMIN_EMAIL, fixture.E2E_ADMIN_PASSWORD);
     await page.goto("/roles-permissions");
     await expect(page.getByRole("heading", { name: "Roles & Permissions" })).toBeVisible();
@@ -42,13 +44,12 @@ test.describe.serial("Stage 8 roles and permissions", () => {
     const assignPanel = page.locator("details", { hasText: "Assign Delegated Role" });
     await assignPanel.locator("summary").click();
     const facultySelect = assignPanel.locator('select[name="userId"]');
-    const facultyLabel = (
-      await facultySelect
-        .locator("option")
-        .filter({ hasText: fixture.E2E_FACULTY_EMAIL })
-        .textContent()
-    )?.trim();
-    if (!facultyLabel) throw new Error("Faculty option not found");
+    const facultyOption = facultySelect
+      .locator("option")
+      .filter({ hasText: fixture.E2E_FACULTY_EMAIL });
+    const facultyValue = await facultyOption.getAttribute("value");
+    const facultyLabel = (await facultyOption.textContent())?.trim();
+    if (!facultyLabel || !facultyValue) throw new Error("Faculty option not found");
     await facultySelect.selectOption({ label: facultyLabel });
     await assignPanel.locator('select[name="roleId"]').selectOption({ label: roleName });
     await assignPanel.locator('select[name="scope"]').selectOption("SCHOOL");
@@ -57,6 +58,29 @@ test.describe.serial("Stage 8 roles and permissions", () => {
     await expect(
       page.getByRole("row", { name: new RegExp(`${fixture.E2E_FACULTY_EMAIL}.*${roleName}`) }),
     ).toBeVisible();
+
+    const evidenceDir = resolve(process.cwd(), "docs/evidence/stage-8/8c");
+    mkdirSync(evidenceDir, { recursive: true });
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({
+      path: resolve(evidenceDir, `roles-permissions-${testInfo.project.name}.png`),
+      fullPage: true,
+    });
+    await page.goto(`/faculty/${encodeURIComponent(facultyValue)}/delegation`);
+    await expect(page.getByRole("heading", { name: "E2E Faculty" })).toBeVisible();
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.screenshot({
+      path: resolve(evidenceDir, `faculty-delegation-${testInfo.project.name}.png`),
+      fullPage: true,
+    });
+    await page.goto("/faculty-support");
+    await expect(page.getByRole("heading", { name: "Faculty Support" })).toBeVisible();
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.screenshot({
+      path: resolve(evidenceDir, `faculty-support-${testInfo.project.name}.png`),
+      fullPage: true,
+    });
   });
 
   test("delegated faculty receives the review queue but not role administration", async ({
@@ -71,8 +95,41 @@ test.describe.serial("Stage 8 roles and permissions", () => {
       await page.goto("/roles-permissions");
       await expect(page).toHaveURL(/\/dashboard$/);
       await expect(page.getByRole("heading", { name: "Roles & Permissions" })).toHaveCount(0);
+      await page.goto("/faculty-support");
+      await expect(page.getByRole("heading", { name: "Faculty Support" })).toHaveCount(0);
     } finally {
       await context.close();
     }
+  });
+
+  test("administrator assigns a delegated role while creating a faculty account", async ({
+    page,
+  }) => {
+    await login(page, fixture.E2E_ADMIN_EMAIL, fixture.E2E_ADMIN_PASSWORD);
+    await page.goto("/faculty");
+    const createPanel = page.locator("details", { hasText: "Create Faculty Account" });
+    await createPanel.locator("summary").click();
+    await createPanel.getByLabel("Full Name").fill(`Stage 8 Created Faculty ${suffix}`);
+    await createPanel.getByLabel("Email").fill(`stage8-created-${suffix}@example.test`);
+    await createPanel.getByLabel("Employee ID").fill(`S8C1-EMP-${suffix}`);
+    await createPanel.getByLabel("Temporary Password").fill("TemporaryPass!2026");
+    await createPanel.getByLabel(new RegExp(roleName)).check();
+    await createPanel.getByLabel("Delegation Scope").selectOption("SCHOOL");
+    await createPanel.getByRole("button", { name: "Create Faculty" }).click();
+    await expect(page.getByText("Faculty account created successfully.")).toBeVisible();
+    const row = page.getByRole("row", {
+      name: new RegExp(`stage8-created-${suffix}@example.test`),
+    });
+    await expect(row).toBeVisible();
+    await row
+      .getByLabel(new RegExp(`Manage delegated roles for Stage 8 Created Faculty ${suffix}`))
+      .click();
+    await expect(
+      page.getByRole("heading", { name: `Stage 8 Created Faculty ${suffix}` }),
+    ).toBeVisible();
+    await expect(page.getByRole("row", { name: new RegExp(roleName) })).toBeVisible();
+    await page.getByLabel("View departments").check();
+    await page.getByRole("button", { name: "Save Delegation" }).click();
+    await expect(page.getByText("Delegation updated successfully.")).toBeVisible();
   });
 });

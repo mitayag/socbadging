@@ -205,9 +205,10 @@ export async function setDepartmentStatusManaged(
 
 export async function getDepartmentDependencies(actor: Actor, departmentId: string) {
   requireRole(actor, "ADMIN");
-  const [faculty, roleAssignments, department] = await Promise.all([
+  const [faculty, roleAssignments, permissionGrants, department] = await Promise.all([
     prisma.facultyProfile.count({ where: { departmentId } }),
     prisma.facultyRoleAssignment.count({ where: { departmentId } }),
+    prisma.facultyPermissionGrant.count({ where: { departmentId } }),
     prisma.department.findUniqueOrThrow({
       where: { id: departmentId },
       include: {
@@ -222,6 +223,7 @@ export async function getDepartmentDependencies(actor: Actor, departmentId: stri
   return {
     faculty,
     roleAssignments,
+    permissionGrants,
     head: department.head,
     facultySample: department.facultyProfiles,
   };
@@ -229,13 +231,14 @@ export async function getDepartmentDependencies(actor: Actor, departmentId: stri
 
 export async function deleteDepartment(actor: Actor, departmentId: string) {
   requireRole(actor, "ADMIN");
-  const [dependencies, roleAssignments] = await Promise.all([
+  const [dependencies, roleAssignments, permissionGrants] = await Promise.all([
     prisma.facultyProfile.count({ where: { departmentId } }),
     prisma.facultyRoleAssignment.count({ where: { departmentId } }),
+    prisma.facultyPermissionGrant.count({ where: { departmentId } }),
   ]);
-  if (dependencies > 0 || roleAssignments > 0) {
+  if (dependencies > 0 || roleAssignments > 0 || permissionGrants > 0) {
     throw new Error(
-      `This department cannot be deleted because it is referenced by ${dependencies} faculty account${dependencies === 1 ? "" : "s"} and ${roleAssignments} role assignment${roleAssignments === 1 ? "" : "s"}. Reassign them or archive the department instead.`,
+      `This department cannot be deleted because it is referenced by ${dependencies} faculty account${dependencies === 1 ? "" : "s"}, ${roleAssignments} role assignment${roleAssignments === 1 ? "" : "s"} and ${permissionGrants} individual permission grant${permissionGrants === 1 ? "" : "s"}. Reassign them or archive the department instead.`,
     );
   }
   return prisma.$transaction(async (tx) => {

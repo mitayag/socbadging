@@ -64,6 +64,7 @@ enum ClassBadgeAssignmentStatus {
 enum RoleScope {
   OWN
   DEPARTMENT
+  CLASS
   SCHOOL
 }
 
@@ -192,6 +193,7 @@ model User {
   facultyProfile          FacultyProfile?
   headedDepartments       Department[]             @relation("DepartmentHead")
   facultyRoleAssignments  FacultyRoleAssignment[]  @relation("FacultyRoleAssignmentUser")
+  facultyPermissionGrants FacultyPermissionGrant[] @relation("FacultyPermissionGrantUser")
   ownedClasses            Class[]                  @relation("ClassOwner")
   ownedBadgeTemplates     BadgeTemplate[]          @relation("BadgeOwner")
   createdBadgeDefinitions BadgeDefinition[]        @relation("BadgeDefinitionCreator")
@@ -225,18 +227,19 @@ model FacultyProfile {
 }
 
 model Department {
-  id              String                  @id @default(cuid())
-  name            String                  @db.VarChar(191)
-  normalizedName  String                  @unique @map("normalized_name") @db.VarChar(191)
-  code            String?                 @unique @db.VarChar(50)
-  description     String?                 @db.Text
-  headUserId      String?                 @map("head_user_id")
-  status          DepartmentStatus        @default(ACTIVE)
-  createdAt       DateTime                @default(now()) @map("created_at")
-  updatedAt       DateTime                @updatedAt @map("updated_at")
-  head            User?                   @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
-  facultyProfiles FacultyProfile[]
-  roleAssignments FacultyRoleAssignment[]
+  id               String                   @id @default(cuid())
+  name             String                   @db.VarChar(191)
+  normalizedName   String                   @unique @map("normalized_name") @db.VarChar(191)
+  code             String?                  @unique @db.VarChar(50)
+  description      String?                  @db.Text
+  headUserId       String?                  @map("head_user_id")
+  status           DepartmentStatus         @default(ACTIVE)
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
+  head             User?                    @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
+  facultyProfiles  FacultyProfile[]
+  roleAssignments  FacultyRoleAssignment[]
+  permissionGrants FacultyPermissionGrant[]
 
   @@index([status, name])
   @@index([code])
@@ -270,21 +273,44 @@ model FacultyRolePermission {
   @@map("faculty_role_permissions")
 }
 
+model FacultyPermissionGrant {
+  id           String      @id @default(cuid())
+  userId       String      @map("user_id")
+  permission   String      @db.VarChar(100)
+  scope        RoleScope   @default(OWN)
+  departmentId String?     @map("department_id")
+  classId      String?     @map("class_id")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+  user         User        @relation("FacultyPermissionGrantUser", fields: [userId], references: [id], onDelete: Cascade)
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  class        Class?      @relation("PermissionGrantClass", fields: [classId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([permission])
+  @@index([departmentId])
+  @@index([classId])
+  @@map("faculty_permission_grants")
+}
+
 model FacultyRoleAssignment {
   id           String      @id @default(cuid())
   userId       String      @map("user_id")
   roleId       String      @map("role_id")
   scope        RoleScope   @default(OWN)
   departmentId String?     @map("department_id")
+  classId      String?     @map("class_id")
   createdAt    DateTime    @default(now()) @map("created_at")
   updatedAt    DateTime    @updatedAt @map("updated_at")
   user         User        @relation("FacultyRoleAssignmentUser", fields: [userId], references: [id], onDelete: Cascade)
   role         FacultyRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
   department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  class        Class?      @relation("RoleAssignmentClass", fields: [classId], references: [id], onDelete: Restrict)
 
   @@index([userId])
   @@index([roleId])
   @@index([departmentId])
+  @@index([classId])
   @@map("faculty_role_assignments")
 }
 
@@ -308,23 +334,25 @@ model Course {
 }
 
 model Class {
-  id                   String                 @id @default(cuid())
-  ownerUserId          String                 @map("owner_user_id")
-  courseId             String?                @map("course_id")
-  courseCode           String                 @map("course_code") @db.VarChar(100)
-  title                String                 @db.VarChar(191)
-  section              String                 @db.VarChar(100)
-  term                 String                 @db.VarChar(100)
-  academicYear         String                 @map("academic_year") @db.VarChar(20)
-  description          String?                @db.Text
-  status               ClassStatus            @default(ACTIVE)
-  createdAt            DateTime               @default(now()) @map("created_at")
-  updatedAt            DateTime               @updatedAt @map("updated_at")
-  owner                User                   @relation("ClassOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
-  course               Course?                @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  id                   String                   @id @default(cuid())
+  ownerUserId          String                   @map("owner_user_id")
+  courseId             String?                  @map("course_id")
+  courseCode           String                   @map("course_code") @db.VarChar(100)
+  title                String                   @db.VarChar(191)
+  section              String                   @db.VarChar(100)
+  term                 String                   @db.VarChar(100)
+  academicYear         String                   @map("academic_year") @db.VarChar(20)
+  description          String?                  @db.Text
+  status               ClassStatus              @default(ACTIVE)
+  createdAt            DateTime                 @default(now()) @map("created_at")
+  updatedAt            DateTime                 @updatedAt @map("updated_at")
+  owner                User                     @relation("ClassOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  course               Course?                  @relation(fields: [courseId], references: [id], onDelete: SetNull)
   enrollments          ClassStudent[]
   badgeTemplates       BadgeTemplate[]
   badgeAssignments     ClassBadgeAssignment[]
+  roleAssignments      FacultyRoleAssignment[]  @relation("RoleAssignmentClass")
+  permissionGrants     FacultyPermissionGrant[] @relation("PermissionGrantClass")
   rosterImportPreviews RosterImportPreview[]
   badgeIssuances       BadgeIssuance[]
   issuanceBatches      IssuanceBatch[]

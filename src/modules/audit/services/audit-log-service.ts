@@ -25,6 +25,8 @@ export const sensitiveAuditActions = [
   "student.password_changed",
   "notification.resend_requested",
   "faculty.created",
+  "faculty.delegation_updated",
+  "faculty.access_reset_delegated",
   "faculty.updated",
   "faculty.access_reset",
   "faculty.deleted",

@@ -23,6 +23,7 @@ vi.mock("@/platform/db/prisma", () => ({
     user: { findUnique: mocks.findUser },
     facultyProfile: { count: mocks.count },
     facultyRoleAssignment: { count: mocks.count },
+    facultyPermissionGrant: { count: mocks.count },
     department: {
       findUniqueOrThrow: mocks.findDepartment,
       count: mocks.count,

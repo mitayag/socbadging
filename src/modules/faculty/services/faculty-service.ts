@@ -7,6 +7,7 @@ import { requireRole } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 import { validateDepartmentAssignment } from "@/modules/departments/services/department-service";
+import { applyDelegation } from "@/modules/faculty/services/faculty-delegation-service";
 
 const profileFields = {
   employeeId: z.string().trim().max(100).optional().or(z.literal("")),
@@ -18,6 +19,10 @@ const createSchema = z.object({
   name: z.string().trim().min(2).max(191),
   email: z.email().transform((value) => value.trim().toLowerCase()),
   temporaryPassword: z.string().min(14).max(200),
+  roleIds: z.array(z.string()).optional().default([]),
+  permissions: z.array(z.string()).optional().default([]),
+  delegationScope: z.enum(["OWN", "DEPARTMENT", "CLASS", "SCHOOL"]).optional().default("OWN"),
+  delegationClassId: z.string().trim().optional().or(z.literal("")),
   ...profileFields,
 });
 const editSchema = z.object({
@@ -161,6 +166,13 @@ export async function createFaculty(actor: Actor, raw: unknown) {
         entityType: "User",
         entityId: user.id,
       },
+    });
+    await applyDelegation(tx, user.id, actor.id, {
+      roleIds: input.roleIds,
+      permissions: input.permissions,
+      scope: input.delegationScope,
+      departmentId: input.departmentId,
+      classId: input.delegationClassId,
     });
     return user;
   });

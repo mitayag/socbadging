@@ -1,0 +1,15 @@
+Stage 8C.1 test evidence — 2 December 2026
+
+Baseline before 8C.1: 934 unit, 164 integration.
+After 8C.1:
+- npm run format: PASS
+- npm run lint: PASS
+- npm run typecheck: PASS
+- npm test: 935 passed / 126 files
+- integration (MariaDB, 26 migrations): 168 passed / 26 files
+- E2E stage8-roles (desktop + mobile): 6 passed
+- E2E stage8-departments (desktop + mobile): 4 passed
+- npm run build: PASS
+- Local DB: 26 migrations; faculty_permission_grants table present
+- Local app: http://127.0.0.1:3000 healthy; /roles-permissions and /faculty-support return 307 unauthenticated
+- Screenshots: roles-permissions-{desktop,mobile}.png, faculty-delegation-{desktop,mobile}.png, faculty-support-{desktop,mobile}.png

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { PermissionPicker } from "@/components/access/permission-picker";
 import { ConfirmDialogButton } from "@/components/ui/confirm-dialog-button";
 import {
   listAssignableFaculty,
@@ -28,32 +29,6 @@ const notices: Record<string, string> = {
   "role-revoked": "Role assignment revoked.",
 };
 
-function PermissionFields({ selected = [] }: { selected?: string[] }) {
-  const chosen = new Set(selected);
-  return (
-    <div className="permission-groups">
-      {permissionCatalogue.map((group) => (
-        <fieldset className="permission-group" key={group.group}>
-          <legend>{group.group}</legend>
-          <div className="permission-grid">
-            {group.permissions.map((permission) => (
-              <label className="check-field" key={permission.key}>
-                <input
-                  defaultChecked={chosen.has(permission.key)}
-                  name="permissions"
-                  type="checkbox"
-                  value={permission.key}
-                />
-                {permission.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-    </div>
-  );
-}
-
 export default async function RolesPermissionsPage({
   searchParams,
 }: {
@@ -63,12 +38,32 @@ export default async function RolesPermissionsPage({
   if (!actor) redirect("/login");
   if (actor.role !== "ADMIN") redirect("/dashboard");
   const params = await searchParams;
+  const roleQuery = params.q?.trim().toLowerCase() ?? "";
   const [roles, assignments, faculty, departments] = await Promise.all([
     listFacultyRoles(actor),
     listRoleAssignments(actor),
     listAssignableFaculty(actor),
     listDepartments(actor, true),
   ]);
+  const visibleRoles = roleQuery
+    ? roles.filter(
+        (role) =>
+          role.name.toLowerCase().includes(roleQuery) ||
+          role.slug.toLowerCase().includes(roleQuery) ||
+          role.description?.toLowerCase().includes(roleQuery) ||
+          role.permissions.some((permission) =>
+            permission.permission.toLowerCase().includes(roleQuery),
+          ),
+      )
+    : roles;
+  const visibleAssignments = roleQuery
+    ? assignments.filter(
+        (assignment) =>
+          assignment.user.name.toLowerCase().includes(roleQuery) ||
+          assignment.user.email.toLowerCase().includes(roleQuery) ||
+          assignment.role.name.toLowerCase().includes(roleQuery),
+      )
+    : assignments;
   const assignableRoles = roles.filter((role) => !role.isProtected);
   const activeDepartments = departments.filter((department) => department.status === "ACTIVE");
 
@@ -111,10 +106,19 @@ export default async function RolesPermissionsPage({
               Description
               <input maxLength={2000} name="description" />
             </label>
-            <PermissionFields />
+            <PermissionPicker catalogue={permissionCatalogue} />
             <button className="primary-button form-submit">Create Role</button>
           </form>
         </details>
+
+        <form className="filters">
+          <input
+            defaultValue={params.q}
+            name="q"
+            placeholder="Search roles, permissions, or faculty assignments"
+          />
+          <button className="secondary-button">Search</button>
+        </form>
 
         <section className="panel">
           <h2>Role Directory</h2>
@@ -131,7 +135,7 @@ export default async function RolesPermissionsPage({
                 </tr>
               </thead>
               <tbody>
-                {roles.map((role) => (
+                {visibleRoles.map((role) => (
                   <tr key={role.id}>
                     <td>
                       <strong>{role.name}</strong>
@@ -178,7 +182,8 @@ export default async function RolesPermissionsPage({
                                   name="description"
                                 />
                               </label>
-                              <PermissionFields
+                              <PermissionPicker
+                                catalogue={permissionCatalogue}
                                 selected={role.permissions.map(
                                   (permission) => permission.permission,
                                 )}
@@ -206,6 +211,9 @@ export default async function RolesPermissionsPage({
               </tbody>
             </table>
           </div>
+          {!visibleRoles.length ? (
+            <div className="empty-state">No roles match this search.</div>
+          ) : null}
         </section>
 
         <details className="panel">
@@ -276,7 +284,7 @@ export default async function RolesPermissionsPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {assignments.map((assignment) => (
+                  {visibleAssignments.map((assignment) => (
                     <tr key={assignment.id}>
                       <td>
                         {assignment.user.name}

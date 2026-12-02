@@ -2,7 +2,7 @@
 
 **Work package:** 8C — Granular Roles and Delegated Permissions
 **Date:** 2 December 2026
-**Status:** Core RBAC implemented and tested; delegated faculty password-reset UI and explicit class/resource scopes remain outstanding.
+**Status:** Core RBAC implemented; 8C.1 adds inline delegation, individual grants, CLASS scopes, delegated password reset and permission search. Residual advisories remain (course-level scopes, reset notification email, session invalidation). See `STAGE-8C1-RBAC-COMPLETION-REPORT.md`.
 
 ## 1. Implemented requirements
 
@@ -14,13 +14,11 @@
 - FR-S8-007.6 The approval queue is visible to delegated reviewers, scoped to their own/department proposals; approval actions enforce the same scope.
 - Department deletion now also blocks when role assignments reference the department.
 
-## 2. Not yet implemented / outstanding
+## 2. 8C.1 completion and residual advisories
 
-- Delegated **faculty password-reset UI/service** (scope checks and Admin protection) is not implemented. The existing Administrator reset remains.
-- Explicit class/resource assignment scopes (beyond OWN/DEPARTMENT/SCHOOL) and permission search are outstanding.
-- Faculty create/edit forms link to role assignment through the Roles page rather than inline role selection.
-- Monitoring permissions are defined but not yet enforced in the 8G monitoring module (not implemented).
-- Delegated queue counts are global for authorized reviewers; row-level scope filtering is applied to the list, and actions are scope-checked.
+Implemented in 8C.1: inline faculty role/permission assignment, individual permission grants, CLASS scopes, delegated faculty password reset with rate limiting/session revocation/audit, permission search, role/assignment search, and the faculty delegation page.
+
+Remaining advisories: course-level (non-class) scopes; reset security-notification email; forced session invalidation on permission revocation; one scope per saved delegation set; delegated queue count is global for authorized reviewers; monitoring permission enforcement is deferred to 8G.
 
 ## 3. Database
 

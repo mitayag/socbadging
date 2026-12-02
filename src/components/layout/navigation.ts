@@ -8,6 +8,7 @@ import {
   Library,
   Building2,
   ShieldCheck,
+  LifeBuoy,
   BookMarked,
   Settings,
   UserRound,
@@ -39,6 +40,7 @@ const adminItems: NavigationItem[] = [
     icon: ShieldCheck,
     phase: "available",
   },
+  { label: "Faculty Support", href: "/faculty-support", icon: LifeBuoy, phase: "available" },
   { label: "Notifications", href: "/notifications", icon: Bell, phase: "available" },
   {
     label: "Faculty Management",
@@ -90,6 +92,7 @@ export function getNavigationItems(role: Role): NavigationItem[] {
         classes,
         issuedBadges,
         { label: "Badge Library", href: "/library", icon: Library, phase: "available" },
+        { label: "Faculty Support", href: "/faculty-support", icon: LifeBuoy, phase: "available" },
         profile,
       ];
 }
