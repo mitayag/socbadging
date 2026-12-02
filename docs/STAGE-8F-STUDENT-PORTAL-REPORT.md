@@ -1,9 +1,9 @@
 # STAGE-8F STUDENT PORTAL REPORT (FR-S8-006)
 
 **Work package:** 8F — Separate Student Login Portal and Enrollment Notifications
-**Requirement covered here:** FR-S8-006.1–006.5
-**Status:** Student login portal implemented and tested. FR-S8-004 enrollment/removal notifications remain to be implemented.
-**Local application:** http://127.0.0.1:3000 (healthy, 26 migrations)
+**Requirements:** FR-S8-006.1–006.5 and FR-S8-004.1–004.9
+**Status:** Student login portal and enrollment/removal notifications implemented and tested with documented advisories.
+**Local application:** http://127.0.0.1:3000 (healthy, 27 migrations)
 
 ## 1. Implementation
 
@@ -14,7 +14,21 @@
 - Student route proxy now treats `/student/login` as public while preserving activation/recovery public paths and ownership guards.
 - Existing accounts, sessions and login history are preserved.
 
-## 2. Tests (actual)
+## 2. Enrollment and removal notifications (FR-S8-004)
+
+- `EnrollmentNotification` durable queue with type, status, attempts, next attempt, claim lease, error category, provider status/message ID, sent time and audit records.
+- Welcome queued on new enrollment, individual roster add, CSV/XLSX import and re-enrollment; removal queued when enrollment changes to REMOVED.
+- Welcome content includes student/course/section/term/faculty, student portal URL, access instructions, non-official-record disclaimer and optional support contact.
+- First-time decision: when no student account exists, the worker generates a 48-hour activation token at send time, stores only its SHA-256 hash, invalidates prior activation tokens and emails the activation link. If an account already exists (including an account that has never logged in), a portal notice is sent without issuing new credentials. A conflicting user email fails safely for manual review.
+- Email conflict, inactive account, suppressed recipient, policy denial and external-email-disabled states fail without creating duplicate accounts.
+- Removal content includes course/section/effective date/impact/support and states that the account, badges, credentials and public links are retained.
+- StudentAccount now records `firstLoginAt`/`lastLoginAt`; successful student login updates them. First-login tracking is persistent.
+- Idempotency: queue dedupe key per enrollment transition; worker claims rows atomically; retries use the existing exponential retry policy.
+- Existing issuance notifications remain unchanged.
+
+Migration `20261202120000_stage8f_enrollment_notifications` adds the queue and login-history columns (local 27 migrations; production untouched).
+
+## 3. Tests (actual)
 
 | Gate                                                     | Result                     |
 | -------------------------------------------------------- | -------------------------- |
@@ -25,7 +39,7 @@
 | E2E student portal regression (desktop)                  | **6 passed**               |
 | Production build                                         | PASS                       |
 
-## 3. Acceptance (FR-S8-006)
+## 4. Acceptance (FR-S8-006)
 
 | Criterion                                                        | Result |
 | ---------------------------------------------------------------- | ------ |
@@ -35,10 +49,27 @@
 | Student routes/email links use student entry                     | PASS   |
 | Existing accounts/login history preserved                        | PASS   |
 
-## 4. Screenshots
+### FR-S8-004 acceptance
+
+| Criterion                                                             | Result                                                 |
+| --------------------------------------------------------------------- | ------------------------------------------------------ |
+| Welcome after individual/multi/import/re-enrollment                   | PASS (integration)                                     |
+| Branding/student/course/faculty/term/portal/instructions/disclaimer   | PASS                                                   |
+| First-time credentials only when no prior login; activation preferred | PASS with conservative rule documented                 |
+| Decision matrix / no duplicate accounts                               | PASS (worker conflict handling)                        |
+| Activation link, 48h expiry, no plaintext token storage               | PASS (hash-only)                                       |
+| One account per student / no duplicate welcome                        | PASS (dedupe + conflict fail)                          |
+| Removal notification, no account/badge/credential deletion            | PASS                                                   |
+| Durable queue/attempts/retries/idempotency/provider status/audit      | PASS (queue + worker + audit; webhook status advisory) |
+
+## 5. Screenshots
 
 `docs/evidence/stage-8/8f/student-login-{desktop,mobile}.png`
 
-## 5. Remaining for 8F
+## 6. Advisories
 
-FR-S8-004 enrollment/removal notifications (welcome content, first-login decision matrix, activation delivery without plaintext storage, removal notice, durable queue/retries/idempotency/audit) are **not yet implemented**. Release remains blocked until they are completed and validated.
+- First-time credentials are issued only when no student account exists. An existing account with no recorded login receives a portal notice without a new activation credential; this is the conservative interpretation of the owner decision.
+- Enrollment notification provider status records SMTP acceptance. Brevo delivery/bounce webhooks are not yet mapped to this new queue type.
+- Enrollment notifications are stored in the durable queue and audit log but are not yet shown in the existing issuance notification admin list.
+- No external email was sent in tests; the integration worker used a fake SMTP transport.
+- Local app: http://127.0.0.1:3000, healthy, 27 migrations.

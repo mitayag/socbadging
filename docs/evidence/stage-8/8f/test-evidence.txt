@@ -1,10 +1,11 @@
-Stage 8F student portal evidence — 2 December 2026
+Stage 8F student portal and enrollment notifications evidence — 2 December 2026
 
 - format/lint/typecheck: PASS
 - unit: 946 passed / 129 files
-- integration: 175 passed / 27 files
+- integration: 178 passed / 28 files
 - E2E stage8-student-login (desktop + mobile): 4 passed
 - E2E student-portal desktop regression: 6 passed
 - build: PASS
-- local: http://127.0.0.1:3000 healthy; /student/login 200; 26 migrations
+- local: http://127.0.0.1:3000 healthy; /student/login 200; 27 migrations
+- enrollment notifications table present; worker processes queue
 - screenshots: docs/evidence/stage-8/8f/student-login-{desktop,mobile}.png

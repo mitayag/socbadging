@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 import { requireClassOwner } from "@/modules/identity/policies/authorization";
+import { queueEnrollmentWelcome } from "@/modules/notifications/services/enrollment-notification-service";
 import { validateImportRows, type ValidatedImportRow } from "./roster-validation";
 
 async function owned(actor: Actor, classId: string) {
@@ -104,11 +105,23 @@ export async function commitImportPreview(actor: Actor, id: string) {
         },
         update: {},
       });
-      await tx.classStudent.upsert({
+      const existingMembership = await tx.classStudent.findUnique({
+        where: { classId_studentId: { classId: preview.classId, studentId: student.id } },
+        select: { enrollmentStatus: true },
+      });
+      const membership = await tx.classStudent.upsert({
         where: { classId_studentId: { classId: preview.classId, studentId: student.id } },
         create: { classId: preview.classId, studentId: student.id },
         update: { enrollmentStatus: "ACTIVE" },
       });
+      if (!existingMembership || existingMembership.enrollmentStatus === "REMOVED") {
+        await queueEnrollmentWelcome(tx, {
+          studentId: student.id,
+          classId: preview.classId,
+          eventAt: membership.updatedAt,
+          actorUserId: actor.id,
+        });
+      }
     }
     await tx.auditLog.create({
       data: {

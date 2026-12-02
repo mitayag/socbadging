@@ -108,6 +108,19 @@ enum StudentTokenType {
   RECOVERY
 }
 
+enum EnrollmentNotificationType {
+  STUDENT_WELCOME
+  STUDENT_REMOVED
+}
+
+enum EnrollmentNotificationStatus {
+  PENDING
+  PROCESSING
+  RETRY_SCHEDULED
+  SENT
+  FAILED
+}
+
 enum NotificationDeliveryStatus {
   PENDING
   PROCESSING
@@ -334,28 +347,29 @@ model Course {
 }
 
 model Class {
-  id                   String                   @id @default(cuid())
-  ownerUserId          String                   @map("owner_user_id")
-  courseId             String?                  @map("course_id")
-  courseCode           String                   @map("course_code") @db.VarChar(100)
-  title                String                   @db.VarChar(191)
-  section              String                   @db.VarChar(100)
-  term                 String                   @db.VarChar(100)
-  academicYear         String                   @map("academic_year") @db.VarChar(20)
-  description          String?                  @db.Text
-  status               ClassStatus              @default(ACTIVE)
-  createdAt            DateTime                 @default(now()) @map("created_at")
-  updatedAt            DateTime                 @updatedAt @map("updated_at")
-  owner                User                     @relation("ClassOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
-  course               Course?                  @relation(fields: [courseId], references: [id], onDelete: SetNull)
-  enrollments          ClassStudent[]
-  badgeTemplates       BadgeTemplate[]
-  badgeAssignments     ClassBadgeAssignment[]
-  roleAssignments      FacultyRoleAssignment[]  @relation("RoleAssignmentClass")
-  permissionGrants     FacultyPermissionGrant[] @relation("PermissionGrantClass")
-  rosterImportPreviews RosterImportPreview[]
-  badgeIssuances       BadgeIssuance[]
-  issuanceBatches      IssuanceBatch[]
+  id                      String                   @id @default(cuid())
+  enrollmentNotifications EnrollmentNotification[]
+  ownerUserId             String                   @map("owner_user_id")
+  courseId                String?                  @map("course_id")
+  courseCode              String                   @map("course_code") @db.VarChar(100)
+  title                   String                   @db.VarChar(191)
+  section                 String                   @db.VarChar(100)
+  term                    String                   @db.VarChar(100)
+  academicYear            String                   @map("academic_year") @db.VarChar(20)
+  description             String?                  @db.Text
+  status                  ClassStatus              @default(ACTIVE)
+  createdAt               DateTime                 @default(now()) @map("created_at")
+  updatedAt               DateTime                 @updatedAt @map("updated_at")
+  owner                   User                     @relation("ClassOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  course                  Course?                  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  enrollments             ClassStudent[]
+  badgeTemplates          BadgeTemplate[]
+  badgeAssignments        ClassBadgeAssignment[]
+  roleAssignments         FacultyRoleAssignment[]  @relation("RoleAssignmentClass")
+  permissionGrants        FacultyPermissionGrant[] @relation("PermissionGrantClass")
+  rosterImportPreviews    RosterImportPreview[]
+  badgeIssuances          BadgeIssuance[]
+  issuanceBatches         IssuanceBatch[]
 
   @@index([ownerUserId, status])
   @@index([courseId])
@@ -365,18 +379,19 @@ model Class {
 }
 
 model Student {
-  id             String          @id @default(cuid())
-  studentNumber  String          @unique @map("student_number") @db.VarChar(100)
-  firstName      String          @map("first_name") @db.VarChar(191)
-  lastName       String          @map("last_name") @db.VarChar(191)
-  email          String          @db.VarChar(191)
-  metadataJson   Json?           @map("metadata_json")
-  createdAt      DateTime        @default(now()) @map("created_at")
-  updatedAt      DateTime        @updatedAt @map("updated_at")
-  enrollments    ClassStudent[]
-  badgeIssuances BadgeIssuance[]
-  account        StudentAccount?
-  tokens         StudentToken[]
+  id                      String                   @id @default(cuid())
+  studentNumber           String                   @unique @map("student_number") @db.VarChar(100)
+  firstName               String                   @map("first_name") @db.VarChar(191)
+  lastName                String                   @map("last_name") @db.VarChar(191)
+  email                   String                   @db.VarChar(191)
+  metadataJson            Json?                    @map("metadata_json")
+  createdAt               DateTime                 @default(now()) @map("created_at")
+  updatedAt               DateTime                 @updatedAt @map("updated_at")
+  enrollments             ClassStudent[]
+  badgeIssuances          BadgeIssuance[]
+  account                 StudentAccount?
+  tokens                  StudentToken[]
+  enrollmentNotifications EnrollmentNotification[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -778,6 +793,47 @@ model RecipientSuppression {
   @@map("recipient_suppressions")
 }
 
+model EnrollmentNotification {
+  id                 String                       @id @default(cuid())
+  studentId          String                       @map("student_id")
+  classId            String                       @map("class_id")
+  type               EnrollmentNotificationType
+  status             EnrollmentNotificationStatus @default(PENDING)
+  dedupeKey          String                       @unique @map("dedupe_key") @db.VarChar(191)
+  recipientEmail     String                       @map("recipient_email") @db.VarChar(191)
+  recipientFirstName String                       @map("recipient_first_name") @db.VarChar(191)
+  studentNumber      String                       @map("student_number") @db.VarChar(100)
+  courseCode         String                       @map("course_code") @db.VarChar(100)
+  classTitle         String                       @map("class_title") @db.VarChar(191)
+  section            String                       @db.VarChar(100)
+  term               String                       @db.VarChar(100)
+  academicYear       String                       @map("academic_year") @db.VarChar(20)
+  facultyName        String                       @map("faculty_name") @db.VarChar(191)
+  effectiveAt        DateTime                     @map("effective_at")
+  portalUrl          String                       @map("portal_url") @db.VarChar(2048)
+  supportContact     String?                      @map("support_contact") @db.VarChar(2048)
+  queuedByUserId     String?                      @map("queued_by_user_id")
+  attemptCount       Int                          @default(0) @map("attempt_count")
+  nextAttemptAt      DateTime                     @default(now()) @map("next_attempt_at")
+  claimToken         String?                      @map("claim_token") @db.VarChar(191)
+  claimExpiresAt     DateTime?                    @map("claim_expires_at")
+  lastErrorCategory  String?                      @map("last_error_category") @db.VarChar(50)
+  safeDiagnosticCode String?                      @map("safe_diagnostic_code") @db.VarChar(100)
+  providerMessageId  String?                      @map("provider_message_id") @db.VarChar(191)
+  providerStatus     NotificationProviderStatus?  @map("provider_status")
+  sentAt             DateTime?                    @map("sent_at")
+  createdAt          DateTime                     @default(now()) @map("created_at")
+  updatedAt          DateTime                     @updatedAt @map("updated_at")
+  student            Student                      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class              Class                        @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([claimExpiresAt])
+  @@index([studentId, createdAt])
+  @@index([classId, createdAt])
+  @@map("enrollment_notifications")
+}
+
 model RateLimitBucket {
   id           String   @id @db.Char(64)
   policy       String   @db.VarChar(32)
@@ -944,14 +1000,16 @@ model AuditLog {
 }
 
 model StudentAccount {
-  id          String    @id @default(cuid())
-  userId      String    @unique @map("user_id")
-  studentId   String    @unique @map("student_id")
-  activatedAt DateTime? @map("activated_at")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  student     Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  id           String    @id @default(cuid())
+  userId       String    @unique @map("user_id")
+  studentId    String    @unique @map("student_id")
+  activatedAt  DateTime? @map("activated_at")
+  firstLoginAt DateTime? @map("first_login_at")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  student      Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
 
   @@map("student_accounts")
 }

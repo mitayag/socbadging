@@ -42,6 +42,8 @@ Captured by `e2e/stage8-departments.spec.ts` (desktop/mobile) during execution; 
 | `student-login-desktop.png` | Student login (desktop) | Maroon student identity and links |
 | `student-login-mobile.png`  | Student login (mobile)  | Responsive student portal entry   |
 
+Enrollment/removal notifications are email/queue features without a new screen; no screenshot required.
+
 ## Pending
 
-8F enrollment/removal notification screens; 8G–8H screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.
+8G–8H screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

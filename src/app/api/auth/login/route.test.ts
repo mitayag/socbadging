@@ -4,6 +4,7 @@ const state = vi.hoisted(() => ({
   authenticate: vi.fn(),
   consumeRateLimit: vi.fn(),
   createSession: vi.fn(),
+  updateStudentLogin: vi.fn(),
 }));
 
 vi.mock("@/modules/identity/services/authenticate", () => ({
@@ -13,7 +14,10 @@ vi.mock("@/platform/security/shared-rate-limit", () => ({
   consumeRateLimit: state.consumeRateLimit,
 }));
 vi.mock("@/platform/db/prisma", () => ({
-  prisma: { session: { create: state.createSession } },
+  prisma: {
+    session: { create: state.createSession },
+    studentAccount: { updateMany: state.updateStudentLogin },
+  },
 }));
 vi.mock("@/config/env", () => ({
   getServerEnv: () => ({ APP_URL: "http://localhost:3000", TRUST_PROXY: false }),
@@ -83,6 +87,14 @@ describe("login route shared rate limit", () => {
       ok: true,
       role: "STUDENT",
       redirectTo: "/student",
+    });
+    expect(state.updateStudentLogin).toHaveBeenCalledWith({
+      where: { userId: "student-1", firstLoginAt: null },
+      data: { firstLoginAt: expect.any(Date) },
+    });
+    expect(state.updateStudentLogin).toHaveBeenCalledWith({
+      where: { userId: "student-1" },
+      data: { lastLoginAt: expect.any(Date) },
     });
   });
 

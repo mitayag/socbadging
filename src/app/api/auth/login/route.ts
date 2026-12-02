@@ -62,6 +62,17 @@ export async function POST(request: Request) {
   await prisma.session.create({
     data: { sessionToken: hashSessionToken(token), userId: actor.id, expires },
   });
+  if (actor.role === "STUDENT") {
+    const loginAt = new Date();
+    await prisma.studentAccount.updateMany({
+      where: { userId: actor.id, firstLoginAt: null },
+      data: { firstLoginAt: loginAt },
+    });
+    await prisma.studentAccount.updateMany({
+      where: { userId: actor.id },
+      data: { lastLoginAt: loginAt },
+    });
+  }
   const response = NextResponse.json({
     ok: true,
     role: actor.role,

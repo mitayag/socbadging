@@ -3,6 +3,10 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { requireClassOwner, requireStaff } from "@/modules/identity/policies/authorization";
+import {
+  queueEnrollmentRemoval,
+  queueEnrollmentWelcome,
+} from "@/modules/notifications/services/enrollment-notification-service";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
@@ -107,6 +111,16 @@ export async function listRoster(
 export async function addStudent(actor: Actor, classId: string, raw: unknown) {
   await owned(actor, classId);
   const input = studentSchema.parse(raw);
+  const existingStudent = await prisma.student.findUnique({
+    where: { studentNumber: input.studentNumber },
+    select: { id: true },
+  });
+  const existingMembership = existingStudent
+    ? await prisma.classStudent.findUnique({
+        where: { classId_studentId: { classId, studentId: existingStudent.id } },
+        select: { enrollmentStatus: true },
+      })
+    : null;
   return prisma.$transaction(async (tx) => {
     const existing = await tx.student.findUnique({ where: { studentNumber: input.studentNumber } });
     if (
@@ -121,11 +135,19 @@ export async function addStudent(actor: Actor, classId: string, raw: unknown) {
       create: input,
       update: {},
     });
-    await tx.classStudent.upsert({
+    const membership = await tx.classStudent.upsert({
       where: { classId_studentId: { classId, studentId: student.id } },
       create: { classId, studentId: student.id },
       update: { enrollmentStatus: "ACTIVE" },
     });
+    if (!existingMembership || existingMembership.enrollmentStatus === "REMOVED") {
+      await queueEnrollmentWelcome(tx, {
+        studentId: student.id,
+        classId,
+        eventAt: membership.updatedAt,
+        actorUserId: actor.id,
+      });
+    }
     await tx.auditLog.create({
       data: {
         actorUserId: actor.id,
@@ -170,11 +192,32 @@ export async function setEnrollmentStatus(
   status: "ACTIVE" | "REMOVED",
 ) {
   await owned(actor, classId);
+  const existing = await prisma.classStudent.findUniqueOrThrow({
+    where: { classId_studentId: { classId, studentId } },
+    select: { enrollmentStatus: true },
+  });
   return prisma.$transaction(async (tx) => {
     const item = await tx.classStudent.update({
       where: { classId_studentId: { classId, studentId } },
       data: { enrollmentStatus: status },
     });
+    if (existing.enrollmentStatus !== status) {
+      if (status === "REMOVED") {
+        await queueEnrollmentRemoval(tx, {
+          studentId,
+          classId,
+          eventAt: item.updatedAt,
+          actorUserId: actor.id,
+        });
+      } else {
+        await queueEnrollmentWelcome(tx, {
+          studentId,
+          classId,
+          eventAt: item.updatedAt,
+          actorUserId: actor.id,
+        });
+      }
+    }
     await tx.auditLog.create({
       data: {
         actorUserId: actor.id,
