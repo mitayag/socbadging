@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function StudentHelpPage() {
   const actor = await getCurrentActor();
-  if (!actor) redirect("/login");
+  if (!actor) redirect("/student/login");
   if (actor.role !== "STUDENT") redirect("/dashboard");
   return (
     <AppShell actor={actor} title="Help">

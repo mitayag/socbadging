@@ -3,7 +3,13 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-export function LoginForm() {
+export function LoginForm({
+  portal = "staff",
+  submitLabel,
+}: {
+  portal?: "staff" | "student";
+  submitLabel?: string;
+} = {}) {
   const router = useRouter();
   const params = useSearchParams();
   const [error, setError] = useState(params.get("error") ? "Invalid email or password." : "");
@@ -25,7 +31,11 @@ export function LoginForm() {
     const response = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: data.get("email"), password: data.get("password") }),
+      body: JSON.stringify({
+        email: data.get("email"),
+        password: data.get("password"),
+        portal,
+      }),
     });
     if (!response.ok) {
       setError("Invalid email or password.");
@@ -63,7 +73,10 @@ export function LoginForm() {
         <input name="password" type="password" autoComplete="current-password" required />
       </label>
       <button className="primary-button" disabled={submitting} type="submit">
-        {submitting ? "Signing In…" : "Sign In Securely"}
+        {submitting
+          ? "Signing In…"
+          : (submitLabel ??
+            (portal === "student" ? "Sign In to Student Portal" : "Sign In Securely"))}
       </button>
     </form>
   );

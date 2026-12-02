@@ -26,7 +26,7 @@ export default async function StudentBadgesPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const actor = await getCurrentActor();
-  if (!actor) redirect("/login");
+  if (!actor) redirect("/student/login");
   if (actor.role !== "STUDENT") redirect("/dashboard");
   const params = await searchParams;
   const query = {

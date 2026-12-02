@@ -17,7 +17,7 @@ export default async function StudentBadgeDetailPage({
   params: Promise<{ issuanceId: string }>;
 }) {
   const actor = await getCurrentActor();
-  if (!actor) redirect("/login");
+  if (!actor) redirect("/student/login");
   if (actor.role !== "STUDENT") redirect("/dashboard");
   const { issuanceId } = await params;
   let detail: Awaited<ReturnType<typeof getStudentBadgeDetail>>;

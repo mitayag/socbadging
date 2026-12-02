@@ -72,6 +72,7 @@ async function loadStudentSession(request: NextRequest): Promise<StudentSessionU
 
 function isPublicStudentPath(pathname: string): boolean {
   return (
+    pathname === "/student/login" ||
     pathname.startsWith("/student/activate/") ||
     pathname === "/student/recover" ||
     pathname.startsWith("/student/recover/")

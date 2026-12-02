@@ -18,6 +18,7 @@ import { getClientRateLimitKey } from "@/platform/security/public-rate-limit";
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()),
   password: z.string().min(1).max(1024),
+  portal: z.enum(["staff", "student"]).default("staff"),
 });
 
 export async function POST(request: Request) {
@@ -49,6 +50,12 @@ export async function POST(request: Request) {
     parsed.data.password,
   );
   if (!actor) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+  if (parsed.data.portal === "student" && actor.role !== "STUDENT") {
+    return NextResponse.json({ error: "Use the staff sign-in portal" }, { status: 403 });
+  }
+  if (parsed.data.portal === "staff" && actor.role === "STUDENT") {
+    return NextResponse.json({ error: "Use the student sign-in portal" }, { status: 403 });
+  }
 
   const token = createSessionToken();
   const expires = new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000);

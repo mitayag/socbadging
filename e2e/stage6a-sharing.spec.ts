@@ -16,10 +16,10 @@ const fixture = JSON.parse(
 ) as Fixture;
 
 async function loginStudent(page: import("@playwright/test").Page) {
-  await page.goto("/login");
+  await page.goto("/student/login");
   await page.getByLabel("Institutional Email").fill(fixture.E2E_STUDENT_EMAIL);
   await page.getByLabel("Password").fill(fixture.E2E_STUDENT_PASSWORD);
-  await page.getByRole("button", { name: "Sign In Securely" }).click();
+  await page.getByRole("button", { name: "Sign In to Student Portal" }).click();
   await expect(page).toHaveURL(/\/student$/);
 }
 

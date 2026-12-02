@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/login-form";
 import { BrandLockup } from "@/components/layout/brand-lockup";
@@ -22,6 +23,9 @@ export default function LoginPage() {
           <Suspense>
             <LoginForm />
           </Suspense>
+          <p className="auth-switch">
+            Student? <Link href="/student/login">Sign in to the Student Portal</Link>
+          </p>
         </div>
       </section>
     </main>

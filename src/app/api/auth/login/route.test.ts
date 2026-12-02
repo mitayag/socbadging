@@ -21,7 +21,7 @@ vi.mock("@/config/env", () => ({
 
 import { POST } from "./route";
 
-function loginRequest(email = "faculty@example.edu") {
+function loginRequest(email = "faculty@example.edu", portal?: "staff" | "student") {
   return new Request("http://localhost:3000/api/auth/login", {
     method: "POST",
     headers: {
@@ -29,7 +29,11 @@ function loginRequest(email = "faculty@example.edu") {
       origin: "http://localhost:3000",
       "x-forwarded-for": "203.0.113.42",
     },
-    body: JSON.stringify({ email, password: "A-strong-password-2026!" }),
+    body: JSON.stringify({
+      email,
+      password: "A-strong-password-2026!",
+      ...(portal ? { portal } : {}),
+    }),
   });
 }
 
@@ -72,7 +76,7 @@ describe("login route shared rate limit", () => {
     });
     state.createSession.mockResolvedValue({ id: "session-1" });
 
-    const response = await POST(loginRequest("student@example.edu"));
+    const response = await POST(loginRequest("student@example.edu", "student"));
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
@@ -92,7 +96,7 @@ describe("login route shared rate limit", () => {
     });
     state.createSession.mockResolvedValue({ id: "session-1" });
 
-    const response = await POST(loginRequest("student@example.edu"));
+    const response = await POST(loginRequest("student@example.edu", "student"));
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
@@ -100,6 +104,28 @@ describe("login route shared rate limit", () => {
       role: "STUDENT",
       redirectTo: "/student/change-password",
     });
+  });
+
+  it("rejects a student using the staff portal and a staff account using the student portal", async () => {
+    state.authenticate.mockResolvedValue({
+      id: "student-1",
+      name: "Student User",
+      email: "student@example.edu",
+      role: "STUDENT",
+    });
+    const staffResponse = await POST(loginRequest("student@example.edu", "staff"));
+    expect(staffResponse.status).toBe(403);
+    expect(state.createSession).not.toHaveBeenCalled();
+
+    state.authenticate.mockResolvedValue({
+      id: "faculty-1",
+      name: "Faculty User",
+      email: "faculty@example.edu",
+      role: "FACULTY",
+    });
+    const studentResponse = await POST(loginRequest("faculty@example.edu", "student"));
+    expect(studentResponse.status).toBe(403);
+    expect(state.createSession).not.toHaveBeenCalled();
   });
 
   it("isolates normalized account and untrusted client material in the login policy", async () => {

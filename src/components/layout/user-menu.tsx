@@ -137,6 +137,7 @@ export function UserMenu({ actor }: { actor: Actor }) {
           <div className="user-menu-separator" role="separator" />
           <SignOutButton
             className="user-menu-item user-menu-signout"
+            destination={actor.role === "STUDENT" ? "/student/login" : "/login"}
             onSignedOut={() => setOpen(false)}
             role="menuitem"
           />

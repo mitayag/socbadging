@@ -3518,3 +3518,52 @@ textarea:disabled {
     flex-direction: column;
   }
 }
+
+.student-auth-page .auth-brand {
+  background: linear-gradient(150deg, #581414 0%, #7f1d1d 58%, #9a2a2a 100%);
+}
+.student-auth-page .auth-brand p {
+  color: #fee2e2;
+}
+.student-auth-page .auth-card .eyebrow,
+.student-auth-page .auth-card h2 {
+  color: #7f1d1d;
+}
+.student-auth-page .auth-card .primary-button {
+  background: #7f1d1d;
+}
+.student-auth-page .auth-card .primary-button:hover {
+  background: #581414;
+}
+.student-portal-eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-bottom: 0.6rem;
+  text-transform: uppercase;
+}
+.auth-help {
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin-top: 1.2rem !important;
+  padding-top: 1rem;
+}
+.auth-links,
+.auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  justify-content: space-between;
+  margin-top: 1rem;
+  font-size: 0.88rem;
+}
+.auth-links a,
+.auth-switch a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.student-auth-page .auth-links a {
+  color: #7f1d1d;
+}

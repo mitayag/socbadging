@@ -35,6 +35,13 @@ Captured by `e2e/stage8-departments.spec.ts` (desktop/mobile) during execution; 
 | `direct-issuance-desktop.png` | Direct Badge Issuance (desktop) | Badge selector, search, selection controls |
 | `direct-issuance-mobile.png`  | Direct Badge Issuance (mobile)  | Responsive multi-student workflow          |
 
+## Stage 8F — `docs/evidence/stage-8/8f/`
+
+| File                        | View                    | Purpose                           |
+| --------------------------- | ----------------------- | --------------------------------- |
+| `student-login-desktop.png` | Student login (desktop) | Maroon student identity and links |
+| `student-login-mobile.png`  | Student login (mobile)  | Responsive student portal entry   |
+
 ## Pending
 
-8F–8H before/after screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.
+8F enrollment/removal notification screens; 8G–8H screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

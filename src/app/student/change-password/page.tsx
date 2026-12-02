@@ -20,7 +20,7 @@ export default async function RequiredPasswordChangePage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const actor = await getCurrentActor();
-  if (!actor) redirect("/login");
+  if (!actor) redirect("/student/login");
   if (actor.role !== "STUDENT") redirect("/dashboard");
   if (!actor.mustChangePassword) redirect("/student");
   const query = await searchParams;

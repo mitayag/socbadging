@@ -19,10 +19,15 @@ const fixture = JSON.parse(
 ) as Fixture;
 
 async function login(page: Page, email: string, password: string, destination: RegExp) {
-  await page.goto("/login");
+  const student = destination.source.includes("student");
+  await page.goto(student ? "/student/login" : "/login");
   await page.getByLabel("Institutional Email").fill(email);
   await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign In Securely" }).click();
+  await page
+    .getByRole("button", {
+      name: student ? "Sign In to Student Portal" : "Sign In Securely",
+    })
+    .click();
   await expect(page).toHaveURL(destination, { timeout: 20_000 });
 }
 

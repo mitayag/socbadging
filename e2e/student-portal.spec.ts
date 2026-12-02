@@ -29,10 +29,10 @@ const fixture = JSON.parse(
 ) as Fixture;
 
 async function loginStudent(page: Page, email: string, password: string) {
-  await page.goto("/login");
+  await page.goto("/student/login");
   await page.getByLabel("Institutional Email").fill(email);
   await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign In Securely" }).click();
+  await page.getByRole("button", { name: "Sign In to Student Portal" }).click();
   await expect(page).toHaveURL(/\/student$/, { timeout: 20_000 });
 }
 
@@ -127,7 +127,7 @@ test.describe.serial("Student credential portal", () => {
     await page.getByLabel("New Password", { exact: true }).fill("Activation-Student-2026!");
     await page.getByLabel("Confirm New Password", { exact: true }).fill("Activation-Student-2026!");
     await page.getByRole("button", { name: "Activate Account" }).click();
-    await expect(page).toHaveURL(/\/login\?notice=student-activated/);
+    await expect(page).toHaveURL(/\/student\/login\?notice=student-activated/);
     await loginStudent(page, activationEmail, "Activation-Student-2026!");
     await expect(page.getByText(/No badges match these filters/i)).toBeVisible();
   });
@@ -145,7 +145,7 @@ test.describe.serial("Student credential portal", () => {
     await page.getByLabel("New Password", { exact: true }).fill("Recovery-Student-2026!");
     await page.getByLabel("Confirm New Password", { exact: true }).fill("Recovery-Student-2026!");
     await page.getByRole("button", { name: "Reset Password" }).click();
-    await expect(page).toHaveURL(/\/login\?notice=student-password-reset/);
+    await expect(page).toHaveURL(/\/student\/login\?notice=student-password-reset/);
     await loginStudent(page, recoveryEmail, "Recovery-Student-2026!");
   });
 

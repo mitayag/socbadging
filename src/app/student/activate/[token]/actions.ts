@@ -19,5 +19,5 @@ export async function activateStudentAction(formData: FormData) {
     if (error instanceof StudentAccountError) redirect(`${path}?error=invalid`);
     throw error;
   }
-  redirect("/login?notice=student-activated");
+  redirect("/student/login?notice=student-activated");
 }

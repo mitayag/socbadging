@@ -52,5 +52,5 @@ export async function resetStudentPasswordAction(formData: FormData) {
     if (error instanceof StudentAccountError) redirect(`${path}?error=invalid`);
     throw error;
   }
-  redirect("/login?notice=student-password-reset");
+  redirect("/student/login?notice=student-password-reset");
 }

@@ -12,7 +12,7 @@ import {
 
 export async function changeRequiredPasswordAction(formData: FormData) {
   const actor = await getCurrentActor();
-  if (!actor) redirect("/login");
+  if (!actor) redirect("/student/login");
   requireRole(actor, "STUDENT");
 
   const currentPassword = String(formData.get("currentPassword") ?? "");
@@ -35,5 +35,5 @@ export async function changeRequiredPasswordAction(formData: FormData) {
     }
     throw error;
   }
-  redirect("/login?notice=password-updated");
+  redirect("/student/login?notice=password-updated");
 }

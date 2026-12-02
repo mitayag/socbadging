@@ -30,7 +30,7 @@ export default async function StudentNotificationsPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const actor = await getCurrentActor();
-  if (!actor) redirect("/login");
+  if (!actor) redirect("/student/login");
   if (actor.role !== "STUDENT") redirect("/dashboard");
   const query = await searchParams;
   const page = Math.max(1, Number(query.page) || 1);

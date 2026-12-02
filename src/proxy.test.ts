@@ -68,6 +68,12 @@ describe("student badge ownership proxy", () => {
     });
   }
 
+  it("allows the public student login page without a session", async () => {
+    const response = await proxy(new NextRequest("http://localhost/student/login"));
+    expect(response.status).toBe(200);
+    expect(state.sessionFindUnique).not.toHaveBeenCalled();
+  });
+
   it("returns 404 for another student's credential before page rendering", async () => {
     state.sessionFindUnique.mockResolvedValue({
       expires: new Date(Date.now() + 60_000),
