@@ -10,3 +10,5 @@
 8. Never treat unknown eligibility or aggregate zero issuance as proof of noncompliance.
 
 Screenshots: `docs/evidence/stage-8/8d`, `8e`, `8g`.
+
+Final Stage 8J.5 screenshots: `docs/evidence/stage-8j/ui-audit/`.

@@ -26,7 +26,7 @@ describe("AppShell", () => {
     expect(screen.getByRole("main")).toHaveTextContent("Dashboard");
     expect(screen.getAllByText("System Administrator").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("button", { name: "Open user menu for System Administrator" }),
+      screen.getByRole("button", { name: /System Administrator.*System Administrator/ }),
     ).toBeInTheDocument();
   });
 

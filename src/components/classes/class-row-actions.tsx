@@ -50,14 +50,14 @@ export function ClassRowActions({ classItem, canManage, actions }: ClassRowActio
   return (
     <div className="faculty-actions">
       <Link
-        aria-label={`Open roster for ${title}`}
+        aria-label={`Roster for ${title}`}
         className="text-button"
         href={`/classes/${encodeURIComponent(classItem.id)}/students`}
       >
         Roster
       </Link>
       <Link
-        aria-label={`Open badge templates for ${title}`}
+        aria-label={`Badges for ${title}`}
         className="text-button"
         href={`/classes/${encodeURIComponent(classItem.id)}/badges`}
       >

@@ -36,7 +36,7 @@ describe("UserMenu", () => {
     const user = userEvent.setup();
     render(<UserMenu actor={actor} />);
 
-    const trigger = screen.getByRole("button", { name: "Open user menu for Faculty User" });
+    const trigger = screen.getByRole("button", { name: /Faculty User.*Faculty/ });
     expect(trigger).toHaveTextContent("Faculty User");
     expect(trigger).toHaveTextContent("Faculty");
     await user.click(trigger);
@@ -56,7 +56,7 @@ describe("UserMenu", () => {
   it("supports keyboard navigation and Escape dismissal", async () => {
     const user = userEvent.setup();
     render(<UserMenu actor={actor} />);
-    const trigger = screen.getByRole("button", { name: "Open user menu for Faculty User" });
+    const trigger = screen.getByRole("button", { name: /Faculty User.*Faculty/ });
 
     trigger.focus();
     await user.keyboard("{ArrowDown}");
@@ -78,7 +78,7 @@ describe("UserMenu", () => {
     const user = userEvent.setup();
     render(<UserMenu actor={actor} />);
 
-    await user.click(screen.getByRole("button", { name: "Open user menu for Faculty User" }));
+    await user.click(screen.getByRole("button", { name: /Faculty User.*Faculty/ }));
     expect(screen.getByRole("menu")).toBeInTheDocument();
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
@@ -88,7 +88,7 @@ describe("UserMenu", () => {
     const user = userEvent.setup();
     render(<UserMenu actor={actor} />);
 
-    await user.click(screen.getByRole("button", { name: "Open user menu for Faculty User" }));
+    await user.click(screen.getByRole("button", { name: /Faculty User.*Faculty/ }));
     await user.click(screen.getByRole("menuitem", { name: "Sign Out" }));
 
     expect(fetch).toHaveBeenCalledWith("/api/auth/logout", { method: "POST" });

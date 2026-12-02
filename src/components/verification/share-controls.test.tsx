@@ -24,19 +24,19 @@ describe("ShareControls", () => {
   it("creates exactly encoded protected provider and email links without recipient identity", () => {
     render(<ShareControls {...props} />);
 
-    expect(screen.getByRole("link", { name: "Share on LinkedIn" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
       "href",
       "https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhau.edu.ph%2Fcredentials%2Fabc_DEF-123",
     );
-    expect(screen.getByRole("link", { name: "Share on Facebook" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Facebook" })).toHaveAttribute(
       "href",
       "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fhau.edu.ph%2Fcredentials%2Fabc_DEF-123",
     );
-    expect(screen.getByRole("link", { name: "Share on X" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "X" })).toHaveAttribute(
       "href",
       "https://x.com/intent/post?text=Verify+Dean%27s+List+from+HAU+SOC.&url=https%3A%2F%2Fhau.edu.ph%2Fcredentials%2Fabc_DEF-123",
     );
-    expect(screen.getByRole("link", { name: "Share by email" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Email" })).toHaveAttribute(
       "href",
       "mailto:?subject=Verify+Dean%27s+List&body=Verify+Dean%27s+List+from+HAU+SOC.%0A%0Ahttps%3A%2F%2Fhau.edu.ph%2Fcredentials%2Fabc_DEF-123",
     );
@@ -58,7 +58,7 @@ describe("ShareControls", () => {
         issuerName="HAU SOC"
       />,
     );
-    const link = screen.getByRole("link", { name: "Add certification to LinkedIn profile" });
+    const link = screen.getByRole("link", { name: "Add to LinkedIn Profile" });
     const url = new URL(link.getAttribute("href") ?? "");
     expect(url.origin + url.pathname).toBe("https://www.linkedin.com/profile/add");
     expect(url.searchParams.get("startTask")).toBe("CERTIFICATION_NAME");
@@ -81,9 +81,7 @@ describe("ShareControls", () => {
         issuerName="HAU SOC"
       />,
     );
-    expect(
-      screen.queryByRole("link", { name: "Add certification to LinkedIn profile" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Add to LinkedIn Profile" })).not.toBeInTheDocument();
   });
 
   it("renders a downloadable QR code for public verification", () => {
@@ -145,7 +143,7 @@ describe("ShareControls", () => {
     expect(
       screen.queryByRole("button", { name: /copy verification link/i }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Share on LinkedIn" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "LinkedIn" })).not.toBeInTheDocument();
     expect(screen.getByText(/sharing is disabled/i)).toBeInTheDocument();
   });
 });

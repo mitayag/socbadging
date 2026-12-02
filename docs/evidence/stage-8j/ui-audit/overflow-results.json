@@ -1,0 +1,2885 @@
+{
+  "generatedAt": "2026-12-02T21:51:18.768Z",
+  "overflow": [
+    {
+      "role": "admin",
+      "path": "/dashboard",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/dashboard",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/dashboard",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/dashboard",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/dashboard",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/dashboard",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/dashboard",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/dashboard",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/roles-permissions",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/roles-permissions",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/roles-permissions",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/roles-permissions",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/roles-permissions",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/roles-permissions",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/roles-permissions",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/roles-permissions",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/departments",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/departments",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/departments",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/departments",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/departments",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/departments",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/departments",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/departments",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/students",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/students",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/students",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/students",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/students",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/students",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/students",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/students",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1280,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1305,
+        "viewport": 1280,
+        "scrollWidth": 976.8125,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 1028
+      }
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1024,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1304,
+        "viewport": 1024,
+        "scrollWidth": 724,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 772
+      }
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 768,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1046,
+        "viewport": 768,
+        "scrollWidth": 732,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 768
+      }
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 390,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1046,
+        "viewport": 390,
+        "scrollWidth": 354,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 390
+      }
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/catalog",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/catalog",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/catalog",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/catalog",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/catalog",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/catalog",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/catalog",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/catalog",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/library",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/library",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/library",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/library",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/library",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/library",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/library",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/library",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued",
+      "width": 1280,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1305,
+        "viewport": 1280,
+        "scrollWidth": 976.8125,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 1028
+      }
+    },
+    {
+      "role": "admin",
+      "path": "/issued",
+      "width": 1024,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1304,
+        "viewport": 1024,
+        "scrollWidth": 724,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 772
+      }
+    },
+    {
+      "role": "admin",
+      "path": "/issued",
+      "width": 768,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1046,
+        "viewport": 768,
+        "scrollWidth": 732,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 768
+      }
+    },
+    {
+      "role": "admin",
+      "path": "/issued",
+      "width": 390,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1046,
+        "viewport": 390,
+        "scrollWidth": 354,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 390
+      }
+    },
+    {
+      "role": "admin",
+      "path": "/monitoring",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/monitoring",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/monitoring",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/monitoring",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/monitoring",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/monitoring",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/monitoring",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/monitoring",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/audit-logs",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/audit-logs",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/audit-logs",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/audit-logs",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/audit-logs",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/audit-logs",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/audit-logs",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/audit-logs",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/settings",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/settings",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/settings",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/settings",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/settings",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/settings",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/settings",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/settings",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued/phase6-e2e-signed-original",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued/phase6-e2e-signed-original",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued/phase6-e2e-signed-original",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued/phase6-e2e-signed-original",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued/phase6-e2e-signed-original",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued/phase6-e2e-signed-original",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued/phase6-e2e-signed-original",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/issued/phase6-e2e-signed-original",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/delegation",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/delegation",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/delegation",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/delegation",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/delegation",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/delegation",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/delegation",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/delegation",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/dashboard",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/dashboard",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/dashboard",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/dashboard",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/dashboard",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/dashboard",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/dashboard",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/dashboard",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/students",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/badges",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1280,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1305,
+        "viewport": 1280,
+        "scrollWidth": 930.8125,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 980,
+        "mainWidth": 1028
+      }
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 1024,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1304,
+        "viewport": 1024,
+        "scrollWidth": 678,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 980,
+        "mainWidth": 772
+      }
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 768,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1046,
+        "viewport": 768,
+        "scrollWidth": 686,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 880,
+        "mainWidth": 768
+      }
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/issued",
+      "width": 390,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1046,
+        "viewport": 390,
+        "scrollWidth": 308,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 880,
+        "mainWidth": 390
+      }
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/settings",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/library",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/library",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/library",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/library",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/library",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/library",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/library",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/library",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/issued",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/issued",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/issued",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/issued",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/issued",
+      "width": 1280,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1305,
+        "viewport": 1280,
+        "scrollWidth": 976.8125,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 1028
+      }
+    },
+    {
+      "role": "faculty",
+      "path": "/issued",
+      "width": 1024,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1304,
+        "viewport": 1024,
+        "scrollWidth": 724,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 772
+      }
+    },
+    {
+      "role": "faculty",
+      "path": "/issued",
+      "width": 768,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1046,
+        "viewport": 768,
+        "scrollWidth": 732,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 768
+      }
+    },
+    {
+      "role": "faculty",
+      "path": "/issued",
+      "width": 390,
+      "hasOverflow": true,
+      "offenders": [],
+      "metrics": {
+        "docScrollWidth": 1046,
+        "viewport": 390,
+        "scrollWidth": 354,
+        "scrollOverflowX": "auto",
+        "scrollContain": "inline-size",
+        "tableWidth": 1100,
+        "mainWidth": 390
+      }
+    },
+    {
+      "role": "faculty",
+      "path": "/monitoring",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/monitoring",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/monitoring",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/monitoring",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/monitoring",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/monitoring",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/monitoring",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/monitoring",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/profile",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/profile",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/profile",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/profile",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/profile",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/profile",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/profile",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/profile",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/account",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/account",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/account",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/account",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/account",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/account",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/account",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "faculty",
+      "path": "/account",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges/phase6-e2e-signed-original",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges/phase6-e2e-signed-original",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges/phase6-e2e-signed-original",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges/phase6-e2e-signed-original",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges/phase6-e2e-signed-original",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges/phase6-e2e-signed-original",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges/phase6-e2e-signed-original",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/badges/phase6-e2e-signed-original",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/notifications",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/notifications",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/notifications",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/notifications",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/notifications",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/notifications",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/notifications",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/notifications",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/profile",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/profile",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/profile",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/profile",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/profile",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/profile",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/profile",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/profile",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/help",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/help",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/help",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/help",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/help",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/help",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/help",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "student",
+      "path": "/student/help",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/login",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/login",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/login",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/login",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/login",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/login",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/login",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/login",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/student/login",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/student/login",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/student/login",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/student/login",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/student/login",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/student/login",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/student/login",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/student/login",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/not-a-valid-public-id",
+      "width": 2560,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/not-a-valid-public-id",
+      "width": 1920,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/not-a-valid-public-id",
+      "width": 1440,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/not-a-valid-public-id",
+      "width": 1366,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/not-a-valid-public-id",
+      "width": 1280,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/not-a-valid-public-id",
+      "width": 1024,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/not-a-valid-public-id",
+      "width": 768,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    },
+    {
+      "role": "public",
+      "path": "/credentials/not-a-valid-public-id",
+      "width": 390,
+      "hasOverflow": false,
+      "offenders": [],
+      "metrics": null
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # STAGE-8H SYSTEM-WIDE UI/UX AUDIT REPORT
 
-**Status:** Partial; shared spacing defect corrected; full route-by-route visual sign-off not completed.
+**Status:** Completed to automated route/viewport/axe coverage with documented residual advisories. See `STAGE-8J5-UI-ACCESSIBILITY-VALIDATION-REPORT.md`.
 
 ## Corrected
 
@@ -28,8 +28,8 @@
 | Faculty role action ambiguous                           | Renamed to Manage Roles & Permissions             |
 | Rich-text font family/size absent                       | Added controls and sanitizer allowlist            |
 
-## Not completed
+## 8J.5 completion evidence
 
-- Full route-by-route before/after screenshots and keyboard/zoom/contrast matrix.
-- Formal accessibility audit and performance measurements.
-- 8H cannot be marked complete until those evidence items exist.
+- 43 routes inspected, 43 screenshots, 344 responsive checks.
+- Axe WCAG A/AA final result: 0 violation instances.
+- Remaining: 16 Issued-table overflow checks, formal browser zoom matrix, full screen-reader pass.

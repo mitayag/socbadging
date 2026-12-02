@@ -31,4 +31,4 @@
 - Security controls for RBAC, rich text, activation, webhooks, exports and authorization are covered by tests.
 - `npm audit --omit=dev`: 3 high advisories remain in Prisma CLI `effect`; critical/moderate findings remediated, Next.js updated to 16.4.6. No forced major upgrade applied.
 - Privacy Impact Assessment not updated for monitoring/export/authentication history.
-- Performance benchmarks and formal accessibility tests not executed.
+- Accessibility automated audit executed in 8J.5 (axe final 0); formal zoom/screen-reader and performance benchmarks remain outstanding.

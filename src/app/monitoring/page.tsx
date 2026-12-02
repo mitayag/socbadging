@@ -285,7 +285,11 @@ export default async function MonitoringPage({
             name="gradingPeriod"
             placeholder="Grading period"
           />
-          <select defaultValue={filters.status ?? ""} name="status">
+          <select
+            aria-label="Filter monitoring by status"
+            defaultValue={filters.status ?? ""}
+            name="status"
+          >
             <option value="">All statuses</option>
             {statuses.map((status) => (
               <option key={status} value={status}>

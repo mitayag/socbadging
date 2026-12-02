@@ -45,13 +45,17 @@ export function StudentBadgeCollection({
     <>
       <form className="filters student-badge-filters" method="get">
         <input name="q" defaultValue={query.q ?? ""} placeholder="Search badge, class, or issuer" />
-        <select name="status" defaultValue={query.status ?? ""}>
+        <select
+          aria-label="Filter badges by status"
+          name="status"
+          defaultValue={query.status ?? ""}
+        >
           <option value="">All Statuses</option>
           <option value="ACTIVE">Active</option>
           <option value="EXPIRED">Expired</option>
           <option value="REVOKED">Revoked</option>
         </select>
-        <select name="sort" defaultValue={query.sort ?? "issued_desc"}>
+        <select aria-label="Sort badges" name="sort" defaultValue={query.sort ?? "issued_desc"}>
           <option value="issued_desc">Newest first</option>
           <option value="issued_asc">Oldest first</option>
           <option value="status">Status</option>

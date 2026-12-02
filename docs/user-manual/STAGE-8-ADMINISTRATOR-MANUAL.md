@@ -12,3 +12,5 @@
 10. Use Faculty Support only within delegated scope; Admin targets remain blocked.
 
 Screenshots: `docs/evidence/stage-8/8c`, `8d`, `8e`, `8f`, `8g`.
+
+Final Stage 8J.5 screenshots: `docs/evidence/stage-8j/ui-audit/`.

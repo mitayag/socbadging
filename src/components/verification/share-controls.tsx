@@ -106,36 +106,20 @@ export function ShareControls({
           </button>
         ) : null}
         {linkedInProfileUrl ? (
-          <a
-            aria-label="Add certification to LinkedIn profile"
-            className="secondary-button export-link"
-            {...externalLink(linkedInProfileUrl)}
-          >
+          <a className="secondary-button export-link" {...externalLink(linkedInProfileUrl)}>
             Add to LinkedIn Profile
           </a>
         ) : null}
-        <a
-          aria-label="Share on LinkedIn"
-          className="secondary-button export-link"
-          {...externalLink(linkedInUrl)}
-        >
+        <a className="secondary-button export-link" {...externalLink(linkedInUrl)}>
           LinkedIn
         </a>
-        <a
-          aria-label="Share on Facebook"
-          className="secondary-button export-link"
-          {...externalLink(facebookUrl)}
-        >
+        <a className="secondary-button export-link" {...externalLink(facebookUrl)}>
           Facebook
         </a>
-        <a aria-label="Share on X" className="secondary-button export-link" {...externalLink(xUrl)}>
+        <a className="secondary-button export-link" {...externalLink(xUrl)}>
           X
         </a>
-        <a
-          aria-label="Share by email"
-          className="secondary-button export-link"
-          {...externalLink(emailUrl)}
-        >
+        <a className="secondary-button export-link" {...externalLink(emailUrl)}>
           Email
         </a>
       </div>

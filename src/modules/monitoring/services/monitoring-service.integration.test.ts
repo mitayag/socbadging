@@ -7,9 +7,9 @@ import { prisma } from "@/platform/db/prisma";
 import { getMonitoringReport } from "./monitoring-service";
 import {
   previewMonitoringReminders,
-  processMonitoringReminders,
   queueMonitoringReminders,
 } from "./monitoring-reminder-service";
+import { processMonitoringReminders } from "./monitoring-reminder-worker";
 
 const suffix = randomUUID().slice(0, 8);
 let admin: Actor;

@@ -1,0 +1,12 @@
+# STAGE-8J.5 VISUAL DEFECT REGISTER
+
+| ID     | Route/component                                                    | Severity | Finding                                                                       | Resolution                                                               |
+| ------ | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| UI5-01 | Classes/Issued count & pagination                                  | Medium   | Count labels crowded against filters/table                                    | Corrected shared spacing; single RecordPagination count                  |
+| UI5-02 | Departments/Catalog/Library/Monitoring/Student badges/Class badges | High     | Select controls lacked accessible names                                       | Added aria-labels                                                        |
+| UI5-03 | Global user menu                                                   | Medium   | Accessible name conflicted with visible name/role                             | Removed conflicting aria-label; visible text used                        |
+| UI5-04 | Faculty/Class row actions                                          | Medium   | Label-in-name mismatch                                                        | Aligned aria labels with visible action text                             |
+| UI5-05 | Sidebar footer/form messages                                       | Medium   | Contrast violations                                                           | Explicit high-contrast colors/background; axe 0                          |
+| UI5-06 | Public credential share links                                      | Medium   | Label-in-name mismatch                                                        | Removed conflicting aria-labels; visible labels used                     |
+| UI5-07 | Issued/Class Issued tables                                         | Medium   | 16 document overflow checks at 1280/1024/768/390; table scroll remains usable | Partially corrected (internal scroll/header sticky); documented residual |
+| UI5-08 | Browser zoom 80–200%                                               | Advisory | Not executed                                                                  | Documented; manual verification required                                 |

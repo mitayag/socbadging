@@ -152,18 +152,22 @@ export default async function DepartmentsPage({
 
         <form className="filters">
           <input name="q" defaultValue={params.q} placeholder="Search name, code or description" />
-          <select name="status" defaultValue={status ?? ""}>
+          <select
+            aria-label="Filter departments by status"
+            name="status"
+            defaultValue={status ?? ""}
+          >
             <option value="">All Statuses</option>
             <option>ACTIVE</option>
             <option>ARCHIVED</option>
           </select>
-          <select name="sort" defaultValue={sort}>
+          <select aria-label="Sort departments" name="sort" defaultValue={sort}>
             <option value="name">Sort: Name</option>
             <option value="code">Sort: Code</option>
             <option value="status">Sort: Status</option>
             <option value="updated">Sort: Recently Updated</option>
           </select>
-          <select name="pageSize" defaultValue={String(pageSize)}>
+          <select aria-label="Departments per page" name="pageSize" defaultValue={String(pageSize)}>
             {departmentPageSizes.map((size) => (
               <option key={size} value={size}>
                 {size} per page

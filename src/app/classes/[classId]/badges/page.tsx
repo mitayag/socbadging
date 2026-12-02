@@ -248,7 +248,11 @@ export default async function BadgesPage({
         )}
         <form className="filters">
           <input name="q" defaultValue={q.q} placeholder="Search badge templates" />
-          <select name="status" defaultValue={status ?? ""}>
+          <select
+            aria-label="Filter badge templates by status"
+            name="status"
+            defaultValue={status ?? ""}
+          >
             <option value="">All Statuses</option>
             <option>ACTIVE</option>
             <option>ARCHIVED</option>

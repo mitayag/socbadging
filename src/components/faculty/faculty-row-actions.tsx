@@ -103,7 +103,7 @@ export function FacultyRowActions({
   return (
     <div className="faculty-actions">
       <Link
-        aria-label={`Manage delegated roles for ${faculty.name}`}
+        aria-label={`Manage Roles & Permissions for ${faculty.name}`}
         className="text-button"
         href={`/faculty/${encodeURIComponent(faculty.id)}/delegation`}
       >

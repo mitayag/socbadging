@@ -8,3 +8,5 @@
 6. Staff must use `/login`; students cannot use staff functions.
 
 Screenshots: `docs/evidence/stage-8/8f`.
+
+Final Stage 8J.5 screenshots: `docs/evidence/stage-8j/ui-audit/`.

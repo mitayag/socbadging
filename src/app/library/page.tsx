@@ -176,7 +176,11 @@ export default async function LibraryPage({
 
         <form className="filters">
           <input name="q" defaultValue={params.q} placeholder="Search badge or course" />
-          <select name="courseId" defaultValue={params.courseId ?? ""}>
+          <select
+            aria-label="Filter badges by course"
+            name="courseId"
+            defaultValue={params.courseId ?? ""}
+          >
             <option value="">All Courses</option>
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
@@ -184,7 +188,7 @@ export default async function LibraryPage({
               </option>
             ))}
           </select>
-          <select name="status" defaultValue={status ?? ""}>
+          <select aria-label="Filter badges by status" name="status" defaultValue={status ?? ""}>
             <option value="">All Statuses</option>
             {Object.entries(statusLabels).map(([value, label]) => (
               <option key={value} value={value}>
@@ -192,13 +196,13 @@ export default async function LibraryPage({
               </option>
             ))}
           </select>
-          <select name="sort" defaultValue={sort}>
+          <select aria-label="Sort badges" name="sort" defaultValue={sort}>
             <option value="updated">Sort: Recently Updated</option>
             <option value="name">Sort: Name</option>
             <option value="course">Sort: Course</option>
             <option value="status">Sort: Status</option>
           </select>
-          <select name="pageSize" defaultValue={String(pageSize)}>
+          <select aria-label="Badges per page" name="pageSize" defaultValue={String(pageSize)}>
             {badgeLibraryPageSizes.map((size) => (
               <option key={size} value={size}>
                 {size} per page

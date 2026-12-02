@@ -1,0 +1,263 @@
+{
+  "generatedAt": "2026-12-02T21:51:18.769Z",
+  "axeResults": [
+    {
+      "role": "admin",
+      "path": "/dashboard",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/faculty",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/roles-permissions",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/departments",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/students",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/classes",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/students",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/badges",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/issued",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/classes/phase6-e2e-class/settings",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/catalog",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/library",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/issued",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/monitoring",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/audit-logs",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/settings",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/issued/phase6-e2e-signed-original",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "path": "/faculty/phase6-e2e-faculty/delegation",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/dashboard",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/classes",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/students",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/badges",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/issued",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/classes/phase6-e2e-class/settings",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/library",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/issued",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/monitoring",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/profile",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "faculty",
+      "path": "/account",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "student",
+      "path": "/student/badges",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "student",
+      "path": "/student/badges/phase6-e2e-signed-original",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "student",
+      "path": "/student/notifications",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "student",
+      "path": "/student/profile",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "student",
+      "path": "/student/help",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "public",
+      "path": "/login",
+      "status": "redirected",
+      "violations": []
+    },
+    {
+      "role": "public",
+      "path": "/student/login",
+      "status": "redirected",
+      "violations": []
+    },
+    {
+      "role": "public",
+      "path": "/credentials/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "public",
+      "path": "/credentials/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "public",
+      "path": "/credentials/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "status": "inspected",
+      "violations": []
+    },
+    {
+      "role": "public",
+      "path": "/credentials/not-a-valid-public-id",
+      "status": "inspected",
+      "violations": []
+    }
+  ]
+}

@@ -57,6 +57,10 @@ Enrollment/removal notifications are email/queue features without a new screen; 
 | ----------------------------- | ---------------------------- | ----------------------------------------------- |
 | `reminder-review-desktop.png` | Manual reminder confirmation | Selected faculty, grouped requirements, preview |
 
+## Stage 8J.5 — `docs/evidence/stage-8j/ui-audit/`
+
+43 final route screenshots for admin, faculty, student and public contexts; route coverage and overflow JSON in the same directory.
+
 ## Pending
 
 8H route-by-route screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

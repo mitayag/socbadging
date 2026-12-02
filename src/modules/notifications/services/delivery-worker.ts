@@ -22,7 +22,7 @@ import type { EmailRecipientPolicy } from "@/config/env";
 import { isDeliveryRecipientAllowed } from "./recipient-policy";
 import { isRecipientSuppressed } from "./recipient-suppression-core";
 import { processEnrollmentNotifications } from "./enrollment-notification-service";
-import { processMonitoringReminders } from "@/modules/monitoring/services/monitoring-reminder-service";
+import { processMonitoringReminders } from "@/modules/monitoring/services/monitoring-reminder-worker";
 import { calculateNextAttempt, classifySmtpFailure } from "./retry-policy";
 import type { SmtpTransport } from "./smtp-client";
 
