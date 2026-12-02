@@ -1,0 +1,407 @@
+import "server-only";
+
+import { z } from "zod";
+
+import {
+  AuthorizationError,
+  requireRole,
+  requireStaff,
+} from "@/modules/identity/policies/authorization";
+import type { Actor } from "@/modules/identity/types";
+import { prisma } from "@/platform/db/prisma";
+
+export const permissionCatalogue = [
+  {
+    group: "Departments",
+    permissions: [
+      { key: "department.view", label: "View departments" },
+      { key: "department.manage", label: "Manage departments" },
+    ],
+  },
+  {
+    group: "Faculty and students",
+    permissions: [
+      { key: "faculty.manage", label: "Manage faculty accounts" },
+      { key: "faculty.password.reset", label: "Reset faculty passwords (scoped)" },
+      { key: "student.manage", label: "Manage student accounts" },
+    ],
+  },
+  {
+    group: "Badge library",
+    permissions: [
+      { key: "badge.proposal.review", label: "Review badge proposals" },
+      { key: "badge.proposal.approve", label: "Approve badge proposals" },
+      { key: "badge.proposal.reject", label: "Reject badge proposals" },
+      { key: "badge.library.manage", label: "Manage badge library and versions" },
+      { key: "badge.library.view", label: "View badge library" },
+    ],
+  },
+  {
+    group: "Credentials",
+    permissions: [{ key: "credential.manage", label: "Manage and revoke credentials" }],
+  },
+  {
+    group: "Monitoring and reports",
+    permissions: [
+      { key: "monitoring.view", label: "View badge issuance monitoring" },
+      { key: "monitoring.export", label: "Export monitoring reports" },
+    ],
+  },
+  {
+    group: "Operations",
+    permissions: [
+      { key: "notifications.manage", label: "Manage notification retries" },
+      { key: "audit.view", label: "View audit logs" },
+      { key: "roles.manage", label: "Manage roles and permissions" },
+    ],
+  },
+] as const;
+
+export const allPermissions = permissionCatalogue.flatMap((group) =>
+  group.permissions.map((permission) => permission.key),
+) as string[];
+
+export type PermissionKey = (typeof allPermissions)[number];
+export type PermissionResource = { ownerUserId?: string | null; departmentId?: string | null };
+
+const roleInputSchema = z.object({
+  name: z.string().trim().min(2).max(191),
+  slug: z
+    .string()
+    .trim()
+    .max(100)
+    .regex(/^[a-z0-9-]+$/, "Use lowercase letters, numbers and hyphens")
+    .optional()
+    .or(z.literal("")),
+  description: z.string().trim().max(2000).optional().or(z.literal("")),
+  permissions: z.array(z.string()).default([]),
+});
+
+const assignmentInputSchema = z.object({
+  userId: z.string().trim().min(1),
+  roleId: z.string().trim().min(1),
+  scope: z.enum(["OWN", "DEPARTMENT", "SCHOOL"]),
+  departmentId: z.string().trim().optional().or(z.literal("")),
+});
+
+function slugify(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function validPermissions(values: string[]) {
+  const allowed = new Set(allPermissions);
+  const unique = [...new Set(values)];
+  const invalid = unique.filter((value) => !allowed.has(value));
+  if (invalid.length) throw new Error(`Unknown permission: ${invalid.join(", ")}`);
+  return unique;
+}
+
+export function isAdministrator(actor: Actor) {
+  return actor.role === "ADMIN";
+}
+
+export async function hasPermission(
+  actor: Actor | null | undefined,
+  permission: PermissionKey | string,
+  resource: PermissionResource = {},
+) {
+  const authenticated = requireStaff(actor);
+  if (authenticated.role === "ADMIN") return true;
+  if (authenticated.role !== "FACULTY") return false;
+  const assignments = await prisma.facultyRoleAssignment.findMany({
+    where: {
+      userId: authenticated.id,
+      role: { permissions: { some: { permission } } },
+    },
+    select: { scope: true, departmentId: true },
+  });
+  if (!assignments.length) return false;
+  if (resource.ownerUserId === undefined && resource.departmentId === undefined) return true;
+  return assignments.some((assignment) => {
+    if (assignment.scope === "SCHOOL") return true;
+    if (assignment.scope === "OWN")
+      return Boolean(resource.ownerUserId) && resource.ownerUserId === authenticated.id;
+    if (assignment.scope === "DEPARTMENT")
+      return Boolean(resource.departmentId) && assignment.departmentId === resource.departmentId;
+    return false;
+  });
+}
+
+export async function requirePermission(
+  actor: Actor | null | undefined,
+  permission: PermissionKey | string,
+  resource: PermissionResource = {},
+) {
+  if (!(await hasPermission(actor, permission, resource))) {
+    throw new AuthorizationError("You do not have permission to perform this action.");
+  }
+}
+
+export async function listFacultyRoles(actor: Actor) {
+  requireRole(actor, "ADMIN");
+  return prisma.facultyRole.findMany({
+    include: {
+      permissions: { select: { permission: true }, orderBy: { permission: "asc" } },
+      _count: { select: { assignments: true } },
+    },
+    orderBy: [{ isProtected: "desc" }, { isSystem: "desc" }, { name: "asc" }],
+  });
+}
+
+export async function createFacultyRole(actor: Actor, raw: unknown) {
+  requireRole(actor, "ADMIN");
+  const input = roleInputSchema.parse(raw);
+  const permissions = validPermissions(input.permissions);
+  const slug = input.slug ? input.slug : slugify(input.name);
+  if (!slug) throw new Error("A valid role slug is required.");
+  if (slug === "administrator") throw new Error("The Administrator role is protected.");
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const role = await tx.facultyRole.create({
+        data: {
+          name: input.name,
+          slug,
+          description: input.description || null,
+          isSystem: false,
+          isProtected: false,
+          permissions: { create: permissions.map((permission) => ({ permission })) },
+        },
+        include: { permissions: true },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          action: "role.created",
+          entityType: "FacultyRole",
+          entityId: role.id,
+          contextJson: { slug, permissions: permissions.length },
+        },
+      });
+      return role;
+    });
+  } catch (error) {
+    if (error && typeof error === "object" && (error as { code?: unknown }).code === "P2002") {
+      throw new Error("A role with this slug already exists.");
+    }
+    throw error;
+  }
+}
+
+export async function updateFacultyRole(actor: Actor, roleId: string, raw: unknown) {
+  requireRole(actor, "ADMIN");
+  const role = await prisma.facultyRole.findUniqueOrThrow({ where: { id: roleId } });
+  if (role.isProtected) throw new Error("Protected roles cannot be modified.");
+  const input = roleInputSchema.parse(raw);
+  const permissions = validPermissions(input.permissions);
+  return prisma.$transaction(async (tx) => {
+    await tx.facultyRolePermission.deleteMany({ where: { roleId } });
+    const updated = await tx.facultyRole.update({
+      where: { id: roleId },
+      data: {
+        name: role.isSystem ? role.name : input.name,
+        description: input.description || null,
+        permissions: { create: permissions.map((permission) => ({ permission })) },
+      },
+      include: { permissions: true },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "role.updated",
+        entityType: "FacultyRole",
+        entityId: roleId,
+        contextJson: { permissions: permissions.length },
+      },
+    });
+    return updated;
+  });
+}
+
+export async function deleteFacultyRole(actor: Actor, roleId: string) {
+  requireRole(actor, "ADMIN");
+  const role = await prisma.facultyRole.findUniqueOrThrow({
+    where: { id: roleId },
+    include: { _count: { select: { assignments: true } } },
+  });
+  if (role.isProtected || role.isSystem) {
+    throw new Error("System and protected roles cannot be deleted.");
+  }
+  if (role._count.assignments > 0) {
+    throw new Error("This role is assigned to faculty; revoke the assignments first.");
+  }
+  return prisma.$transaction(async (tx) => {
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "role.deleted",
+        entityType: "FacultyRole",
+        entityId: roleId,
+      },
+    });
+    return tx.facultyRole.delete({ where: { id: roleId } });
+  });
+}
+
+export async function listRoleAssignments(actor: Actor) {
+  requireRole(actor, "ADMIN");
+  return prisma.facultyRoleAssignment.findMany({
+    include: {
+      user: { select: { id: true, name: true, email: true, role: true, status: true } },
+      role: { select: { id: true, name: true, slug: true, isProtected: true } },
+      department: { select: { id: true, name: true, code: true } },
+    },
+    orderBy: [{ createdAt: "desc" }],
+  });
+}
+
+export async function listAssignableFaculty(actor: Actor) {
+  requireRole(actor, "ADMIN");
+  return prisma.user.findMany({
+    where: { role: "FACULTY", status: "ACTIVE" },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      facultyProfile: { select: { departmentId: true, department: { select: { name: true } } } },
+    },
+    orderBy: { name: "asc" },
+  });
+}
+
+export async function assignFacultyRole(actor: Actor, raw: unknown) {
+  requireRole(actor, "ADMIN");
+  const input = assignmentInputSchema.parse(raw);
+  const [user, role, department] = await Promise.all([
+    prisma.user.findUniqueOrThrow({
+      where: { id: input.userId },
+      select: { id: true, role: true, status: true },
+    }),
+    prisma.facultyRole.findUniqueOrThrow({ where: { id: input.roleId } }),
+    input.departmentId
+      ? prisma.department.findUniqueOrThrow({ where: { id: input.departmentId } })
+      : Promise.resolve(null),
+  ]);
+  if (user.role !== "FACULTY" || user.status !== "ACTIVE") {
+    throw new Error("Delegated roles can only be assigned to active faculty accounts.");
+  }
+  if (role.isProtected || role.slug === "administrator") {
+    throw new Error("The Administrator role cannot be assigned through delegation.");
+  }
+  if (input.scope === "DEPARTMENT" && !department) {
+    throw new Error("A department is required for a department-scoped role.");
+  }
+  if (input.scope !== "DEPARTMENT" && department) {
+    throw new Error("A department is only valid for department-scoped roles.");
+  }
+  if (department && department.status !== "ACTIVE") {
+    throw new Error("Archived departments cannot be used for new role assignments.");
+  }
+  const existing = await prisma.facultyRoleAssignment.findFirst({
+    where: {
+      userId: input.userId,
+      roleId: input.roleId,
+      scope: input.scope,
+      departmentId: input.scope === "DEPARTMENT" ? input.departmentId : null,
+    },
+  });
+  if (existing) throw new Error("This role is already assigned with the same scope.");
+  return prisma.$transaction(async (tx) => {
+    const assignment = await tx.facultyRoleAssignment.create({
+      data: {
+        userId: input.userId,
+        roleId: input.roleId,
+        scope: input.scope,
+        departmentId: input.scope === "DEPARTMENT" ? input.departmentId : null,
+      },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "role.assigned",
+        entityType: "FacultyRoleAssignment",
+        entityId: assignment.id,
+        contextJson: {
+          userId: input.userId,
+          roleId: input.roleId,
+          scope: input.scope,
+          departmentId: input.departmentId || null,
+        },
+      },
+    });
+    return assignment;
+  });
+}
+
+export async function revokeFacultyRole(actor: Actor, assignmentId: string) {
+  requireRole(actor, "ADMIN");
+  const assignment = await prisma.facultyRoleAssignment.findUniqueOrThrow({
+    where: { id: assignmentId },
+    select: { id: true, userId: true, roleId: true, scope: true, departmentId: true },
+  });
+  return prisma.$transaction(async (tx) => {
+    await tx.facultyRoleAssignment.delete({ where: { id: assignmentId } });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "role.revoked",
+        entityType: "FacultyRoleAssignment",
+        entityId: assignmentId,
+        contextJson: assignment,
+      },
+    });
+    return assignment;
+  });
+}
+
+export async function getEffectivePermissions(actor: Actor, userId?: string) {
+  const authenticated = requireStaff(actor);
+  const targetId = userId ?? authenticated.id;
+  if (targetId !== authenticated.id) requireRole(authenticated, "ADMIN");
+  const assignments = await prisma.facultyRoleAssignment.findMany({
+    where: { userId: targetId },
+    include: {
+      role: { include: { permissions: { select: { permission: true } } } },
+      department: { select: { id: true, name: true } },
+    },
+    orderBy: [{ role: { name: "asc" } }, { scope: "asc" }],
+  });
+  return assignments.map((assignment) => ({
+    assignmentId: assignment.id,
+    role: assignment.role.name,
+    roleId: assignment.role.id,
+    scope: assignment.scope,
+    department: assignment.department,
+    permissions: assignment.role.permissions.map((permission) => permission.permission),
+  }));
+}
+
+export async function getReviewScope(actor: Actor) {
+  const staff = requireStaff(actor);
+  if (staff.role === "ADMIN") {
+    return { school: true, departmentIds: [] as string[], own: true, any: true };
+  }
+  const assignments = await prisma.facultyRoleAssignment.findMany({
+    where: {
+      userId: staff.id,
+      role: { permissions: { some: { permission: "badge.proposal.review" } } },
+    },
+    select: { scope: true, departmentId: true },
+  });
+  const departmentIds = [
+    ...new Set(
+      assignments
+        .map((assignment) => assignment.departmentId)
+        .filter((value): value is string => Boolean(value)),
+    ),
+  ];
+  return {
+    school: assignments.some((assignment) => assignment.scope === "SCHOOL"),
+    departmentIds,
+    own: assignments.some((assignment) => assignment.scope === "OWN"),
+    any: assignments.length > 0,
+  };
+}

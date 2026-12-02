@@ -16,6 +16,8 @@ vi.mock("@/platform/db/prisma", () => ({
       findMany: mocks.findManyDefinitions,
     },
     badgeDefinitionVersion: { findUniqueOrThrow: mocks.findVersion },
+    facultyRoleAssignment: { findMany: vi.fn().mockResolvedValue([]) },
+    user: { findUnique: vi.fn().mockResolvedValue({ facultyProfile: { departmentId: null } }) },
     course: { findUniqueOrThrow: mocks.findCourse },
     $transaction: vi.fn(),
   },
@@ -54,6 +56,18 @@ describe("badge library lifecycle rules", () => {
   });
 
   it("blocks faculty from approving or rejecting badge versions", async () => {
+    mocks.findVersion.mockResolvedValue({
+      id: "version-1",
+      version: 1,
+      status: "PENDING_APPROVAL",
+      createdByUserId: "faculty-2",
+      badgeDefinition: {
+        id: "definition-1",
+        status: "APPROVED",
+        createdByUserId: "faculty-2",
+        versions: [{ id: "version-1", version: 1, status: "PENDING_APPROVAL" }],
+      },
+    });
     await expect(reviewBadgeDefinition(faculty, "version-1", "APPROVED")).rejects.toBeInstanceOf(
       AuthorizationError,
     );

@@ -13,6 +13,7 @@ import {
   type BadgeLibrarySort,
 } from "@/modules/badge-library/services/badge-library-service";
 import { listCourseOptions } from "@/modules/catalog/services/course-service";
+import { hasPermission } from "@/modules/access/services/faculty-permission-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import { createBadgeDefinitionAction } from "./actions";
 
@@ -35,9 +36,9 @@ const statusLabels: Record<string, string> = {
   ARCHIVED: "Archived",
 };
 
-function parseScope(value: string | undefined, isAdmin: boolean): BadgeLibraryScope {
+function parseScope(value: string | undefined, canReview: boolean): BadgeLibraryScope {
   if (value === "mine") return "mine";
-  if (value === "queue" && isAdmin) return "queue";
+  if (value === "queue" && canReview) return "queue";
   return "library";
 }
 
@@ -74,7 +75,8 @@ export default async function LibraryPage({
   if (actor.role === "STUDENT") redirect("/student");
   const params = await searchParams;
   const isAdmin = actor.role === "ADMIN";
-  const scope = parseScope(params.scope, isAdmin);
+  const canReview = isAdmin || (await hasPermission(actor, "badge.proposal.review"));
+  const scope = parseScope(params.scope, canReview);
   const status = parseStatus(params.status);
   const sort = parseSort(params.sort);
   const pageSize = parsePageSize(params.pageSize);
@@ -145,7 +147,7 @@ export default async function LibraryPage({
           <Link className={scope === "mine" ? "active" : undefined} href="/library?scope=mine">
             My Proposals ({summary.drafts + summary.rejected})
           </Link>
-          {isAdmin ? (
+          {canReview ? (
             <Link className={scope === "queue" ? "active" : undefined} href="/library?scope=queue">
               Approval Queue ({summary.queue})
             </Link>
@@ -272,7 +274,7 @@ export default async function LibraryPage({
               header: "Actions",
               render: (row) => (
                 <Link className="secondary-button" href={`/library/${row.id}`}>
-                  {isAdmin && row.pendingVersions.length ? "Review" : "Open"}
+                  {canReview && row.pendingVersions.length ? "Review" : "Open"}
                 </Link>
               ),
             },

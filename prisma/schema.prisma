@@ -61,6 +61,12 @@ enum ClassBadgeAssignmentStatus {
   ARCHIVED
 }
 
+enum RoleScope {
+  OWN
+  DEPARTMENT
+  SCHOOL
+}
+
 enum BadgeIssuanceStatus {
   ACTIVE
   REVOKED
@@ -185,6 +191,7 @@ model User {
   auditLogs               AuditLog[]               @relation("AuditActor")
   facultyProfile          FacultyProfile?
   headedDepartments       Department[]             @relation("DepartmentHead")
+  facultyRoleAssignments  FacultyRoleAssignment[]  @relation("FacultyRoleAssignmentUser")
   ownedClasses            Class[]                  @relation("ClassOwner")
   ownedBadgeTemplates     BadgeTemplate[]          @relation("BadgeOwner")
   createdBadgeDefinitions BadgeDefinition[]        @relation("BadgeDefinitionCreator")
@@ -218,21 +225,67 @@ model FacultyProfile {
 }
 
 model Department {
-  id              String           @id @default(cuid())
-  name            String           @db.VarChar(191)
-  normalizedName  String           @unique @map("normalized_name") @db.VarChar(191)
-  code            String?          @unique @db.VarChar(50)
-  description     String?          @db.Text
-  headUserId      String?          @map("head_user_id")
-  status          DepartmentStatus @default(ACTIVE)
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
-  head            User?            @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
+  id              String                  @id @default(cuid())
+  name            String                  @db.VarChar(191)
+  normalizedName  String                  @unique @map("normalized_name") @db.VarChar(191)
+  code            String?                 @unique @db.VarChar(50)
+  description     String?                 @db.Text
+  headUserId      String?                 @map("head_user_id")
+  status          DepartmentStatus        @default(ACTIVE)
+  createdAt       DateTime                @default(now()) @map("created_at")
+  updatedAt       DateTime                @updatedAt @map("updated_at")
+  head            User?                   @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
   facultyProfiles FacultyProfile[]
+  roleAssignments FacultyRoleAssignment[]
 
   @@index([status, name])
   @@index([code])
   @@map("departments")
+}
+
+model FacultyRole {
+  id          String                  @id @default(cuid())
+  slug        String                  @unique @db.VarChar(100)
+  name        String                  @db.VarChar(191)
+  description String?                 @db.Text
+  isSystem    Boolean                 @default(false) @map("is_system")
+  isProtected Boolean                 @default(false) @map("is_protected")
+  createdAt   DateTime                @default(now()) @map("created_at")
+  updatedAt   DateTime                @updatedAt @map("updated_at")
+  permissions FacultyRolePermission[]
+  assignments FacultyRoleAssignment[]
+
+  @@index([name])
+  @@map("faculty_roles")
+}
+
+model FacultyRolePermission {
+  id         String      @id @default(cuid())
+  roleId     String      @map("role_id")
+  permission String      @db.VarChar(100)
+  role       FacultyRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permission])
+  @@index([permission])
+  @@map("faculty_role_permissions")
+}
+
+model FacultyRoleAssignment {
+  id           String      @id @default(cuid())
+  userId       String      @map("user_id")
+  roleId       String      @map("role_id")
+  scope        RoleScope   @default(OWN)
+  departmentId String?     @map("department_id")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+  user         User        @relation("FacultyRoleAssignmentUser", fields: [userId], references: [id], onDelete: Cascade)
+  role         FacultyRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([roleId])
+  @@index([departmentId])
+  @@map("faculty_role_assignments")
 }
 
 model Course {

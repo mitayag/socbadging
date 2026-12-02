@@ -205,8 +205,9 @@ export async function setDepartmentStatusManaged(
 
 export async function getDepartmentDependencies(actor: Actor, departmentId: string) {
   requireRole(actor, "ADMIN");
-  const [faculty, department] = await Promise.all([
+  const [faculty, roleAssignments, department] = await Promise.all([
     prisma.facultyProfile.count({ where: { departmentId } }),
+    prisma.facultyRoleAssignment.count({ where: { departmentId } }),
     prisma.department.findUniqueOrThrow({
       where: { id: departmentId },
       include: {
@@ -218,15 +219,23 @@ export async function getDepartmentDependencies(actor: Actor, departmentId: stri
       },
     }),
   ]);
-  return { faculty, head: department.head, facultySample: department.facultyProfiles };
+  return {
+    faculty,
+    roleAssignments,
+    head: department.head,
+    facultySample: department.facultyProfiles,
+  };
 }
 
 export async function deleteDepartment(actor: Actor, departmentId: string) {
   requireRole(actor, "ADMIN");
-  const dependencies = await prisma.facultyProfile.count({ where: { departmentId } });
-  if (dependencies > 0) {
+  const [dependencies, roleAssignments] = await Promise.all([
+    prisma.facultyProfile.count({ where: { departmentId } }),
+    prisma.facultyRoleAssignment.count({ where: { departmentId } }),
+  ]);
+  if (dependencies > 0 || roleAssignments > 0) {
     throw new Error(
-      `This department cannot be deleted because ${dependencies} faculty account${dependencies === 1 ? " is" : "s are"} assigned to it. Reassign them or archive the department instead.`,
+      `This department cannot be deleted because it is referenced by ${dependencies} faculty account${dependencies === 1 ? "" : "s"} and ${roleAssignments} role assignment${roleAssignments === 1 ? "" : "s"}. Reassign them or archive the department instead.`,
     );
   }
   return prisma.$transaction(async (tx) => {

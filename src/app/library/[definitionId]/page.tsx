@@ -11,6 +11,7 @@ import {
   getBadgeUsage,
 } from "@/modules/badge-library/services/badge-library-service";
 import { listClassOptions, listCourseOptions } from "@/modules/catalog/services/course-service";
+import { hasPermission } from "@/modules/access/services/faculty-permission-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import {
   archiveBadgeDefinitionAction,
@@ -59,6 +60,12 @@ export default async function BadgeDefinitionPage({
     notFound();
   }
   const isAdmin = actor.role === "ADMIN";
+  const canReview =
+    isAdmin ||
+    (await hasPermission(actor, "badge.proposal.review", {
+      ownerUserId: definition.createdByUserId,
+      departmentId: definition.createdBy.facultyProfile?.departmentId ?? null,
+    }));
   const isOwner = definition.createdByUserId === actor.id;
   const [courses, classes, usage, duplicates] = await Promise.all([
     listCourseOptions(actor),
@@ -219,7 +226,7 @@ export default async function BadgeDefinitionPage({
               </form>
             ) : null}
           </div>
-          {isAdmin && pending ? (
+          {canReview && pending ? (
             <div className="approval-actions">
               <form action={reviewBadgeDefinitionAction} className="form-grid">
                 <input name="definitionId" type="hidden" value={definition.id} />

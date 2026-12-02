@@ -51,15 +51,15 @@ Additive only:
 
 ## 6. Tests and actual results
 
-| Test | Result |
-| --- | --- |
-| Department service unit tests (auth, create/head, dependency delete, delete, pagination) | 6 passed |
-| Navigation tests | 7 passed |
-| Full unit suite | **927 passed / 125 files** |
-| Integration suite (MariaDB, 23 migrations) | **159 passed / 23 files** |
-| E2E `stage8-departments.spec.ts` (desktop + mobile) | **4 passed** |
-| Format / lint / typecheck | PASS |
-| Production build | PASS |
+| Test                                                                                     | Result                     |
+| ---------------------------------------------------------------------------------------- | -------------------------- |
+| Department service unit tests (auth, create/head, dependency delete, delete, pagination) | 6 passed                   |
+| Navigation tests                                                                         | 7 passed                   |
+| Full unit suite                                                                          | **927 passed / 125 files** |
+| Integration suite (MariaDB, 23 migrations)                                               | **159 passed / 23 files**  |
+| E2E `stage8-departments.spec.ts` (desktop + mobile)                                      | **4 passed**               |
+| Format / lint / typecheck                                                                | PASS                       |
+| Production build                                                                         | PASS                       |
 
 E2E covers create → search → edit → archive → restore → delete and faculty denial.
 

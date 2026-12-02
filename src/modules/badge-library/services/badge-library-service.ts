@@ -3,6 +3,11 @@ import "server-only";
 import { Prisma, type BadgeDefinitionStatus } from "@prisma/client";
 import { z } from "zod";
 
+import {
+  hasPermission,
+  getReviewScope,
+  requirePermission,
+} from "@/modules/access/services/faculty-permission-service";
 import { requireRole, requireStaff } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
@@ -76,12 +81,13 @@ function orderBy(sort: BadgeLibrarySort): Prisma.BadgeDefinitionOrderByWithRelat
 function visibleWhere(
   actor: Actor,
   filters: BadgeLibraryFilters,
+  reviewScope: { school: boolean; departmentIds: string[]; own: boolean; any: boolean } | null,
 ): Prisma.BadgeDefinitionWhereInput {
   const scope = filters.scope ?? "library";
-  if (actor.role === "FACULTY" && scope === "queue") {
+  if (actor.role === "FACULTY" && scope === "queue" && !reviewScope?.any) {
     throw new Error("Administrator access required");
   }
-  return {
+  const where: Prisma.BadgeDefinitionWhereInput = {
     ...(scope === "mine" ? { createdByUserId: actor.id } : {}),
     ...(scope === "queue" ? { versions: { some: { status: "PENDING_APPROVAL" } } } : {}),
     ...(actor.role === "FACULTY" && scope === "library"
@@ -99,6 +105,18 @@ function visibleWhere(
         }
       : {}),
   };
+  if (actor.role === "FACULTY" && scope === "queue" && reviewScope && !reviewScope.school) {
+    const scopeOr: Prisma.BadgeDefinitionWhereInput[] = [];
+    if (reviewScope.own) scopeOr.push({ createdByUserId: actor.id });
+    if (reviewScope.departmentIds.length) {
+      scopeOr.push({
+        createdBy: { facultyProfile: { departmentId: { in: reviewScope.departmentIds } } },
+      });
+    }
+    if (!scopeOr.length) throw new Error("Administrator access required");
+    where.AND = [{ OR: scopeOr }];
+  }
+  return where;
 }
 
 export async function listBadgeDefinitions(actor: Actor, filters: BadgeLibraryFilters = {}) {
@@ -106,7 +124,11 @@ export async function listBadgeDefinitions(actor: Actor, filters: BadgeLibraryFi
   const pageSize = badgeLibraryPageSizes.includes(filters.pageSize ?? 10)
     ? (filters.pageSize ?? 10)
     : 10;
-  const where = visibleWhere(actor, filters);
+  const reviewScope =
+    actor.role === "FACULTY" && (filters.scope ?? "library") === "queue"
+      ? await getReviewScope(actor)
+      : null;
+  const where = visibleWhere(actor, filters, reviewScope);
   const total = await prisma.badgeDefinition.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
@@ -114,7 +136,13 @@ export async function listBadgeDefinitions(actor: Actor, filters: BadgeLibraryFi
     where,
     include: {
       course: { select: { id: true, code: true, title: true } },
-      createdBy: { select: { id: true, name: true } },
+      createdBy: {
+        select: {
+          id: true,
+          name: true,
+          facultyProfile: { select: { departmentId: true } },
+        },
+      },
       versions: { orderBy: { version: "desc" } },
       _count: { select: { assignments: true } },
     },
@@ -140,10 +168,9 @@ export async function listBadgeDefinitions(actor: Actor, filters: BadgeLibraryFi
 
 export async function getLibrarySummary(actor: Actor) {
   requireStaff(actor);
+  const canQueue = actor.role === "ADMIN" || (await getReviewScope(actor)).any;
   const [queue, approved, drafts, rejected] = await Promise.all([
-    actor.role === "ADMIN"
-      ? prisma.badgeDefinitionVersion.count({ where: { status: "PENDING_APPROVAL" } })
-      : 0,
+    canQueue ? prisma.badgeDefinitionVersion.count({ where: { status: "PENDING_APPROVAL" } }) : 0,
     prisma.badgeDefinition.count({
       where: { status: "APPROVED", ...(actor.role === "FACULTY" ? {} : {}) },
     }),
@@ -169,7 +196,13 @@ export async function getBadgeDefinition(actor: Actor, definitionId: string) {
     where: { id: definitionId },
     include: {
       course: { select: { id: true, code: true, title: true, status: true } },
-      createdBy: { select: { id: true, name: true } },
+      createdBy: {
+        select: {
+          id: true,
+          name: true,
+          facultyProfile: { select: { departmentId: true } },
+        },
+      },
       versions: {
         orderBy: { version: "desc" },
         include: {
@@ -208,7 +241,12 @@ export async function getBadgeDefinition(actor: Actor, definitionId: string) {
       },
     },
   });
-  const canSeeUnapproved = staff.role === "ADMIN" || definition.createdByUserId === staff.id;
+  const canReview = await hasPermission(staff, "badge.proposal.review", {
+    ownerUserId: definition.createdByUserId,
+    departmentId: definition.createdBy.facultyProfile?.departmentId ?? null,
+  });
+  const canSeeUnapproved =
+    staff.role === "ADMIN" || definition.createdByUserId === staff.id || canReview;
   if (!canSeeUnapproved && !definition.versions.some((version) => version.status === "APPROVED")) {
     throw new Error("Badge definition not found");
   }
@@ -490,7 +528,7 @@ export async function reviewBadgeDefinition(
   rawDecision: unknown,
   note?: string,
 ) {
-  requireRole(actor, "ADMIN");
+  const staff = requireStaff(actor);
   const decision = decisionSchema.parse(rawDecision);
   const version = await prisma.badgeDefinitionVersion.findUniqueOrThrow({
     where: { id: versionId },
@@ -500,6 +538,28 @@ export async function reviewBadgeDefinition(
       },
     },
   });
+  if (decision === "ARCHIVED") {
+    requireRole(staff, "ADMIN");
+  } else {
+    const creator = await prisma.user.findUnique({
+      where: { id: version.createdByUserId },
+      select: { facultyProfile: { select: { departmentId: true } } },
+    });
+    await requirePermission(
+      staff,
+      decision === "APPROVED" ? "badge.proposal.approve" : "badge.proposal.reject",
+      {
+        ownerUserId: version.createdByUserId,
+        departmentId: creator?.facultyProfile?.departmentId ?? null,
+      },
+    );
+    if (
+      staff.role !== "ADMIN" &&
+      (version.createdByUserId === staff.id || version.badgeDefinition.createdByUserId === staff.id)
+    ) {
+      throw new Error("You cannot approve or reject your own badge proposal.");
+    }
+  }
   if (version.badgeDefinition.status === "ARCHIVED") {
     throw new Error("Archived badges cannot be reviewed.");
   }

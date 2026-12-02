@@ -7,6 +7,7 @@ import {
   GraduationCap,
   Library,
   Building2,
+  ShieldCheck,
   BookMarked,
   Settings,
   UserRound,
@@ -32,6 +33,12 @@ const adminItems: NavigationItem[] = [
   { label: "Course Catalog", href: "/catalog", icon: BookMarked, phase: "available" },
   { label: "Badge Library", href: "/library", icon: Library, phase: "available" },
   { label: "Departments", href: "/departments", icon: Building2, phase: "available" },
+  {
+    label: "Roles & Permissions",
+    href: "/roles-permissions",
+    icon: ShieldCheck,
+    phase: "available",
+  },
   { label: "Notifications", href: "/notifications", icon: Bell, phase: "available" },
   {
     label: "Faculty Management",
