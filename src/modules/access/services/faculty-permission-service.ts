@@ -56,6 +56,9 @@ export const permissionCatalogue = [
     permissions: [
       { key: "notifications.manage", label: "Manage notification retries" },
       { key: "audit.view", label: "View audit logs" },
+      { key: "backup.manage", label: "Create, verify and restore-drill backups" },
+      { key: "backup.view", label: "View backup history and schedule" },
+      { key: "backup.download", label: "Download encrypted backup archives" },
       { key: "roles.manage", label: "Manage roles and permissions" },
     ],
   },

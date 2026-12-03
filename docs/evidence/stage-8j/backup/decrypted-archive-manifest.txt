@@ -1,0 +1,5 @@
+backup-2026-12-03T00-52-34-942Z-c228198d/
+backup-2026-12-03T00-52-34-942Z-c228198d/backup.properties
+backup-2026-12-03T00-52-34-942Z-c228198d/media.tar.gz
+backup-2026-12-03T00-52-34-942Z-c228198d/database.sql
+backup-2026-12-03T00-52-34-942Z-c228198d/SHA256SUMS

@@ -24,6 +24,7 @@ import { isRecipientSuppressed } from "./recipient-suppression-core";
 import { processEnrollmentNotifications } from "./enrollment-notification-service";
 import { processMonitoringReminders } from "@/modules/monitoring/services/monitoring-reminder-worker";
 import { processFacultyNotifications } from "@/modules/faculty/services/faculty-notification-worker";
+import { processBackupSchedule } from "@/modules/backup/services/backup-worker";
 import { calculateNextAttempt, classifySmtpFailure } from "./retry-policy";
 import type { SmtpTransport } from "./smtp-client";
 
@@ -428,6 +429,11 @@ export async function runDeliveryCycle(
     const faculty = await processFacultyNotifications(prisma, smtp, config);
     facultyProcessed = faculty.processed;
     if (faculty.mailStatus === "degraded") mailStatus = "degraded";
+  }
+  try {
+    await processBackupSchedule(prisma);
+  } catch {
+    // Backup schedule failures are audited by the backup worker when possible.
   }
   return {
     processed: claimed.length + enrollmentProcessed + reminderProcessed + facultyProcessed,

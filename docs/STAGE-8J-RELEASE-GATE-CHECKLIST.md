@@ -18,4 +18,4 @@
 | Manuals and release documentation                                               | PARTIAL (local manuals created; screenshots partial) |
 | Production deployment/rollback rehearsal                                        | BLOCKED                                              |
 
-**Classification: RELEASE BLOCKED** — 8J migration/credential gates pass; FR-S8-010 implemented with advisories; dependency container findings need owner decision; privacy, zoom/screen-reader, performance and final 22→34 rehearsal remain.
+**Classification: RELEASE BLOCKED** — 8J migration/credential gates pass; FR-S8-010 and FR-S8-011 implemented with advisories; dependency container findings need owner decision; privacy, zoom/screen-reader, performance, backup-import/offsite activation and final 22→35 rehearsal remain.

@@ -40,6 +40,7 @@ const adminItems: NavigationItem[] = [
     phase: "available",
   },
   { label: "Departments", href: "/departments", icon: Building2, phase: "available" },
+  { label: "Backup & Restore", href: "/backups", icon: Settings, phase: "available" },
   {
     label: "Roles & Permissions",
     href: "/roles-permissions",

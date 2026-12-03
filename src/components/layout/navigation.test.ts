@@ -12,6 +12,7 @@ describe("getNavigationItems", () => {
       "Badge Library",
       "Badge Issuance Monitoring",
       "Departments",
+      "Backup & Restore",
       "Roles & Permissions",
       "Faculty Support",
       "Notifications",

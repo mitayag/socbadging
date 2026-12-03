@@ -3706,3 +3706,19 @@ body {
   max-width: 100%;
   overflow-x: clip;
 }
+
+.nav-link {
+  color: #f5f9ff;
+}
+.nav-link span {
+  color: inherit;
+}
+.primary-nav {
+  padding-bottom: 8px;
+}
+
+.primary-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}

@@ -1,10 +1,10 @@
 # STAGE-8J.5 ROUTE COVERAGE MATRIX
 
-Automated matrix: `docs/evidence/stage-8j/ui-audit/route-coverage.json` (45 inspected routes). Account contexts: Administrator, Faculty, Student, Public.
+Automated matrix: `docs/evidence/stage-8j/ui-audit/route-coverage.json` (46 inspected routes). Account contexts: Administrator, Faculty, Student, Public.
 
-## Administrator (20)
+## Administrator (21)
 
-`/dashboard`, `/faculty`, `/roles-permissions`, `/departments`, `/students`, `/classes`, `/classes/[classId]/students`, `/classes/[classId]/badges`, `/classes/[classId]/issued`, `/classes/[classId]/settings`, `/catalog`, `/library`, `/issued`, `/notifications`, `/audit-logs`, `/settings`, `/account`, `/issued/[issuanceId]`, `/faculty/[userId]/delegation`, `/faculty/[userId]/suspension`.
+`/dashboard`, `/faculty`, `/roles-permissions`, `/departments`, `/students`, `/classes`, `/classes/[classId]/students`, `/classes/[classId]/badges`, `/classes/[classId]/issued`, `/classes/[classId]/settings`, `/catalog`, `/library`, `/issued`, `/notifications`, `/audit-logs`, `/settings`, `/account`, `/issued/[issuanceId]`, `/faculty/[userId]/delegation`, `/faculty/[userId]/suspension`, `/backups`.
 
 ## Faculty (11)
 

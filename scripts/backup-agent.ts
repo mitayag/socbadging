@@ -1,0 +1,243 @@
+import { createHash, randomUUID } from "node:crypto";
+import { execFile } from "node:child_process";
+import { createReadStream } from "node:fs";
+import { mkdir, mkdtemp, readFile, rm, stat, copyFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { promisify } from "node:util";
+
+const exec = promisify(execFile);
+const root = resolve(process.env.BACKUP_ROOT ?? "/tmp/hau-soc-backups");
+const project = process.env.BACKUP_PROJECT ?? "hau-soc-badging";
+const drillProject = process.env.BACKUP_DRILL_PROJECT ?? "hau-soc-badging-drill";
+const passphraseFile = process.env.BACKUP_PASSPHRASE_FILE ?? "";
+const token = process.env.BACKUP_AGENT_TOKEN ?? "";
+const keyPath = process.env.BACKUP_SIGNING_KEY_PATH ?? "";
+const keyPublicMetadata = process.env.BACKUP_SIGNING_KEY_METADATA ?? "";
+const port = Number(process.env.BACKUP_AGENT_PORT ?? 3200);
+const artifactPattern = /^[A-Za-z0-9_.-]+\.enc$/;
+
+await mkdir(root, { recursive: true, mode: 0o700 });
+
+function json(response: import("node:http").ServerResponse, status: number, value: unknown) {
+  response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  response.end(JSON.stringify(value));
+}
+
+async function readBody(request: import("node:http").IncomingMessage) {
+  let body = "";
+  for await (const chunk of request) {
+    body += chunk;
+    if (body.length > 1024 * 1024) throw new Error("Payload too large");
+  }
+  return body ? (JSON.parse(body) as Record<string, unknown>) : {};
+}
+
+async function checksum(path: string) {
+  const hash = createHash("sha256");
+  const data = await readFile(path);
+  hash.update(data);
+  return hash.digest("hex");
+}
+
+async function manualBackup() {
+  const id = `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
+  const dir = join(root, `backup-${id}`);
+  const archive = join(root, `backup-${id}.tar.gz`);
+  const artifact = join(root, `backup-${id}.enc`);
+  try {
+    await exec("sh", ["scripts/backup.sh", "--project", project, "--output", dir]);
+    await exec("tar", ["-czf", archive, "-C", root, `backup-${id}`]);
+    if (!passphraseFile) throw new Error("Backup encryption is not configured");
+    await exec("openssl", [
+      "enc",
+      "-aes-256-cbc",
+      "-salt",
+      "-pbkdf2",
+      "-iter",
+      "600000",
+      "-in",
+      archive,
+      "-out",
+      artifact,
+      "-pass",
+      `file:${passphraseFile}`,
+    ]);
+    const info = await stat(artifact);
+    const hash = await checksum(artifact);
+    if (process.env.BACKUP_OFFSITE_DIR) {
+      await copyFile(artifact, join(process.env.BACKUP_OFFSITE_DIR, `backup-${id}.enc`));
+    }
+    return { artifactName: `backup-${id}.enc`, checksumSha256: hash, sizeBytes: info.size };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+    await rm(archive, { force: true });
+  }
+}
+
+async function verifyArtifact(name: string) {
+  if (!artifactPattern.test(name)) throw new Error("Invalid artifact name");
+  const artifact = join(root, name);
+  const temp = await mkdtemp(join(tmpdir(), "s8fr011-verify-"));
+  try {
+    const archive = join(temp, "backup.tar.gz");
+    await exec("openssl", [
+      "enc",
+      "-d",
+      "-aes-256-cbc",
+      "-salt",
+      "-pbkdf2",
+      "-iter",
+      "600000",
+      "-in",
+      artifact,
+      "-out",
+      archive,
+      "-pass",
+      `file:${passphraseFile}`,
+    ]);
+    await exec("tar", ["-xzf", archive, "-C", temp]);
+    const tempItems = await (await import("node:fs/promises")).readdir(temp);
+    const dir = tempItems.find((item) => item.startsWith("backup-") && !item.endsWith(".tar.gz"));
+    if (!dir) throw new Error("Backup payload missing");
+    await exec("sh", ["scripts/verify-backup.sh", "--input", join(temp, dir)]);
+    return { verified: true, checksumSha256: await checksum(artifact) };
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+}
+
+async function restoreDrill(name: string) {
+  if (!artifactPattern.test(name)) throw new Error("Invalid artifact name");
+  const temp = await mkdtemp(join(tmpdir(), "s8fr011-drill-"));
+  try {
+    const archive = join(temp, "backup.tar.gz");
+    await exec("openssl", [
+      "enc",
+      "-d",
+      "-aes-256-cbc",
+      "-salt",
+      "-pbkdf2",
+      "-iter",
+      "600000",
+      "-in",
+      join(root, name),
+      "-out",
+      archive,
+      "-pass",
+      `file:${passphraseFile}`,
+    ]);
+    await exec("tar", ["-xzf", archive, "-C", temp]);
+    const items = await (await import("node:fs/promises")).readdir(temp);
+    const dir = items.find((item) => item.startsWith("backup-") && !item.endsWith(".tar.gz"));
+    if (!dir) throw new Error("Backup payload missing");
+    const input = join(temp, dir);
+    await exec("sh", ["scripts/verify-backup.sh", "--input", input]);
+    await exec("sh", [
+      "scripts/restore.sh",
+      "--project",
+      drillProject,
+      "--input",
+      input,
+      "--confirm-disposable",
+      drillProject,
+    ]);
+    return { restored: true, project: drillProject };
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+}
+
+async function signingKeyBackup() {
+  if (!passphraseFile || !keyPath) throw new Error("Signing-key backup is not configured");
+  const id = `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
+  const dir = join(root, `signing-key-${id}`);
+  await exec("sh", [
+    "scripts/backup-signing-key.sh",
+    "--input",
+    keyPath,
+    "--output",
+    dir,
+    "--passphrase-file",
+    passphraseFile,
+    ...(keyPublicMetadata ? ["--public-metadata", keyPublicMetadata] : []),
+  ]);
+  const artifact = join(root, `signing-key-${id}.enc`);
+  await exec("tar", [
+    "-czf",
+    join(root, `signing-key-${id}.tar.gz`),
+    "-C",
+    root,
+    `signing-key-${id}`,
+  ]);
+  await exec("openssl", [
+    "enc",
+    "-aes-256-cbc",
+    "-salt",
+    "-pbkdf2",
+    "-iter",
+    "600000",
+    "-in",
+    join(root, `signing-key-${id}.tar.gz`),
+    "-out",
+    artifact,
+    "-pass",
+    `file:${passphraseFile}`,
+  ]);
+  await rm(dir, { recursive: true, force: true });
+  await rm(join(root, `signing-key-${id}.tar.gz`), { force: true });
+  return {
+    artifactName: `signing-key-${id}.enc`,
+    checksumSha256: await checksum(artifact),
+    sizeBytes: (await stat(artifact)).size,
+  };
+}
+
+const server = createServer(async (request, response) => {
+  try {
+    if (request.headers.authorization !== `Bearer ${token}`)
+      return json(response, 401, { error: "Unauthorized" });
+    if (request.method === "POST" && request.url === "/v1/backups")
+      return json(response, 200, await manualBackup());
+    if (request.method === "POST" && request.url === "/v1/verify") {
+      const body = await readBody(request);
+      return json(response, 200, await verifyArtifact(String(body.artifactName ?? "")));
+    }
+    if (request.method === "POST" && request.url === "/v1/drills") {
+      const body = await readBody(request);
+      return json(response, 200, await restoreDrill(String(body.artifactName ?? "")));
+    }
+    if (request.method === "POST" && request.url === "/v1/signing-key")
+      return json(response, 200, await signingKeyBackup());
+    const match = request.url?.match(/^\/v1\/backups\/([A-Za-z0-9_.-]+)$/);
+    if (request.method === "GET" && match) {
+      const name = match[1]!;
+      if (!artifactPattern.test(name)) return json(response, 400, { error: "Invalid artifact" });
+      const path = join(root, name);
+      const info = await stat(path);
+      response.writeHead(200, {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": info.size,
+        "Content-Disposition": `attachment; filename="${name}"`,
+      });
+      createReadStream(path).pipe(response);
+      return;
+    }
+    if (request.method === "DELETE" && match) {
+      const name = match[1]!;
+      if (!artifactPattern.test(name)) return json(response, 400, { error: "Invalid artifact" });
+      await rm(join(root, name), { force: true });
+      return json(response, 200, { deleted: true });
+    }
+    return json(response, 404, { error: "Not found" });
+  } catch (error) {
+    return json(response, 500, {
+      error: error instanceof Error ? error.message : "Backup operation failed",
+    });
+  }
+});
+
+server.listen(port, "127.0.0.1", () => {
+  process.stdout.write(`backup-agent listening on ${port}\n`);
+});

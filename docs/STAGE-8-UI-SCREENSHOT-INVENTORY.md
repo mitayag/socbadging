@@ -65,6 +65,10 @@ Enrollment/removal notifications are email/queue features without a new screen; 
 
 Faculty Management status columns, welcome activation email (Mailpit), access/history, suspended state, suspended login denial.
 
+## Stage 8J.6 — `docs/evidence/stage-8j/backup/`
+
+Backup history, verified backup, isolated restore drill, signing-key backup and decrypted archive manifest.
+
 ## Pending
 
 8H route-by-route screenshots, direct issuance, student portal, monitoring and full responsive/zoom audit remain to be captured when those work packages are implemented.

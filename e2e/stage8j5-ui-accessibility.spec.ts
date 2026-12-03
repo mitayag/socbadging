@@ -116,6 +116,7 @@ test("administrator route, responsive and accessibility audit", async ({ browser
     ["/library", "admin-library"],
     ["/issued", "admin-issued"],
     ["/monitoring", "admin-monitoring"],
+    ["/backups", "admin-backups"],
     ["/notifications", "admin-notifications"],
     ["/audit-logs", "admin-audit"],
     ["/settings", "admin-settings"],

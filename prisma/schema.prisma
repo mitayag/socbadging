@@ -143,6 +143,28 @@ enum FacultyNotificationStatus {
   FAILED
 }
 
+enum BackupJobType {
+  MANUAL
+  SCHEDULED
+  PRE_UPGRADE
+}
+
+enum BackupJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  VERIFIED
+  FAILED
+  DELETED
+}
+
+enum BackupDrillStatus {
+  QUEUED
+  RUNNING
+  PASSED
+  FAILED
+}
+
 enum FacultySuspensionAction {
   SUSPENDED
   REACTIVATED
@@ -281,6 +303,9 @@ model User {
   facultyNotificationsCreated FacultyNotification[]         @relation("FacultyNotificationCreator")
   facultySuspensionsTarget    FacultySuspensionHistory[]    @relation("FacultySuspensionTarget")
   facultySuspensionsActor     FacultySuspensionHistory[]    @relation("FacultySuspensionActor")
+  backupRequests              BackupJob[]                   @relation("BackupRequester")
+  backupDrills                BackupRestoreDrill[]          @relation("BackupDrillRequester")
+  backupScheduleUpdates       BackupSchedule[]              @relation("BackupScheduleUpdater")
 
   @@map("users")
 }
@@ -1056,6 +1081,61 @@ model FacultySuspensionHistory {
   @@index([userId, createdAt])
   @@index([actorUserId])
   @@map("faculty_suspension_history")
+}
+
+model BackupJob {
+  id                String               @id @default(cuid())
+  type              BackupJobType        @default(MANUAL)
+  status            BackupJobStatus      @default(QUEUED)
+  artifactName      String?              @map("artifact_name") @db.VarChar(255)
+  checksumSha256    String?              @map("checksum_sha256") @db.Char(64)
+  sizeBytes         BigInt?              @map("size_bytes")
+  encrypted         Boolean              @default(true)
+  requestedByUserId String               @map("requested_by_user_id")
+  startedAt         DateTime?            @map("started_at")
+  finishedAt        DateTime?            @map("finished_at")
+  verifiedAt        DateTime?            @map("verified_at")
+  errorCode         String?              @map("error_code") @db.VarChar(100)
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+  requestedBy       User                 @relation("BackupRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  drills            BackupRestoreDrill[]
+
+  @@index([status, createdAt])
+  @@index([type, createdAt])
+  @@map("backup_jobs")
+}
+
+model BackupSchedule {
+  id              String    @id @default("default")
+  enabled         Boolean   @default(false)
+  intervalHours   Int       @default(24) @map("interval_hours")
+  retentionDays   Int       @default(30) @map("retention_days")
+  offsitePath     String?   @map("offsite_path") @db.VarChar(2048)
+  lastRunAt       DateTime? @map("last_run_at")
+  nextRunAt       DateTime? @map("next_run_at")
+  updatedByUserId String?   @map("updated_by_user_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  updatedBy       User?     @relation("BackupScheduleUpdater", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@map("backup_schedules")
+}
+
+model BackupRestoreDrill {
+  id                String            @id @default(cuid())
+  backupJobId       String            @map("backup_job_id")
+  status            BackupDrillStatus @default(QUEUED)
+  result            String?           @db.Text
+  requestedByUserId String            @map("requested_by_user_id")
+  startedAt         DateTime?         @map("started_at")
+  finishedAt        DateTime?         @map("finished_at")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  backupJob         BackupJob         @relation(fields: [backupJobId], references: [id], onDelete: Cascade)
+  requestedBy       User              @relation("BackupDrillRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@map("backup_restore_drills")
 }
 
 model RateLimitBucket {

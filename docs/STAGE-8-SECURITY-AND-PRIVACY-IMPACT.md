@@ -72,3 +72,7 @@
 Added processing: faculty onboarding welcome notifications, activation links, first/last successful login history, login-status classification, assigned-role summaries, delegated suspension/reactivation authority, mandatory administrative suspension reasons, internal remarks, suspension history, session revocation, and suspension/reactivation email delivery.
 
 Controls: activation tokens are hash-only/single-use/48h; suspension reasons are restricted to authorized administrative interfaces and never shown on public credentials; notification emails omit confidential reasons; suspension preserves classes, credentials, signed payloads and public URLs; history is retained for accountability and not exposed to students/public. Institutional DPO/legal review and retention approval remain outstanding; no claim of legal compliance is made.
+
+## FR-S8-011 backup privacy/security scope (8J.6)
+
+Backups contain account rows (including password hashes), academic records, signed credentials, media and audit history. Archives are encrypted at rest with AES-256/PBKDF2; web module has no Docker socket, shell or host filesystem access; only a token-bound backup agent can create/verify/delete/download fixed artifacts. Signing keys are backed up only through the restricted existing script and remain outside Git. Retention/schedules/off-site paths are configurable; DPO/legal retention approval remains outstanding.

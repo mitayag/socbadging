@@ -16,3 +16,5 @@ Screenshots: `docs/evidence/stage-8/8c`, `8d`, `8e`, `8f`, `8g`.
 Final Stage 8J.5 screenshots: `docs/evidence/stage-8j/ui-audit/`.
 
 FR-S8-010: use Faculty Management → Access for suspension/reactivation/history; new faculty receive activation instructions automatically.
+
+FR-S8-011: use Backup & Restore for encrypted manual/pre-upgrade backups, verification, isolated drills, schedule/retention and signing-key backup. Production restore remains a separate controlled operation.

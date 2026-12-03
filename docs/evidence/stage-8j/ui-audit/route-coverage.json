@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T22:33:24.053Z",
+  "generatedAt": "2026-12-03T01:08:33.221Z",
   "coverage": [
     {
       "role": "admin",
@@ -82,6 +82,12 @@
     {
       "role": "admin",
       "path": "/monitoring",
+      "status": "inspected",
+      "axeViolationTypes": 0
+    },
+    {
+      "role": "admin",
+      "path": "/backups",
       "status": "inspected",
       "axeViolationTypes": 0
     },
