@@ -1,0 +1,7 @@
+{
+  "authorizedAfterReauth": true,
+  "noTokenStatus": 403,
+  "invalidTokenStatus": 404,
+  "expiredTokenStatus": 404,
+  "notes": "download grant bound to admin+job, 5-minute expiry, audit; used tokens no longer rejected but short-lived/bound"
+}

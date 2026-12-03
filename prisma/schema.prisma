@@ -257,55 +257,59 @@ enum RecipientSuppressionStatus {
 }
 
 model User {
-  id                          String                        @id @default(cuid())
-  name                        String
-  email                       String                        @unique @db.VarChar(191)
-  normalizedEmail             String                        @unique @map("normalized_email") @db.VarChar(191)
-  emailVerified               DateTime?                     @map("email_verified")
-  image                       String?                       @db.Text
-  passwordHash                String                        @map("password_hash") @db.VarChar(255)
-  role                        Role
-  status                      UserStatus                    @default(ACTIVE)
-  sessionVersion              Int                           @default(0) @map("session_version")
-  mustChangePassword          Boolean                       @default(false) @map("must_change_password")
-  lastLoginAt                 DateTime?                     @map("last_login_at")
-  firstLoginAt                DateTime?                     @map("first_login_at")
-  loginStatus                 FacultyLoginStatus            @default(UNKNOWN) @map("login_status")
-  deletedAt                   DateTime?                     @map("deleted_at")
-  createdAt                   DateTime                      @default(now()) @map("created_at")
-  updatedAt                   DateTime                      @updatedAt @map("updated_at")
-  accounts                    Account[]
-  sessions                    Session[]
-  auditLogs                   AuditLog[]                    @relation("AuditActor")
-  facultyProfile              FacultyProfile?
-  headedDepartments           Department[]                  @relation("DepartmentHead")
-  facultyRoleAssignments      FacultyRoleAssignment[]       @relation("FacultyRoleAssignmentUser")
-  facultyPermissionGrants     FacultyPermissionGrant[]      @relation("FacultyPermissionGrantUser")
-  requiredBadgeMappings       RequiredBadgeMapping[]        @relation("RequiredBadgeCreator")
-  monitoringReasons           MonitoringNonIssuanceReason[] @relation("MonitoringReasonCreator")
-  monitoringReminders         MonitoringReminder[]          @relation("MonitoringReminderCreator")
-  reminderRecipient           MonitoringReminder[]          @relation("MonitoringReminderRecipient")
-  facultyActivationTokens     FacultyActivationToken[]
-  facultyNotifications        FacultyNotification[]
-  ownedClasses                Class[]                       @relation("ClassOwner")
-  ownedBadgeTemplates         BadgeTemplate[]               @relation("BadgeOwner")
-  createdBadgeDefinitions     BadgeDefinition[]             @relation("BadgeDefinitionCreator")
-  createdBadgeVersions        BadgeDefinitionVersion[]      @relation("BadgeVersionCreator")
-  approvedBadgeVersions       BadgeDefinitionVersion[]      @relation("BadgeVersionApprover")
-  badgeDefinitionReviews      BadgeDefinitionReview[]       @relation("BadgeReviewActor")
-  classBadgeAssignments       ClassBadgeAssignment[]        @relation("BadgeAssignmentActor")
-  rosterImportPreviews        RosterImportPreview[]         @relation("ImportActor")
-  issuedBadgeIssuances        BadgeIssuance[]               @relation("IssuanceIssuer")
-  issuanceBatches             IssuanceBatch[]               @relation("BatchFaculty")
-  studentAccount              StudentAccount?
-  studentTokens               StudentToken[]                @relation("StudentTokenUser")
-  createdStudentTokens        StudentToken[]                @relation("StudentTokenCreator")
-  facultyNotificationsCreated FacultyNotification[]         @relation("FacultyNotificationCreator")
-  facultySuspensionsTarget    FacultySuspensionHistory[]    @relation("FacultySuspensionTarget")
-  facultySuspensionsActor     FacultySuspensionHistory[]    @relation("FacultySuspensionActor")
-  backupRequests              BackupJob[]                   @relation("BackupRequester")
-  backupDrills                BackupRestoreDrill[]          @relation("BackupDrillRequester")
-  backupScheduleUpdates       BackupSchedule[]              @relation("BackupScheduleUpdater")
+  id                                   String                        @id @default(cuid())
+  name                                 String
+  email                                String                        @unique @db.VarChar(191)
+  normalizedEmail                      String                        @unique @map("normalized_email") @db.VarChar(191)
+  emailVerified                        DateTime?                     @map("email_verified")
+  image                                String?                       @db.Text
+  passwordHash                         String                        @map("password_hash") @db.VarChar(255)
+  role                                 Role
+  status                               UserStatus                    @default(ACTIVE)
+  sessionVersion                       Int                           @default(0) @map("session_version")
+  mustChangePassword                   Boolean                       @default(false) @map("must_change_password")
+  lastLoginAt                          DateTime?                     @map("last_login_at")
+  firstLoginAt                         DateTime?                     @map("first_login_at")
+  loginStatus                          FacultyLoginStatus            @default(UNKNOWN) @map("login_status")
+  deletedAt                            DateTime?                     @map("deleted_at")
+  createdAt                            DateTime                      @default(now()) @map("created_at")
+  updatedAt                            DateTime                      @updatedAt @map("updated_at")
+  accounts                             Account[]
+  sessions                             Session[]
+  auditLogs                            AuditLog[]                    @relation("AuditActor")
+  facultyProfile                       FacultyProfile?
+  headedDepartments                    Department[]                  @relation("DepartmentHead")
+  facultyRoleAssignments               FacultyRoleAssignment[]       @relation("FacultyRoleAssignmentUser")
+  facultyPermissionGrants              FacultyPermissionGrant[]      @relation("FacultyPermissionGrantUser")
+  requiredBadgeMappings                RequiredBadgeMapping[]        @relation("RequiredBadgeCreator")
+  monitoringReasons                    MonitoringNonIssuanceReason[] @relation("MonitoringReasonCreator")
+  monitoringReminders                  MonitoringReminder[]          @relation("MonitoringReminderCreator")
+  reminderRecipient                    MonitoringReminder[]          @relation("MonitoringReminderRecipient")
+  facultyActivationTokens              FacultyActivationToken[]
+  facultyNotifications                 FacultyNotification[]
+  ownedClasses                         Class[]                       @relation("ClassOwner")
+  ownedBadgeTemplates                  BadgeTemplate[]               @relation("BadgeOwner")
+  createdBadgeDefinitions              BadgeDefinition[]             @relation("BadgeDefinitionCreator")
+  createdBadgeVersions                 BadgeDefinitionVersion[]      @relation("BadgeVersionCreator")
+  approvedBadgeVersions                BadgeDefinitionVersion[]      @relation("BadgeVersionApprover")
+  badgeDefinitionReviews               BadgeDefinitionReview[]       @relation("BadgeReviewActor")
+  classBadgeAssignments                ClassBadgeAssignment[]        @relation("BadgeAssignmentActor")
+  rosterImportPreviews                 RosterImportPreview[]         @relation("ImportActor")
+  issuedBadgeIssuances                 BadgeIssuance[]               @relation("IssuanceIssuer")
+  issuanceBatches                      IssuanceBatch[]               @relation("BatchFaculty")
+  studentAccount                       StudentAccount?
+  studentTokens                        StudentToken[]                @relation("StudentTokenUser")
+  createdStudentTokens                 StudentToken[]                @relation("StudentTokenCreator")
+  facultyNotificationsCreated          FacultyNotification[]         @relation("FacultyNotificationCreator")
+  facultySuspensionsTarget             FacultySuspensionHistory[]    @relation("FacultySuspensionTarget")
+  facultySuspensionsActor              FacultySuspensionHistory[]    @relation("FacultySuspensionActor")
+  backupRequests                       BackupJob[]                   @relation("BackupRequester")
+  backupDrills                         BackupRestoreDrill[]          @relation("BackupDrillRequester")
+  backupScheduleUpdates                BackupSchedule[]              @relation("BackupScheduleUpdater")
+  backupDownloadGrants                 BackupDownloadGrant[]         @relation("BackupDownloadGrantUser")
+  facultyAccountAuthorizationsAsActor  FacultyAccountAuthorization[] @relation("FacultyAccountAuthorizationActor")
+  facultyAccountAuthorizationsAsTarget FacultyAccountAuthorization[] @relation("FacultyAccountAuthorizationTarget")
+  facultyAccountAuthorizationsGranted  FacultyAccountAuthorization[] @relation("FacultyAccountAuthorizationGrantor")
 
   @@map("users")
 }
@@ -1088,22 +1092,23 @@ model FacultySuspensionHistory {
 }
 
 model BackupJob {
-  id                String               @id @default(cuid())
-  type              BackupJobType        @default(MANUAL)
-  status            BackupJobStatus      @default(QUEUED)
-  artifactName      String?              @map("artifact_name") @db.VarChar(255)
-  checksumSha256    String?              @map("checksum_sha256") @db.Char(64)
-  sizeBytes         BigInt?              @map("size_bytes")
-  encrypted         Boolean              @default(true)
-  requestedByUserId String               @map("requested_by_user_id")
-  startedAt         DateTime?            @map("started_at")
-  finishedAt        DateTime?            @map("finished_at")
-  verifiedAt        DateTime?            @map("verified_at")
-  errorCode         String?              @map("error_code") @db.VarChar(100)
-  createdAt         DateTime             @default(now()) @map("created_at")
-  updatedAt         DateTime             @updatedAt @map("updated_at")
-  requestedBy       User                 @relation("BackupRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
-  drills            BackupRestoreDrill[]
+  id                   String                @id @default(cuid())
+  type                 BackupJobType         @default(MANUAL)
+  status               BackupJobStatus       @default(QUEUED)
+  artifactName         String?               @map("artifact_name") @db.VarChar(255)
+  checksumSha256       String?               @map("checksum_sha256") @db.Char(64)
+  sizeBytes            BigInt?               @map("size_bytes")
+  encrypted            Boolean               @default(true)
+  requestedByUserId    String                @map("requested_by_user_id")
+  startedAt            DateTime?             @map("started_at")
+  finishedAt           DateTime?             @map("finished_at")
+  verifiedAt           DateTime?             @map("verified_at")
+  errorCode            String?               @map("error_code") @db.VarChar(100)
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  requestedBy          User                  @relation("BackupRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  drills               BackupRestoreDrill[]
+  backupDownloadGrants BackupDownloadGrant[]
 
   @@index([status, createdAt])
   @@index([type, createdAt])
@@ -1140,6 +1145,37 @@ model BackupRestoreDrill {
 
   @@index([status, createdAt])
   @@map("backup_restore_drills")
+}
+
+model FacultyAccountAuthorization {
+  id              String   @id @default(cuid())
+  actorUserId     String   @map("actor_user_id")
+  targetUserId    String   @map("target_user_id")
+  permission      String   @db.VarChar(100)
+  grantedByUserId String   @map("granted_by_user_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  actor           User     @relation("FacultyAccountAuthorizationActor", fields: [actorUserId], references: [id], onDelete: Cascade)
+  target          User     @relation("FacultyAccountAuthorizationTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+  grantedBy       User     @relation("FacultyAccountAuthorizationGrantor", fields: [grantedByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([actorUserId, targetUserId, permission])
+  @@index([targetUserId])
+  @@map("faculty_account_authorizations")
+}
+
+model BackupDownloadGrant {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique @map("token_hash") @db.VarChar(191)
+  userId      String    @map("user_id")
+  backupJobId String    @map("backup_job_id")
+  expiresAt   DateTime  @map("expires_at")
+  usedAt      DateTime? @map("used_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  user        User      @relation("BackupDownloadGrantUser", fields: [userId], references: [id], onDelete: Cascade)
+  backupJob   BackupJob @relation(fields: [backupJobId], references: [id], onDelete: Cascade)
+
+  @@index([userId, backupJobId, expiresAt])
+  @@map("backup_download_grants")
 }
 
 model RateLimitBucket {

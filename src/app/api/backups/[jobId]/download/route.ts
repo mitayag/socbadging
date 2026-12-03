@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { downloadBackup } from "@/modules/backup/services/backup-service";
+import { downloadBackupWithGrant } from "@/modules/backup/services/backup-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 
 export const runtime = "nodejs";
@@ -13,7 +13,9 @@ export async function GET(_request: Request, context: { params: Promise<{ jobId:
   }
   try {
     const { jobId } = await context.params;
-    const upstream = await downloadBackup(actor, jobId);
+    const token = new URL(_request.url).searchParams.get("token") ?? "";
+    if (!token) return NextResponse.json({ error: "Reauthentication required" }, { status: 403 });
+    const upstream = await downloadBackupWithGrant(actor, jobId, token);
     return new NextResponse(upstream.body, {
       headers: {
         "Content-Type": "application/octet-stream",
@@ -21,7 +23,8 @@ export async function GET(_request: Request, context: { params: Promise<{ jobId:
         "Cache-Control": "no-store",
       },
     });
-  } catch {
+  } catch (error) {
+    console.error("backup.download.failed", error);
     return NextResponse.json({ error: "Backup unavailable" }, { status: 404 });
   }
 }

@@ -5,7 +5,7 @@
     "commit": "c64038b5caaccb0b378609d33de487e1e82a17d1",
     "migrations": 22
   },
-  "finalMigrations": 35,
+  "finalMigrations": 37,
   "migration": {
     "exit": 0,
     "durationSeconds": 2,
@@ -27,7 +27,7 @@
     "audit_logs": "16"
   },
   "postCounts": {
-    "migrations": "35",
+    "migrations": "37",
     "users": "5",
     "departments": "1",
     "courses": "1",
@@ -132,5 +132,9 @@
     "signedPayloadsMatch": true,
     "mediaMatch": true,
     "drill": "PASSED"
-  }
+  },
+  "correctiveMigrations": [
+    "20261202210000_stage8j8_faculty_webhooks",
+    "20261202220000_stage8_final_blockers"
+  ]
 }

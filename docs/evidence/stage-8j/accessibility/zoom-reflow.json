@@ -1,0 +1,156 @@
+{
+  "mechanism": "CSS body zoom (layout reflow equivalent); not native browser zoom",
+  "results": [
+    {
+      "route": "/dashboard",
+      "zoomPercent": 80,
+      "overflow": false
+    },
+    {
+      "route": "/dashboard",
+      "zoomPercent": 100,
+      "overflow": false
+    },
+    {
+      "route": "/dashboard",
+      "zoomPercent": 125,
+      "overflow": false
+    },
+    {
+      "route": "/dashboard",
+      "zoomPercent": 150,
+      "overflow": false
+    },
+    {
+      "route": "/dashboard",
+      "zoomPercent": 200,
+      "overflow": false
+    },
+    {
+      "route": "/faculty",
+      "zoomPercent": 80,
+      "overflow": false
+    },
+    {
+      "route": "/faculty",
+      "zoomPercent": 100,
+      "overflow": false
+    },
+    {
+      "route": "/faculty",
+      "zoomPercent": 125,
+      "overflow": false
+    },
+    {
+      "route": "/faculty",
+      "zoomPercent": 150,
+      "overflow": false
+    },
+    {
+      "route": "/faculty",
+      "zoomPercent": 200,
+      "overflow": false
+    },
+    {
+      "route": "/classes",
+      "zoomPercent": 80,
+      "overflow": false
+    },
+    {
+      "route": "/classes",
+      "zoomPercent": 100,
+      "overflow": false
+    },
+    {
+      "route": "/classes",
+      "zoomPercent": 125,
+      "overflow": false
+    },
+    {
+      "route": "/classes",
+      "zoomPercent": 150,
+      "overflow": false
+    },
+    {
+      "route": "/classes",
+      "zoomPercent": 200,
+      "overflow": false
+    },
+    {
+      "route": "/issued",
+      "zoomPercent": 80,
+      "overflow": false
+    },
+    {
+      "route": "/issued",
+      "zoomPercent": 100,
+      "overflow": false
+    },
+    {
+      "route": "/issued",
+      "zoomPercent": 125,
+      "overflow": false
+    },
+    {
+      "route": "/issued",
+      "zoomPercent": 150,
+      "overflow": false
+    },
+    {
+      "route": "/issued",
+      "zoomPercent": 200,
+      "overflow": false
+    },
+    {
+      "route": "/monitoring",
+      "zoomPercent": 80,
+      "overflow": false
+    },
+    {
+      "route": "/monitoring",
+      "zoomPercent": 100,
+      "overflow": false
+    },
+    {
+      "route": "/monitoring",
+      "zoomPercent": 125,
+      "overflow": false
+    },
+    {
+      "route": "/monitoring",
+      "zoomPercent": 150,
+      "overflow": false
+    },
+    {
+      "route": "/monitoring",
+      "zoomPercent": 200,
+      "overflow": false
+    },
+    {
+      "route": "/backups",
+      "zoomPercent": 80,
+      "overflow": false
+    },
+    {
+      "route": "/backups",
+      "zoomPercent": 100,
+      "overflow": false
+    },
+    {
+      "route": "/backups",
+      "zoomPercent": 125,
+      "overflow": false
+    },
+    {
+      "route": "/backups",
+      "zoomPercent": 150,
+      "overflow": false
+    },
+    {
+      "route": "/backups",
+      "zoomPercent": 200,
+      "overflow": false
+    }
+  ],
+  "screenReader": "Not executed; manual acceptance checklist required"
+}

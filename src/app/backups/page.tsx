@@ -9,6 +9,7 @@ import {
   deleteBackupAction,
   drillBackupAction,
   importBackupAction,
+  requestBackupDownloadAction,
   scheduleBackupAction,
   signingKeyBackupAction,
   verifyBackupAction,
@@ -153,9 +154,20 @@ export default async function BackupsPage({
                         <div className="inline-actions">
                           {job.artifactName ? (
                             <>
-                              <a className="text-button" href={`/api/backups/${job.id}/download`}>
-                                Download
-                              </a>
+                              <form
+                                action={requestBackupDownloadAction}
+                                className="backup-download-form"
+                              >
+                                <input name="jobId" type="hidden" value={job.id} />
+                                <input
+                                  aria-label="Current password for backup download"
+                                  name="password"
+                                  placeholder="Current password"
+                                  required
+                                  type="password"
+                                />
+                                <button className="text-button">Download</button>
+                              </form>
                               <form action={verifyBackupAction}>
                                 <input name="jobId" type="hidden" value={job.id} />
                                 <button className="text-button">Verify</button>

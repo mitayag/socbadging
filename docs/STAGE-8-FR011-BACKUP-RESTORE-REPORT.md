@@ -50,3 +50,9 @@ Evidence:
 - Scheduled-worker integration is implemented but was not exercised through a live interval in this run.
 - Backup agent deployment/secret provisioning is documented locally, not containerized in the current Compose profile.
 - Full 22→35 migration rehearsal and final credential revalidation remain mandatory.
+
+## Final blocker closure
+
+- Backup download now requires recent password reauthentication, creates a 5-minute account+job-bound grant and audits the download; unauthenticated/no-token/expired/invalid tokens are rejected.
+- Agent health/capacity check, concurrent-backup guard, authenticated GCM import and systemd unit/env example added.
+- Backup success/failure email notifications remain a post-release advisory.

@@ -26,3 +26,5 @@
 Evidence: `docs/evidence/stage-8j/performance/benchmark.json`.
 
 **Limitations:** tiers of 5,000/10,000 students, sustained 50–100 concurrent users, percentile CPU/memory profiling and production capacity were not executed. Database query-plan/N+1 profiling remains required before capacity claims.
+
+Final re-run evidence includes 1,050 students, 25 concurrent dashboard requests, backup 995 ms, verification 127 ms. Full 5,000/10,000 tiers and sustained concurrency remain unexecuted.

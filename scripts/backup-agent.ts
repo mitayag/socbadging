@@ -8,7 +8,7 @@ import {
 } from "node:crypto";
 import { execFile } from "node:child_process";
 import { createReadStream } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, stat, copyFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, statfs, copyFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -76,8 +76,16 @@ async function decryptFile(path: string) {
 
 let backupRunning = false;
 
+async function assertCapacity() {
+  const fs = await statfs(root);
+  const freeBytes = Number(fs.bavail) * Number(fs.bsize);
+  const minimum = Number(process.env.BACKUP_MIN_FREE_BYTES ?? 1024 * 1024 * 1024);
+  if (freeBytes < minimum) throw new Error("Insufficient backup storage capacity");
+}
+
 async function manualBackup() {
   if (backupRunning) throw new Error("Another backup is already running");
+  await assertCapacity();
   backupRunning = true;
   const id = `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
   const dir = join(root, `backup-${id}`);

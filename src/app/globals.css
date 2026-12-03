@@ -3734,3 +3734,13 @@ body {
 .issuance-table td {
   overflow-wrap: anywhere;
 }
+
+.backup-download-form {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+}
+.backup-download-form input {
+  min-height: 32px;
+  width: 9rem;
+}

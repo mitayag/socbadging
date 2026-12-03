@@ -8,6 +8,7 @@ import { prisma } from "@/platform/db/prisma";
 
 import {
   activateFacultyAccount,
+  grantFacultyAccountAuthorization,
   listFacultySuspensionHistory,
   reactivateFaculty,
   suspendFaculty,
@@ -98,6 +99,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await prisma.facultyAccountAuthorization.deleteMany({ where: { actorUserId: { in: userIds } } });
   await prisma.facultyNotification.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.facultyActivationToken.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.facultySuspensionHistory.deleteMany({ where: { userId: { in: userIds } } });
@@ -147,16 +149,34 @@ describe("FR-S8-010 faculty lifecycle", () => {
       suspendFaculty(standard, target.id, { reason: "Unauthorized suspension" }),
     ).rejects.toThrow(/scope|permission/i);
     await expect(
+      suspendFaculty(chair, target.id, { reason: "Department scope alone" }),
+    ).rejects.toThrow(/explicitly authorized/i);
+    await expect(
       suspendFaculty(chair, outsider.id, { reason: "Out of department" }),
-    ).rejects.toThrow(/scope/i);
+    ).rejects.toThrow(/explicitly authorized/i);
     await expect(suspendFaculty(chair, chair.id, { reason: "Self suspension" })).rejects.toThrow(
       /own access/i,
     );
-    await suspendFaculty(chair, target.id, { reason: "Department review" });
-    await reactivateFaculty(chair, target.id, { reason: "Department review complete" });
+    await grantFacultyAccountAuthorization(admin, {
+      actorUserId: chair.id,
+      targetUserId: target.id,
+      permission: "faculty.suspend",
+    });
+    await grantFacultyAccountAuthorization(admin, {
+      actorUserId: chair.id,
+      targetUserId: target.id,
+      permission: "faculty.reactivate",
+    });
+    await suspendFaculty(chair, target.id, { reason: "Authorized account review" });
+    await reactivateFaculty(chair, target.id, { reason: "Authorized review complete" });
     await expect(suspendFaculty(admin, admin.id, { reason: "Admin protection" })).rejects.toThrow(
       /Faculty account not found/i,
     );
+    await suspendFaculty(admin, target.id, { reason: "Administrator review" });
+    await expect(
+      reactivateFaculty(chair, target.id, { reason: "Delegated override attempt" }),
+    ).rejects.toThrow(/Administrator-imposed/i);
+    await reactivateFaculty(admin, target.id, { reason: "Administrator review complete" });
   });
 
   it("activates a confirmed-never faculty account with a single-use hashed token", async () => {

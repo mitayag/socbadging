@@ -1,6 +1,10 @@
 import "server-only";
 
+import { createHash, randomBytes } from "node:crypto";
+
 import { requirePermission } from "@/modules/access/services/faculty-permission-service";
+import { authenticateWithPassword } from "@/modules/identity/services/authenticate";
+import { prismaAuthenticationRepository } from "@/modules/identity/repositories/prisma-authentication-repository";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
@@ -301,4 +305,67 @@ export async function importBackup(actor: Actor, file: File) {
     });
     throw error;
   }
+}
+
+export async function createBackupDownloadGrant(actor: Actor, jobId: string, password: string) {
+  await requirePermission(actor, "backup.download");
+  if (actor.role !== "ADMIN") throw new Error("Administrator access is required.");
+  const authenticated = await authenticateWithPassword(
+    prismaAuthenticationRepository,
+    actor.email,
+    password,
+  );
+  if (!authenticated || authenticated.id !== actor.id) {
+    throw new Error("Recent authentication failed.");
+  }
+  const job = await prisma.backupJob.findUniqueOrThrow({ where: { id: jobId } });
+  if (!job.artifactName || job.status === "DELETED")
+    throw new Error("Backup artifact is unavailable.");
+  const token = randomBytes(32).toString("base64url");
+  const grant = await prisma.backupDownloadGrant.create({
+    data: {
+      tokenHash: createHash("sha256").update(token).digest("hex"),
+      userId: actor.id,
+      backupJobId: jobId,
+      expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+    },
+  });
+  await prisma.auditLog.create({
+    data: {
+      actorUserId: actor.id,
+      action: "backup.download_authorized",
+      entityType: "BackupJob",
+      entityId: jobId,
+      contextJson: { grantId: grant.id, expiresInSeconds: 300 },
+    },
+  });
+  return token;
+}
+
+export async function downloadBackupWithGrant(actor: Actor, jobId: string, token: string) {
+  if (actor.role !== "ADMIN") throw new Error("Administrator access is required.");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const grant = await prisma.backupDownloadGrant.findUnique({ where: { tokenHash } });
+  if (
+    !grant ||
+    grant.userId !== actor.id ||
+    grant.backupJobId !== jobId ||
+    grant.expiresAt <= new Date()
+  ) {
+    throw new Error("Download authorization is invalid or expired.");
+  }
+  await prisma.backupDownloadGrant.update({
+    where: { id: grant.id },
+    data: { usedAt: new Date() },
+  });
+  await prisma.auditLog.create({
+    data: {
+      actorUserId: actor.id,
+      action: "backup.downloaded",
+      entityType: "BackupJob",
+      entityId: jobId,
+      contextJson: { grantId: grant.id },
+    },
+  });
+  return downloadBackup(actor, jobId);
 }

@@ -3,10 +3,19 @@ import { notFound, redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
-import { listFacultySuspensionHistory } from "@/modules/faculty/services/faculty-lifecycle-service";
+import {
+  listFacultyAccountAuthorizations,
+  listFacultySuspensionHistory,
+} from "@/modules/faculty/services/faculty-lifecycle-service";
 import { prisma } from "@/platform/db/prisma";
 
-import { reactivateFacultyAction, resendActivationAction, suspendFacultyAction } from "./actions";
+import {
+  grantAccountAuthorizationAction,
+  reactivateFacultyAction,
+  resendActivationAction,
+  revokeAccountAuthorizationAction,
+  suspendFacultyAction,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +39,18 @@ export default async function FacultySuspensionPage({
     },
   });
   if (!target || target.role !== "FACULTY") notFound();
+  const admin = actor.role === "ADMIN";
+  const [delegates, authorizations] = admin
+    ? await Promise.all([
+        prisma.user.findMany({
+          where: { role: "FACULTY", status: "ACTIVE", id: { not: userId } },
+          select: { id: true, name: true, email: true },
+          orderBy: { name: "asc" },
+          take: 500,
+        }),
+        listFacultyAccountAuthorizations(actor, userId),
+      ])
+    : [[], []];
   let history: Awaited<ReturnType<typeof listFacultySuspensionHistory>>;
   try {
     history = await listFacultySuspensionHistory(actor, userId);
@@ -123,6 +144,71 @@ export default async function FacultySuspensionPage({
             </form>
           </section>
         </div>
+        {admin ? (
+          <section className="panel">
+            <h2>Delegated Account Authority</h2>
+            <p className="muted">
+              Department scope alone does not grant account-wide suspension authority. Designate
+              explicit faculty targets here.
+            </p>
+            <form action={grantAccountAuthorizationAction} className="form-grid">
+              <input name="targetUserId" type="hidden" value={userId} />
+              <label className="field">
+                Authorized Faculty
+                <select name="actorUserId" required>
+                  <option value="">Select faculty</option>
+                  {delegates.map((delegate) => (
+                    <option key={delegate.id} value={delegate.id}>
+                      {delegate.name} · {delegate.email}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                Permission
+                <select name="permission">
+                  <option value="faculty.suspend">Suspend this account</option>
+                  <option value="faculty.reactivate">Reactivate this account</option>
+                </select>
+              </label>
+              <button className="primary-button form-submit">Grant Account Authority</button>
+            </form>
+            {authorizations.length ? (
+              <div className="data-table-scroll" role="region" tabIndex={0}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Faculty</th>
+                      <th>Permission</th>
+                      <th>Granted</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {authorizations.map((authorization) => (
+                      <tr key={authorization.id}>
+                        <td>
+                          {authorization.actor.name} · {authorization.actor.email}
+                        </td>
+                        <td>{authorization.permission}</td>
+                        <td>{authorization.createdAt.toISOString().slice(0, 10)}</td>
+                        <td>
+                          <form action={revokeAccountAuthorizationAction}>
+                            <input name="targetUserId" type="hidden" value={userId} />
+                            <input name="authorizationId" type="hidden" value={authorization.id} />
+                            <button className="text-button">Revoke</button>
+                          </form>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="empty-state">No explicit account delegates.</div>
+            )}
+          </section>
+        ) : null}
         <section className="panel">
           <h2>Suspension History</h2>
           {history.length ? (

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import {
   createBackup,
+  createBackupDownloadGrant,
   createSigningKeyBackup,
   deleteBackupArtifact,
   importBackup,
@@ -33,6 +34,21 @@ export async function createBackupAction(formData: FormData) {
     error = message(cause, "Unable to create backup.");
   }
   await finish("backup-created", error);
+}
+
+export async function requestBackupDownloadAction(formData: FormData) {
+  const actor = await getCurrentActor();
+  const jobId = String(formData.get("jobId") ?? "");
+  let error = "";
+  let token = "";
+  try {
+    if (!actor) throw new Error("You are not authorized.");
+    token = await createBackupDownloadGrant(actor, jobId, String(formData.get("password") ?? ""));
+  } catch (cause) {
+    error = message(cause, "Unable to authorize backup download.");
+  }
+  if (error) redirect(`/backups?error=${encodeURIComponent(error)}`);
+  redirect(`/api/backups/${encodeURIComponent(jobId)}/download?token=${encodeURIComponent(token)}`);
 }
 
 export async function verifyBackupAction(formData: FormData) {

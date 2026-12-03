@@ -7,6 +7,7 @@ import { hash } from "argon2";
 import { z } from "zod";
 
 import { getPermissionScope } from "@/modules/access/services/faculty-permission-service";
+import { requireRole } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
@@ -47,16 +48,107 @@ async function assertScope(actor: Actor, permission: string, userId: string) {
   if (actor.role === "ADMIN") return;
   const target = await targetFaculty(userId);
   if (target.id === actor.id) throw new FacultyLifecycleError("You cannot modify your own access.");
-  const scope = await getPermissionScope(actor, permission);
-  if (scope.school) return;
-  if (
-    scope.departmentIds.length &&
-    target.facultyProfile?.departmentId &&
-    scope.departmentIds.includes(target.facultyProfile.departmentId)
-  ) {
-    return;
+  const permissionScope = await getPermissionScope(actor, permission);
+  if (!permissionScope.any) {
+    throw new FacultyLifecycleError("You do not have permission for this account action.");
   }
-  throw new FacultyLifecycleError("This faculty account is outside your authorized scope.");
+  const authorization = await prisma.facultyAccountAuthorization.findUnique({
+    where: {
+      actorUserId_targetUserId_permission: {
+        actorUserId: actor.id,
+        targetUserId: userId,
+        permission,
+      },
+    },
+  });
+  if (!authorization) {
+    throw new FacultyLifecycleError(
+      "This faculty account is outside your explicitly authorized account scope.",
+    );
+  }
+}
+
+export async function grantFacultyAccountAuthorization(
+  actor: Actor,
+  input: {
+    actorUserId: string;
+    targetUserId: string;
+    permission: "faculty.suspend" | "faculty.reactivate";
+  },
+) {
+  const admin = requireRole(actor, "ADMIN");
+  const [grantee, target] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: input.actorUserId } }),
+    targetFaculty(input.targetUserId),
+  ]);
+  if (grantee.role !== "FACULTY" || grantee.status !== "ACTIVE") {
+    throw new FacultyLifecycleError(
+      "Delegated account authority requires an active faculty account.",
+    );
+  }
+  if (grantee.id === target.id)
+    throw new FacultyLifecycleError("Self authorization is not permitted.");
+  const authorization = await prisma.$transaction(async (tx) => {
+    const row = await tx.facultyAccountAuthorization.upsert({
+      where: {
+        actorUserId_targetUserId_permission: {
+          actorUserId: input.actorUserId,
+          targetUserId: input.targetUserId,
+          permission: input.permission,
+        },
+      },
+      create: {
+        actorUserId: input.actorUserId,
+        targetUserId: input.targetUserId,
+        permission: input.permission,
+        grantedByUserId: admin.id,
+      },
+      update: { grantedByUserId: admin.id },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: admin.id,
+        action: "faculty.account_authorization_granted",
+        entityType: "FacultyAccountAuthorization",
+        entityId: row.id,
+        contextJson: { ...input },
+      },
+    });
+    return row;
+  });
+  return authorization;
+}
+
+export async function revokeFacultyAccountAuthorization(actor: Actor, authorizationId: string) {
+  const admin = requireRole(actor, "ADMIN");
+  const row = await prisma.facultyAccountAuthorization.findUniqueOrThrow({
+    where: { id: authorizationId },
+  });
+  await prisma.$transaction(async (tx) => {
+    await tx.facultyAccountAuthorization.delete({ where: { id: row.id } });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: admin.id,
+        action: "faculty.account_authorization_revoked",
+        entityType: "FacultyAccountAuthorization",
+        entityId: row.id,
+        contextJson: {
+          actorUserId: row.actorUserId,
+          targetUserId: row.targetUserId,
+          permission: row.permission,
+        },
+      },
+    });
+  });
+}
+
+export async function listFacultyAccountAuthorizations(actor: Actor, targetUserId: string) {
+  requireRole(actor, "ADMIN");
+  return prisma.facultyAccountAuthorization.findMany({
+    where: { targetUserId },
+    include: { actor: { select: { id: true, name: true, email: true } } },
+    orderBy: { createdAt: "desc" },
+  });
 }
 
 export async function suspendFaculty(
@@ -132,6 +224,18 @@ export async function reactivateFaculty(
   if (reason.length < 5) throw new FacultyLifecycleError("A reactivation reason is required.");
   const target = await targetFaculty(userId);
   if (target.status !== "SUSPENDED") throw new FacultyLifecycleError("Account is not suspended.");
+  if (actor.role !== "ADMIN") {
+    const latest = await prisma.facultySuspensionHistory.findFirst({
+      where: { userId, action: "SUSPENDED" },
+      orderBy: { createdAt: "desc" },
+      include: { actor: { select: { role: true } } },
+    });
+    if (latest?.actor.role === "ADMIN") {
+      throw new FacultyLifecycleError(
+        "Administrator-imposed suspensions require Administrator reactivation.",
+      );
+    }
+  }
   return prisma.$transaction(async (tx) => {
     await tx.user.update({
       where: { id: userId },
