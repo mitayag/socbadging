@@ -9,7 +9,7 @@
 
 - Administrator **Backup & Restore** module (`/backups`) with manual and pre-upgrade backups, history, verify, isolated drill, encrypted download, delete and schedule/retention settings.
 - Backup agent (`scripts/backup-agent.ts`) reuses `scripts/backup.sh`, `verify-backup.sh`, `restore.sh` and `backup-signing-key.sh`; fixed project/output/artifact allowlists; bearer authentication; no arbitrary shell or path input from the web.
-- Encrypted archive: tar of DB dump + media + backup properties, encrypted with OpenSSL AES-256-CBC/PBKDF2 600k; SHA-256 checksum and size recorded.
+- Encrypted archive: tar of DB dump + media + backup properties, encrypted with **AES-256-GCM** (scrypt-derived key, random salt/IV, authentication tag); SHA-256 checksum and size recorded. Wrong passphrase and ciphertext tampering are rejected.
 - Web download proxies only the configured encrypted artifact; the agent validates artifact names and stays under `BACKUP_ROOT`.
 - Isolated restore drill uses a separately configured disposable project (`hau-soc-badging-drill`), never the primary project.
 - Signing-key backup invokes the restricted existing script with a configured key path/passphrase; no key material is exposed to the web.
@@ -34,10 +34,12 @@ Evidence:
 - `docs/evidence/stage-8j/backup/backup-history.png`
 - `docs/evidence/stage-8j/backup/backup-verified.png`
 - `docs/evidence/stage-8j/backup/restore-drill-passed.png`
-- `docs/evidence/stage-8j/backup/signing-key-backup.png`
-- `docs/evidence/stage-8j/backup/downloaded-backup.enc`
+- `docs/evidence/stage-8j/backup/imported-and-signing-key.png`
+- Encrypted downloaded archive retained outside Git at `/tmp/s8fr011-evidence-protected/downloaded-backup.enc` (contains synthetic DB, excluded from tracked deliverables)
 - `docs/evidence/stage-8j/backup/decrypted-archive-manifest.txt`
-- `docs/evidence/stage-8j/backup/imported-backup-verified.png`
+- `docs/evidence/stage-8j/backup/imported-and-signing-key.png`
+- `docs/evidence/stage-8j/backup/encryption-validation.json`
+- `docs/evidence/stage-8j/backup/scheduler-retention-validation.json`
 - Agent/backup artifacts are stored outside Git under `/tmp/hau-soc-backups`; passphrase/key remain protected local files.
 
 ## Advisories

@@ -1,4 +1,11 @@
-import { createHash, randomUUID } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+  randomUUID,
+  scryptSync,
+} from "node:crypto";
 import { execFile } from "node:child_process";
 import { createReadStream } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, stat, copyFile, writeFile } from "node:fs/promises";
@@ -41,6 +48,32 @@ async function checksum(path: string) {
   return hash.digest("hex");
 }
 
+const gcmMagic = Buffer.from("S8JGCM1\n");
+
+async function encryptFile(data: Buffer) {
+  const salt = randomBytes(16);
+  const iv = randomBytes(12);
+  const key = scryptSync((await readFile(passphraseFile, "utf8")).trim(), salt, 32);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const ciphertext = Buffer.concat([cipher.update(data), cipher.final()]);
+  return Buffer.concat([gcmMagic, salt, iv, cipher.getAuthTag(), ciphertext]);
+}
+
+async function decryptFile(path: string) {
+  const data = await readFile(path);
+  if (data.subarray(0, gcmMagic.length).equals(gcmMagic)) {
+    const salt = data.subarray(8, 24);
+    const iv = data.subarray(24, 36);
+    const tag = data.subarray(36, 52);
+    const ciphertext = data.subarray(52);
+    const key = scryptSync((await readFile(passphraseFile, "utf8")).trim(), salt, 32);
+    const decipher = createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+  }
+  throw new Error("Unsupported or unauthenticated backup format");
+}
+
 async function manualBackup() {
   const id = `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
   const dir = join(root, `backup-${id}`);
@@ -50,20 +83,7 @@ async function manualBackup() {
     await exec("sh", ["scripts/backup.sh", "--project", project, "--output", dir]);
     await exec("tar", ["-czf", archive, "-C", root, `backup-${id}`]);
     if (!passphraseFile) throw new Error("Backup encryption is not configured");
-    await exec("openssl", [
-      "enc",
-      "-aes-256-cbc",
-      "-salt",
-      "-pbkdf2",
-      "-iter",
-      "600000",
-      "-in",
-      archive,
-      "-out",
-      artifact,
-      "-pass",
-      `file:${passphraseFile}`,
-    ]);
+    await writeFile(artifact, await encryptFile(await readFile(archive)), { mode: 0o600 });
     const info = await stat(artifact);
     const hash = await checksum(artifact);
     if (process.env.BACKUP_OFFSITE_DIR) {
@@ -82,21 +102,7 @@ async function verifyArtifact(name: string) {
   const temp = await mkdtemp(join(tmpdir(), "s8fr011-verify-"));
   try {
     const archive = join(temp, "backup.tar.gz");
-    await exec("openssl", [
-      "enc",
-      "-d",
-      "-aes-256-cbc",
-      "-salt",
-      "-pbkdf2",
-      "-iter",
-      "600000",
-      "-in",
-      artifact,
-      "-out",
-      archive,
-      "-pass",
-      `file:${passphraseFile}`,
-    ]);
+    await writeFile(archive, await decryptFile(artifact), { mode: 0o600 });
     await exec("tar", ["-xzf", archive, "-C", temp]);
     const tempItems = await (await import("node:fs/promises")).readdir(temp);
     const dir = tempItems.find((item) => item.startsWith("backup-") && !item.endsWith(".tar.gz"));
@@ -113,21 +119,7 @@ async function restoreDrill(name: string) {
   const temp = await mkdtemp(join(tmpdir(), "s8fr011-drill-"));
   try {
     const archive = join(temp, "backup.tar.gz");
-    await exec("openssl", [
-      "enc",
-      "-d",
-      "-aes-256-cbc",
-      "-salt",
-      "-pbkdf2",
-      "-iter",
-      "600000",
-      "-in",
-      join(root, name),
-      "-out",
-      archive,
-      "-pass",
-      `file:${passphraseFile}`,
-    ]);
+    await writeFile(archive, await decryptFile(join(root, name)), { mode: 0o600 });
     await exec("tar", ["-xzf", archive, "-C", temp]);
     const items = await (await import("node:fs/promises")).readdir(temp);
     const dir = items.find((item) => item.startsWith("backup-") && !item.endsWith(".tar.gz"));
@@ -171,20 +163,11 @@ async function signingKeyBackup() {
     root,
     `signing-key-${id}`,
   ]);
-  await exec("openssl", [
-    "enc",
-    "-aes-256-cbc",
-    "-salt",
-    "-pbkdf2",
-    "-iter",
-    "600000",
-    "-in",
-    join(root, `signing-key-${id}.tar.gz`),
-    "-out",
+  await writeFile(
     artifact,
-    "-pass",
-    `file:${passphraseFile}`,
-  ]);
+    await encryptFile(await readFile(join(root, `signing-key-${id}.tar.gz`))),
+    { mode: 0o600 },
+  );
   await rm(dir, { recursive: true, force: true });
   await rm(join(root, `signing-key-${id}.tar.gz`), { force: true });
   return {

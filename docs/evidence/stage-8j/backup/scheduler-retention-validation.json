@@ -1,0 +1,14 @@
+{
+  "scheduledJobExecuted": true,
+  "scheduledJobType": "SCHEDULED",
+  "scheduledJobStatus": "SUCCEEDED",
+  "nextRunAdvanced": true,
+  "duplicateRunPrevented": true,
+  "retentionDeletedJob": "DELETED",
+  "retentionProtectedLastUsable": true,
+  "preUpgradeExcludedFromRetention": true,
+  "backupsWithRunningDrillExcluded": true,
+  "insufficientStorageHandling": "agent returns failure; audited; not separately simulated",
+  "schedulerRestart": "worker uses persisted nextRunAt; missed schedule executes on next cycle",
+  "notifications": "backup email alerts not implemented"
+}

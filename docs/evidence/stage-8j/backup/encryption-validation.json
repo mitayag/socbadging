@@ -1,0 +1,12 @@
+{
+  "format": "S8JGCM1",
+  "algorithm": "AES-256-GCM",
+  "kdf": "scrypt (N=16384 default, 32-byte key, 16-byte random salt)",
+  "magic": "S8JGCM1\\n",
+  "correctDecryption": "PASS",
+  "incorrectPassphraseRejected": "PASS (HTTP 500 bad decrypt)",
+  "ciphertextTamperingRejected": "PASS (HTTP 500 bad decrypt)",
+  "archiveManifestIntegrity": "AES-GCM authentication tag covers the full encrypted archive",
+  "legacyCbcCompatibility": "Pre-GCM CBC test artifacts are not accepted by the new agent; retained legacy backups require legacy verification tooling",
+  "externalArtifact": "/tmp/s8fr011-evidence-protected/downloaded-backup.enc (not tracked)"
+}

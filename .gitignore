@@ -17,3 +17,4 @@ docs/screenshots/
 .DS_Store
 tsconfig.tsbuildinfo
 reports/stage7-release1-migration-*
+docs/evidence/stage-8j/backup/*.enc
