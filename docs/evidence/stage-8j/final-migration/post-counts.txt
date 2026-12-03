@@ -1,0 +1,13 @@
+migrations	35
+users	5
+departments	1
+courses	1
+classes	1
+students	3
+enrollments	3
+badge_definitions	1
+badge_versions	1
+badge_assignments	1
+issuances	3
+notifications	3
+audit_logs	16

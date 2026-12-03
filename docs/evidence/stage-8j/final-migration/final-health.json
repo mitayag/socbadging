@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "service": "hau-soc-badging-system",
+  "readiness": "ready",
+  "database": { "status": "ready" },
+  "notifications": { "status": "ready", "workerHeartbeat": "fresh" },
+  "signer": {
+    "status": "ready",
+    "keyId": "http://127.0.0.1:3400/api/issuers/hau-soc/keys/s8j",
+    "cryptosuite": "eddsa-rdfc-2022"
+  }
+}

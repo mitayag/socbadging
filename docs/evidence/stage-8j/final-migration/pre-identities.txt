@@ -1,0 +1,10 @@
+cmx65jyaa0000nxvd5l47dujw	ADMIN	ACTIVE	NULL
+cmx65jyan0001nxvd166znv7q	FACULTY	ACTIVE	NULL
+s8j-final-active-never	FACULTY	ACTIVE	NULL
+s8j-final-legacy-inactive	FACULTY	INACTIVE	2026-11-13 12:52:05.000
+s8j-final-legacy-suspended	FACULTY	SUSPENDED	NULL
+cmx65jyaa0000nxvd5l47dujw	76d063f579793047a629125d5fcbabdabb4490bdd80202e876869ad62bbd936f
+cmx65jyan0001nxvd166znv7q	76d063f579793047a629125d5fcbabdabb4490bdd80202e876869ad62bbd936f
+s8j-final-active-never	76d063f579793047a629125d5fcbabdabb4490bdd80202e876869ad62bbd936f
+s8j-final-legacy-inactive	76d063f579793047a629125d5fcbabdabb4490bdd80202e876869ad62bbd936f
+s8j-final-legacy-suspended	76d063f579793047a629125d5fcbabdabb4490bdd80202e876869ad62bbd936f

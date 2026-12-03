@@ -1,0 +1,136 @@
+{
+  "generatedAt": "2026-12-03T12:55:02.931Z",
+  "baseline": {
+    "release": "v1.0.0",
+    "commit": "c64038b5caaccb0b378609d33de487e1e82a17d1",
+    "migrations": 22
+  },
+  "finalMigrations": 35,
+  "migration": {
+    "exit": 0,
+    "durationSeconds": 2,
+    "addedMigrations": 13
+  },
+  "preCounts": {
+    "migrations": "22",
+    "users": "5",
+    "departments": "1",
+    "courses": "1",
+    "classes": "1",
+    "students": "3",
+    "enrollments": "3",
+    "badge_definitions": "1",
+    "badge_versions": "1",
+    "badge_assignments": "1",
+    "issuances": "3",
+    "notifications": "3",
+    "audit_logs": "16"
+  },
+  "postCounts": {
+    "migrations": "35",
+    "users": "5",
+    "departments": "1",
+    "courses": "1",
+    "classes": "1",
+    "students": "3",
+    "enrollments": "3",
+    "badge_definitions": "1",
+    "badge_versions": "1",
+    "badge_assignments": "1",
+    "issuances": "3",
+    "notifications": "3",
+    "audit_logs": "16"
+  },
+  "countsPreserved": true,
+  "legacyStatuses": "INACTIVE/SUSPENDED/ACTIVE preserved; login_status backfill applied only from last_login_at/AUTH evidence; no faculty welcome notifications or activation tokens created for existing accounts",
+  "credentials": [
+    {
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "status": "ACTIVE",
+      "hashUnchanged": true,
+      "signatureValid": true
+    },
+    {
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "status": "EXPIRED",
+      "hashUnchanged": true,
+      "signatureValid": true
+    },
+    {
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "status": "REVOKED",
+      "hashUnchanged": true,
+      "signatureValid": true
+    }
+  ],
+  "http": [
+    {
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "jsonUnchanged": true,
+      "downloadUnchanged": true,
+      "imageUnchanged": true,
+      "status": 200
+    },
+    {
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "jsonUnchanged": true,
+      "downloadUnchanged": true,
+      "imageUnchanged": true,
+      "status": 200
+    },
+    {
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "jsonUnchanged": true,
+      "downloadUnchanged": true,
+      "imageUnchanged": true,
+      "status": 200
+    }
+  ],
+  "mediaChecksumsUnchanged": true,
+  "newIssuance": {
+    "issuanceId": "cmx7k2v0o0002xcvddtffjwvn",
+    "publicId": "UjQMzAHAcwp9q__gdXEFXAKG15CUDkFi",
+    "page": 200,
+    "download": 200,
+    "pdf": 200
+  },
+  "stackHealth": {
+    "status": "ok",
+    "service": "hau-soc-badging-system",
+    "readiness": "ready",
+    "database": {
+      "status": "ready"
+    },
+    "notifications": {
+      "status": "ready",
+      "workerHeartbeat": "fresh"
+    },
+    "signer": {
+      "status": "ready",
+      "keyId": "http://127.0.0.1:3400/api/issuers/hau-soc/keys/s8j",
+      "cryptosuite": "eddsa-rdfc-2022"
+    }
+  },
+  "rollback": {
+    "baselineAppAgainstMigratedDb": {
+      "credentialPage": 200,
+      "download": 200,
+      "login": {
+        "ok": true,
+        "role": "ADMIN",
+        "redirectTo": "/dashboard"
+      }
+    },
+    "coordinatedRestoreRequired": true
+  },
+  "backupRestore": {
+    "source": "local final 35 schema",
+    "users": 42,
+    "issuances": 38,
+    "notifications": 13,
+    "passwordHashesMatch": true,
+    "signedPayloadsMatch": true,
+    "mediaMatch": true,
+    "drill": "PASSED"
+  }
+}

@@ -44,3 +44,15 @@ Password hash digests unchanged; known synthetic password authenticates. Relatio
 - `docs/evidence/stage-8j/migration/restore-check.json`
 - `docs/evidence/stage-8j/migration/rollback.json`
 - `docs/evidence/stage-8j/migration/post-health.json`
+
+## Final 8J.8 update — 22 → 35 migrations
+
+- Restored the protected v1.0.0 synthetic baseline (22 migrations) into `s8j_final_baseline`.
+- Added legacy edge records: INACTIVE faculty with prior login evidence, SUSPENDED faculty, ACTIVE faculty with no login.
+- Applied 13 additive migrations to final **35** in **2 seconds**, exit 0.
+- Preserved counts: users 5, departments 1, courses 1, classes 1, students 3, enrollments 3, badge definitions 1, versions 1, assignments 1, issuances 3, notifications 3, audit logs 16.
+- Preserved legacy account statuses; INACTIVE with last-login/audit backfilled to PREVIOUSLY_LOGGED_IN; SUSPENDED/ACTIVE-no-login stayed UNKNOWN; **0 faculty welcome notifications and 0 activation tokens** created for existing accounts.
+- Passwords unchanged; relationships preserved.
+- Final stack ready: DB, web, signer, worker all ready; new synthetic issuance and isolated notification passed.
+- Rollback: v1.0.0 app read final-35 migrated DB for public page/download/Admin login; full rollback still requires coordinated database/media restoration.
+- Evidence: `docs/evidence/stage-8j/final-migration/`.

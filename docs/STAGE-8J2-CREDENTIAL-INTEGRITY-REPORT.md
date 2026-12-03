@@ -35,3 +35,9 @@ No credential was re-signed or rewritten.
 ## Notes
 
 The migrated public application reported signer/worker health unavailable during the isolated launch, but public credential page/JSON/download/PDF/image reads and cryptographic signature verification all succeeded using the preserved original key. This does not affect historical payload integrity; production readiness still requires the overall release gates.
+
+## Final 8J.8 update — final 35 schema
+
+Three historical credentials (ACTIVE, EXPIRED, REVOKED) retained identical canonical payload hashes and valid original signatures after the 22→35 migration. Public pages, JSON downloads, PDFs and artwork returned 200; JSON/download/image hashes unchanged; media checksums unchanged; revocation/expiration states preserved. A new synthetic credential issued on the migrated stack verified and its notification reached SENT via isolated Mailpit.
+
+Evidence: `docs/evidence/stage-8j/final-migration/{gate-summary.json,final-http.json,post-credential-check.json,final-media.sha256,final-health.json}`.

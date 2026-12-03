@@ -1,0 +1,117 @@
+{
+  "credentials": [
+    {
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "http": {
+        "page": {
+          "status": 200,
+          "bytes": 20169,
+          "sha256": "7dfc7365793051b85499cf08c176f7deb6d86aa97787dee9a2be382819350955"
+        },
+        "json": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "e1f0b7fddcc5668033682cf6d3bd92820574402cdca9158d42d82f89c54f997f"
+        },
+        "download": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "e1f0b7fddcc5668033682cf6d3bd92820574402cdca9158d42d82f89c54f997f"
+        },
+        "pdf": {
+          "status": 200,
+          "bytes": 356172,
+          "sha256": "411a06fa47398e154063b999e4080a6574741c6803a018a1b25c3de84bc1c158"
+        },
+        "image": {
+          "status": 200,
+          "bytes": 454134,
+          "sha256": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02"
+        }
+      }
+    },
+    {
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "http": {
+        "page": {
+          "status": 200,
+          "bytes": 20272,
+          "sha256": "f7ab15faa2d3d84d90023fda8405466828ed7ec2a3f739b65cbf4bce59ba9b4c"
+        },
+        "json": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "4e6e9c373574a5b55633c928d7a3c6ca4219c45fe8f7f7d1e21e94c9cc9586be"
+        },
+        "download": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "4e6e9c373574a5b55633c928d7a3c6ca4219c45fe8f7f7d1e21e94c9cc9586be"
+        },
+        "pdf": {
+          "status": 200,
+          "bytes": 356163,
+          "sha256": "71701c31bf977b28cb64da6409dd0849a32338f84155cdf1f03bfa13b4d08559"
+        },
+        "image": {
+          "status": 200,
+          "bytes": 454134,
+          "sha256": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02"
+        }
+      }
+    },
+    {
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "http": {
+        "page": {
+          "status": 200,
+          "bytes": 20365,
+          "sha256": "5c6c3d44915c86557f15a217eb7e5252d387dddd448eb0a196e2591a3653cd21"
+        },
+        "json": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "a49efee904eb29649023618bf9639eafb4da360d5821a5c3bd873800b2f8ab8d"
+        },
+        "download": {
+          "status": 200,
+          "bytes": 2008,
+          "sha256": "a49efee904eb29649023618bf9639eafb4da360d5821a5c3bd873800b2f8ab8d"
+        },
+        "pdf": {
+          "status": 200,
+          "bytes": 356188,
+          "sha256": "6b7e77a4f0fef54fea6a97ecf86af6477f287cfbdd454882bdb30cb38529ae5c"
+        },
+        "image": {
+          "status": 200,
+          "bytes": 454134,
+          "sha256": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02"
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "jsonUnchanged": true,
+      "downloadUnchanged": true,
+      "imageUnchanged": true,
+      "status": 200
+    },
+    {
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "jsonUnchanged": true,
+      "downloadUnchanged": true,
+      "imageUnchanged": true,
+      "status": 200
+    },
+    {
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "jsonUnchanged": true,
+      "downloadUnchanged": true,
+      "imageUnchanged": true,
+      "status": 200
+    }
+  ]
+}
