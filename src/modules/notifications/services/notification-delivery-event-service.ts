@@ -187,6 +187,36 @@ async function findMonitoringReminder(
   return candidates.length === 1 ? candidates[0] : null;
 }
 
+async function findFacultyNotification(
+  tx: Prisma.TransactionClient,
+  event: BrevoWebhookEvent,
+  occurredAt: Date,
+) {
+  const variants = messageIdVariants(event["message-id"]);
+  if (variants.length) {
+    const exact = await tx.facultyNotification.findFirst({
+      where: { providerMessageId: { in: variants } },
+      orderBy: [{ sentAt: "desc" }, { id: "desc" }],
+      select: { id: true, providerStatus: true, providerStatusAt: true },
+    });
+    if (exact) return exact;
+  }
+  const candidates = await tx.facultyNotification.findMany({
+    where: {
+      recipientEmail: event.email,
+      status: "SENT",
+      sentAt: {
+        gte: new Date(occurredAt.getTime() - 24 * 60 * 60 * 1000),
+        lte: new Date(occurredAt.getTime() + 60 * 60 * 1000),
+      },
+    },
+    orderBy: [{ sentAt: "desc" }, { id: "desc" }],
+    take: 2,
+    select: { id: true, providerStatus: true, providerStatusAt: true },
+  });
+  return candidates.length === 1 ? candidates[0] : null;
+}
+
 function isUniqueConstraint(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
@@ -230,7 +260,11 @@ export async function processBrevoDeliveryEvent(
           : await findEnrollmentNotification(tx, event, occurredAt);
         const matchedReminder =
           matched || matchedEnrollment ? null : await findMonitoringReminder(tx, event, occurredAt);
-        if (!matched && !matchedEnrollment && !matchedReminder) {
+        const matchedFaculty =
+          matched || matchedEnrollment || matchedReminder
+            ? null
+            : await findFacultyNotification(tx, event, occurredAt);
+        if (!matched && !matchedEnrollment && !matchedReminder && !matchedFaculty) {
           await tx.notificationDeliveryEvent.create({
             data: {
               providerEventId,
@@ -260,12 +294,14 @@ export async function processBrevoDeliveryEvent(
           return { status: "UNMATCHED" as const };
         }
 
-        const target = matched ?? matchedEnrollment ?? matchedReminder!;
+        const target = matched ?? matchedEnrollment ?? matchedReminder ?? matchedFaculty!;
         const table = matched
           ? "notification_deliveries"
           : matchedEnrollment
             ? "enrollment_notifications"
-            : "monitoring_reminders";
+            : matchedReminder
+              ? "monitoring_reminders"
+              : "faculty_notifications";
         const rows = await tx.$queryRaw<
           Array<{
             id: string;
@@ -289,7 +325,9 @@ export async function processBrevoDeliveryEvent(
               ? { notificationDeliveryId: matched.id }
               : matchedEnrollment
                 ? { enrollmentNotificationId: target.id }
-                : { monitoringReminderId: target.id }),
+                : matchedReminder
+                  ? { monitoringReminderId: target.id }
+                  : { facultyNotificationId: target.id }),
             providerEventId,
             source: "WEBHOOK",
             eventType: mapping.eventType,
@@ -324,8 +362,16 @@ export async function processBrevoDeliveryEvent(
                 providerStatusAt: occurredAt,
               },
             });
-          } else {
+          } else if (matchedReminder) {
             await tx.monitoringReminder.update({
+              where: { id: target.id },
+              data: {
+                providerStatus: mapping.providerStatus,
+                providerStatusAt: occurredAt,
+              },
+            });
+          } else {
+            await tx.facultyNotification.update({
               where: { id: target.id },
               data: {
                 providerStatus: mapping.providerStatus,

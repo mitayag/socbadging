@@ -74,7 +74,11 @@ async function decryptFile(path: string) {
   throw new Error("Unsupported or unauthenticated backup format");
 }
 
+let backupRunning = false;
+
 async function manualBackup() {
+  if (backupRunning) throw new Error("Another backup is already running");
+  backupRunning = true;
   const id = `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
   const dir = join(root, `backup-${id}`);
   const archive = join(root, `backup-${id}.tar.gz`);
@@ -91,6 +95,7 @@ async function manualBackup() {
     }
     return { artifactName: `backup-${id}.enc`, checksumSha256: hash, sizeBytes: info.size };
   } finally {
+    backupRunning = false;
     await rm(dir, { recursive: true, force: true });
     await rm(archive, { force: true });
   }

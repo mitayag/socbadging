@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-12-03T13:04:22.964Z",
+  "environment": "local macOS Docker Desktop",
+  "dataset": {
+    "students": 1050,
+    "enrollments": 1023,
+    "issuances": 38
+  },
+  "routeLatency": {
+    "/dashboard": {
+      "samples": 5,
+      "medianMs": 55,
+      "p95Ms": 107,
+      "minMs": 51,
+      "maxMs": 107,
+      "errors": 0,
+      "errorRate": 0
+    },
+    "/classes": {
+      "samples": 5,
+      "medianMs": 20,
+      "p95Ms": 25,
+      "minMs": 17,
+      "maxMs": 25,
+      "errors": 0,
+      "errorRate": 0
+    },
+    "/library": {
+      "samples": 5,
+      "medianMs": 49,
+      "p95Ms": 76,
+      "minMs": 46,
+      "maxMs": 76,
+      "errors": 0,
+      "errorRate": 0
+    },
+    "/issued": {
+      "samples": 5,
+      "medianMs": 17,
+      "p95Ms": 33,
+      "minMs": 16,
+      "maxMs": 33,
+      "errors": 0,
+      "errorRate": 0
+    },
+    "/monitoring": {
+      "samples": 5,
+      "medianMs": 62,
+      "p95Ms": 66,
+      "minMs": 50,
+      "maxMs": 66,
+      "errors": 0,
+      "errorRate": 0
+    },
+    "/backups": {
+      "samples": 5,
+      "medianMs": 32,
+      "p95Ms": 43,
+      "minMs": 21,
+      "maxMs": 43,
+      "errors": 0,
+      "errorRate": 0
+    },
+    "/students": {
+      "samples": 5,
+      "medianMs": 17,
+      "p95Ms": 39,
+      "minMs": 15,
+      "maxMs": 39,
+      "errors": 0,
+      "errorRate": 0
+    }
+  },
+  "concurrency": {
+    "users": 25,
+    "durationMs": 490,
+    "statusCodes": [
+      200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200,
+      200, 200, 200, 200, 200, 200
+    ]
+  },
+  "exports": {
+    "issuedCsvMs": 77,
+    "issuedStatus": 200,
+    "monitoringCsvMs": 121,
+    "monitoringStatus": 200
+  },
+  "backup": {
+    "durationMs": 995,
+    "verifyMs": 127,
+    "artifact": "backup-2026-12-03T13-04-21-860Z-82527818.enc",
+    "verify": "{\"verified\":true,\"checksumSha256\":\"f189dabeaabad4d19a83a4220d25a6e48905707797634ef143501447a5dd097b\"}"
+  },
+  "containerStats": [
+    "hau-soc-badging-web-1 0.12% 374.9MiB / 7.748GiB",
+    "hau-soc-badging-worker-1 2.21% 245.2MiB / 7.748GiB",
+    "hau-soc-badging-db-1 0.08% 202MiB / 7.748GiB"
+  ],
+  "notes": [
+    "Route latency is Playwright navigation+load on local hardware, not production capacity.",
+    "No 1,000/5,000/10,000 tier dataset was created; 1,050 students/1,023 enrollments were benchmarked.",
+    "CPU/memory values are instantaneous Docker stats, not sustained profiles."
+  ]
+}

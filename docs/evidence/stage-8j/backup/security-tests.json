@@ -1,0 +1,12 @@
+{
+  "unauthorizedNoToken": 401,
+  "invalidAgentToken": 401,
+  "pathTraversal": 404,
+  "commandInjectionFilename": 400,
+  "concurrentBackups": ["200", "500"],
+  "tamperAndWrongPassphrase": "PASS (prior GCM validation)",
+  "recentReauthentication": "not implemented; owner decision required",
+  "oversizedArchive": "512MB cap implemented; not exercised",
+  "symlinkEscape": "fixed root + artifact regex; no arbitrary path endpoint",
+  "productionOverwrite": "no endpoint"
+}

@@ -852,6 +852,7 @@ model NotificationDeliveryEvent {
   notificationDeliveryId   String?                     @map("notification_delivery_id")
   enrollmentNotificationId String?                     @map("enrollment_notification_id")
   monitoringReminderId     String?                     @map("monitoring_reminder_id")
+  facultyNotificationId    String?                     @map("faculty_notification_id")
   providerEventId          String                      @unique @map("provider_event_id") @db.VarChar(191)
   source                   NotificationEventSource     @default(WEBHOOK)
   eventType                NotificationEventType       @map("event_type")
@@ -866,10 +867,12 @@ model NotificationDeliveryEvent {
   notificationDelivery     NotificationDelivery?       @relation(fields: [notificationDeliveryId], references: [id], onDelete: SetNull)
   enrollmentNotification   EnrollmentNotification?     @relation(fields: [enrollmentNotificationId], references: [id], onDelete: SetNull)
   monitoringReminder       MonitoringReminder?         @relation(fields: [monitoringReminderId], references: [id], onDelete: SetNull)
+  facultyNotification      FacultyNotification?        @relation(fields: [facultyNotificationId], references: [id], onDelete: SetNull)
 
   @@index([notificationDeliveryId, occurredAt])
   @@index([enrollmentNotificationId, occurredAt], map: "notification_delivery_events_delivery_occurred_idx")
   @@index([monitoringReminderId, occurredAt], map: "notification_delivery_events_monitoring_occurred_idx")
+  @@index([facultyNotificationId, occurredAt], map: "notification_delivery_events_faculty_occurred_idx")
   @@index([providerMessageId], map: "notification_delivery_events_provider_message_idx")
   @@index([eventType, occurredAt], map: "notification_delivery_events_type_occurred_idx")
   @@map("notification_delivery_events")
@@ -1055,6 +1058,7 @@ model FacultyNotification {
   updatedAt          DateTime                    @updatedAt @map("updated_at")
   user               User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdBy          User                        @relation("FacultyNotificationCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  deliveryEvents     NotificationDeliveryEvent[]
 
   @@index([status, nextAttemptAt])
   @@index([userId, createdAt])
