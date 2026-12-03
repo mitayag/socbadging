@@ -2,7 +2,7 @@
 
 **Status:** Implemented and tested with documented advisories.
 **Migration:** 35 local (adds BackupJob, BackupSchedule, BackupRestoreDrill).
-**Validation:** unit 932/127; integration 191/32; Stage 8 E2E 18; UI/axe 46 routes with 0 automated violations; production build PASS; local health ready.
+**Validation:** unit 932/127; integration 191/32; Stage 8 E2E 18; UI/axe 46 routes with 0 automated violations; production build PASS; local health ready (35 migrations).
 **Security boundary:** the web/worker containers have no Docker socket, shell, root or host-filesystem access. They call a separately run backup agent with a bearer token and a fixed operation allowlist.
 
 ## Implemented
@@ -37,13 +37,14 @@ Evidence:
 - `docs/evidence/stage-8j/backup/signing-key-backup.png`
 - `docs/evidence/stage-8j/backup/downloaded-backup.enc`
 - `docs/evidence/stage-8j/backup/decrypted-archive-manifest.txt`
+- `docs/evidence/stage-8j/backup/imported-backup-verified.png`
 - Agent/backup artifacts are stored outside Git under `/tmp/hau-soc-backups`; passphrase/key remain protected local files.
 
 ## Advisories
 
-- Encrypted import/upload from the browser is not implemented; restore drills/download are available, production restore remains manual/controlled.
+- Encrypted browser import is implemented and validated: upload → agent verification → VERIFIED job (screenshot `imported-backup-verified.png`). Production restore remains manual/controlled.
 - Off-site copy currently follows the agent-side `BACKUP_OFFSITE_DIR`; institution-specific off-site credentials/transport are not configured.
-- Administrator notifications for backup success/failure are audit-only; no email alerting was added.
+- Administrator notifications for backup success/failure remain audit/UI-only; no email alerting was added.
 - Scheduled-worker integration is implemented but was not exercised through a live interval in this run.
 - Backup agent deployment/secret provisioning is documented locally, not containerized in the current Compose profile.
 - Full 22→35 migration rehearsal and final credential revalidation remain mandatory.

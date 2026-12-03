@@ -8,6 +8,7 @@ import {
   createBackupAction,
   deleteBackupAction,
   drillBackupAction,
+  importBackupAction,
   scheduleBackupAction,
   signingKeyBackupAction,
   verifyBackupAction,
@@ -75,6 +76,16 @@ export default async function BackupsPage({
           </form>
           <form action={signingKeyBackupAction}>
             <button className="secondary-button">Encrypted Signing-Key Backup</button>
+          </form>
+          <form action={importBackupAction} className="inline-actions">
+            <input
+              accept=".enc"
+              aria-label="Encrypted backup archive"
+              name="backupFile"
+              required
+              type="file"
+            />
+            <button className="secondary-button">Import Encrypted Backup</button>
           </form>
         </section>
         <section className="panel">

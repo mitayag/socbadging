@@ -67,7 +67,7 @@ Faculty Management status columns, welcome activation email (Mailpit), access/hi
 
 ## Stage 8J.6 — `docs/evidence/stage-8j/backup/`
 
-Backup history, verified backup, isolated restore drill, signing-key backup and decrypted archive manifest.
+Backup history, verified backup, isolated restore drill, signing-key backup, imported-backup verification and decrypted archive manifest.
 
 ## Pending
 

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { createReadStream } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, stat, copyFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, copyFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -210,6 +210,32 @@ const server = createServer(async (request, response) => {
     }
     if (request.method === "POST" && request.url === "/v1/signing-key")
       return json(response, 200, await signingKeyBackup());
+    if (request.method === "POST" && request.url === "/v1/import") {
+      const name = String(request.headers["x-backup-filename"] ?? "");
+      if (!artifactPattern.test(name))
+        return json(response, 400, { error: "Invalid backup filename" });
+      const chunks: Buffer[] = [];
+      let total = 0;
+      for await (const chunk of request) {
+        total += (chunk as Buffer).length;
+        if (total > 512 * 1024 * 1024) return json(response, 413, { error: "Backup too large" });
+        chunks.push(chunk as Buffer);
+      }
+      const path = join(root, name);
+      await writeFile(path, Buffer.concat(chunks), { mode: 0o600 });
+      try {
+        await verifyArtifact(name);
+      } catch (error) {
+        await rm(path, { force: true });
+        throw error;
+      }
+      const info = await stat(path);
+      return json(response, 200, {
+        artifactName: name,
+        checksumSha256: await checksum(path),
+        sizeBytes: info.size,
+      });
+    }
     const match = request.url?.match(/^\/v1\/backups\/([A-Za-z0-9_.-]+)$/);
     if (request.method === "GET" && match) {
       const name = match[1]!;

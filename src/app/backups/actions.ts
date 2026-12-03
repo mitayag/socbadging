@@ -7,6 +7,7 @@ import {
   createBackup,
   createSigningKeyBackup,
   deleteBackupArtifact,
+  importBackup,
   runRestoreDrill,
   updateBackupSchedule,
   verifyBackup,
@@ -68,6 +69,20 @@ export async function signingKeyBackupAction() {
     error = message(cause, "Unable to back up signing key.");
   }
   await finish("signing-key-backup", error);
+}
+
+export async function importBackupAction(formData: FormData) {
+  const actor = await getCurrentActor();
+  let error = "";
+  try {
+    if (!actor) throw new Error("You are not authorized.");
+    const file = formData.get("backupFile");
+    if (!(file instanceof File)) throw new Error("Select an encrypted backup archive.");
+    await importBackup(actor, file);
+  } catch (cause) {
+    error = message(cause, "Unable to import backup.");
+  }
+  await finish("backup-imported", error);
 }
 
 export async function scheduleBackupAction(formData: FormData) {

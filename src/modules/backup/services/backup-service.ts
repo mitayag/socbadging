@@ -246,3 +246,59 @@ export async function downloadBackup(actor: Actor, jobId: string) {
   if (!job.artifactName) throw new Error("Backup artifact is unavailable.");
   return agent(`/v1/backups/${encodeURIComponent(job.artifactName)}`);
 }
+
+export async function importBackup(actor: Actor, file: File) {
+  await requirePermission(actor, "backup.manage");
+  if (!file.name.endsWith(".enc") || !file.size) throw new Error("Select a .enc backup archive.");
+  const job = await prisma.backupJob.create({
+    data: {
+      type: "MANUAL",
+      status: "RUNNING",
+      requestedByUserId: actor.id,
+      startedAt: new Date(),
+    },
+  });
+  try {
+    const config = agentConfig();
+    const response = await fetch(`${config.url}/v1/import`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${config.token}`,
+        "x-backup-filename": file.name.replace(/[^A-Za-z0-9_.-]/g, "_"),
+      },
+      body: Buffer.from(await file.arrayBuffer()),
+    });
+    if (!response.ok) throw new Error("Backup import failed.");
+    const result = (await response.json()) as {
+      artifactName: string;
+      checksumSha256: string;
+      sizeBytes: number;
+    };
+    await prisma.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "backup.imported",
+        entityType: "BackupJob",
+        entityId: job.id,
+        contextJson: { artifactName: result.artifactName, checksum: result.checksumSha256 },
+      },
+    });
+    return prisma.backupJob.update({
+      where: { id: job.id },
+      data: {
+        status: "VERIFIED",
+        artifactName: result.artifactName,
+        checksumSha256: result.checksumSha256,
+        sizeBytes: BigInt(result.sizeBytes),
+        finishedAt: new Date(),
+        verifiedAt: new Date(),
+      },
+    });
+  } catch (error) {
+    await prisma.backupJob.update({
+      where: { id: job.id },
+      data: { status: "FAILED", finishedAt: new Date(), errorCode: "IMPORT_FAILED" },
+    });
+    throw error;
+  }
+}

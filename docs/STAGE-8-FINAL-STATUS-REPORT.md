@@ -49,7 +49,7 @@ Prior Stage 8 E2E runs: roles 6 (desktop+mobile), departments 4, student portal 
 
 ## 4. Database migration status
 
-- Local application: **31 applied migrations**, health ready, enrollment/role/webhook tables present.
+- Local application: **35 applied migrations**, health ready, enrollment/role/webhook tables present.
 - Isolated test and E2E databases: migration deploy succeeded.
 - **Not completed:** production-equivalent migration rehearsal, backup restoration test, and preservation verification against a production copy.
 
