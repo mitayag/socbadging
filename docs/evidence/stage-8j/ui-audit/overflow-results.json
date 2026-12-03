@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T01:19:30.915Z",
+  "generatedAt": "2026-12-03T12:42:44.176Z",
   "overflow": [
     {
       "role": "admin",
@@ -549,65 +549,33 @@
       "role": "admin",
       "path": "/classes/phase6-e2e-class/issued",
       "width": 1280,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1305,
-        "viewport": 1280,
-        "scrollWidth": 976.8125,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 1028
-      }
+      "metrics": null
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/issued",
       "width": 1024,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1304,
-        "viewport": 1024,
-        "scrollWidth": 724,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 772
-      }
+      "metrics": null
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/issued",
       "width": 768,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1046,
-        "viewport": 768,
-        "scrollWidth": 732,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 768
-      }
+      "metrics": null
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/issued",
       "width": 390,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1046,
-        "viewport": 390,
-        "scrollWidth": 354,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 390
-      }
+      "metrics": null
     },
     {
       "role": "admin",
@@ -837,65 +805,33 @@
       "role": "admin",
       "path": "/issued",
       "width": 1280,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1305,
-        "viewport": 1280,
-        "scrollWidth": 976.8125,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 1028
-      }
+      "metrics": null
     },
     {
       "role": "admin",
       "path": "/issued",
       "width": 1024,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1304,
-        "viewport": 1024,
-        "scrollWidth": 724,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 772
-      }
+      "metrics": null
     },
     {
       "role": "admin",
       "path": "/issued",
       "width": 768,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1046,
-        "viewport": 768,
-        "scrollWidth": 732,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 768
-      }
+      "metrics": null
     },
     {
       "role": "admin",
       "path": "/issued",
       "width": 390,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1046,
-        "viewport": 390,
-        "scrollWidth": 354,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 390
-      }
+      "metrics": null
     },
     {
       "role": "admin",
@@ -1765,65 +1701,33 @@
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/issued",
       "width": 1280,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1305,
-        "viewport": 1280,
-        "scrollWidth": 930.8125,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 980,
-        "mainWidth": 1028
-      }
+      "metrics": null
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/issued",
       "width": 1024,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1304,
-        "viewport": 1024,
-        "scrollWidth": 678,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 980,
-        "mainWidth": 772
-      }
+      "metrics": null
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/issued",
       "width": 768,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1046,
-        "viewport": 768,
-        "scrollWidth": 686,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 880,
-        "mainWidth": 768
-      }
+      "metrics": null
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/issued",
       "width": 390,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1046,
-        "viewport": 390,
-        "scrollWidth": 308,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 880,
-        "mainWidth": 390
-      }
+      "metrics": null
     },
     {
       "role": "faculty",
@@ -1989,65 +1893,33 @@
       "role": "faculty",
       "path": "/issued",
       "width": 1280,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1305,
-        "viewport": 1280,
-        "scrollWidth": 976.8125,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 1028
-      }
+      "metrics": null
     },
     {
       "role": "faculty",
       "path": "/issued",
       "width": 1024,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1304,
-        "viewport": 1024,
-        "scrollWidth": 724,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 772
-      }
+      "metrics": null
     },
     {
       "role": "faculty",
       "path": "/issued",
       "width": 768,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1046,
-        "viewport": 768,
-        "scrollWidth": 732,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 768
-      }
+      "metrics": null
     },
     {
       "role": "faculty",
       "path": "/issued",
       "width": 390,
-      "hasOverflow": true,
+      "hasOverflow": false,
       "offenders": [],
-      "metrics": {
-        "docScrollWidth": 1046,
-        "viewport": 390,
-        "scrollWidth": 354,
-        "scrollOverflowX": "auto",
-        "scrollContain": "inline-size",
-        "tableWidth": 1100,
-        "mainWidth": 390
-      }
+      "metrics": null
     },
     {
       "role": "faculty",

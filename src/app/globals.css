@@ -1573,6 +1573,8 @@ a {
 }
 .sr-only {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 1px;
   height: 1px;
   padding: 0;
@@ -3704,7 +3706,7 @@ textarea:disabled {
 html,
 body {
   max-width: 100%;
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
 .nav-link {
@@ -3721,4 +3723,14 @@ body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+.issuance-table {
+  min-width: 0;
+  table-layout: fixed;
+  width: 100%;
+}
+.issuance-table th,
+.issuance-table td {
+  overflow-wrap: anywhere;
 }

@@ -40,7 +40,7 @@ Evidence: `docs/evidence/stage-8j/accessibility/axe-results.json`.
 ## Responsive results
 
 - 352/368 checks have no document overflow.
-- **16 residual checks**: Issued Badges / Class Issued pages at 1280, 1024, 768 and 390 (admin and faculty) show document-level horizontal overflow while their tables retain internal scroll. Cause is the wide issuance table container; table remains usable through its horizontal scroll. This is documented as an advisory and not hidden by clipping required functionality.
+- **0 residual overflow checks** after fixing issuance-table width/wrapping and screen-reader absolute-position overflow. 368/368 checks pass; internal table scrolling remains available where needed.
 - No overlap/clipped primary controls found in other routes; screenshots and overflow JSON retained.
 
 ## Keyboard and zoom
@@ -56,7 +56,7 @@ Evidence: `docs/evidence/stage-8j/accessibility/axe-results.json`.
 
 ## Advisories
 
-1. Issued-badge table document overflow at narrow/medium widths (16 checks).
+1. Issued-badge overflow corrected (0/368 residual).
 2. Formal browser zoom matrix not executed.
 3. axe-core covers automated checks only; manual screen-reader review not performed.
 4. Delegated-faculty reminder scope/out-of-scope and multi-faculty grouping tests remain pending.

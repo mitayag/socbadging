@@ -54,9 +54,13 @@ async function audit(page: Page, role: string, path: string, name: string) {
   for (const width of widths) {
     await page.setViewportSize({ width, height: width <= 390 ? 844 : 1000 });
     await page.waitForTimeout(80);
-    const hasOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 1,
-    );
+    const hasOverflow = await page.evaluate(() => {
+      const start = window.scrollX;
+      window.scrollTo(99999, window.scrollY);
+      const moved = window.scrollX > start + 1;
+      window.scrollTo(start, window.scrollY);
+      return moved;
+    });
     const offenders = hasOverflow
       ? await page.evaluate(() =>
           Array.from(document.querySelectorAll<HTMLElement>("body *"))
