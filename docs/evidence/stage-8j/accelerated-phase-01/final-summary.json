@@ -1,0 +1,1315 @@
+{
+  "generatedAt": "2026-12-04T22:19:23.341787+00:00",
+  "summary": {
+    "web": {
+      "total": 236,
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 16,
+        "MEDIUM": 108,
+        "LOW": 99,
+        "UNKNOWN": 12
+      }
+    },
+    "worker": {
+      "total": 250,
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 16,
+        "MEDIUM": 114,
+        "LOW": 107,
+        "UNKNOWN": 12
+      }
+    },
+    "signer": {
+      "total": 250,
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 16,
+        "MEDIUM": 114,
+        "LOW": 107,
+        "UNKNOWN": 12
+      }
+    },
+    "migrate": {
+      "total": 250,
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 16,
+        "MEDIUM": 114,
+        "LOW": 107,
+        "UNKNOWN": 12
+      }
+    }
+  },
+  "uniqueCriticalHigh": [
+    {
+      "VulnerabilityID": "CVE-2026-53613",
+      "PkgID": "bsdutils@1:2.38.1-5+deb12u3",
+      "PkgName": "bsdutils",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?arch=arm64&distro=debian-12.15&epoch=1",
+        "UID": "1ca453e0ebe76d98"
+      },
+      "InstalledVersion": "1:2.38.1-5+deb12u3",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53613",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:dccbe70ae663f29200e527909fc8b6c011979556b076c76958d102db31fbc19e",
+      "Title": "util-linux: TOCTOU in the mount program via ancestor directory swap on target path",
+      "Description": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. A local low-privileged user authorized by an fstab `user` or `users` entry whose target has an attacker-writable ancestor can use `renameat2(RENAME_EXCHANGE)` to swap a path component and redirect an authorized mount to a root-owned location, such as mounting attacker-controlled content over `/etc/sudoers.d`, and thereby gain root privileges. Versions 2.41.5 and 2.42.2 pin targets for the new mount API, and 2.42.4 pins legacy targets through `/proc/self/fd`; the documented legacy fallback without `/proc` remains affected.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-367"],
+      "VendorSeverity": {
+        "alma": 3,
+        "azure": 3,
+        "oracle-oval": 3,
+        "redhat": 3,
+        "rocky": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:96212",
+        "https://access.redhat.com/errata/RHSA-2026:97522",
+        "https://access.redhat.com/security/cve/CVE-2026-53613",
+        "https://bugzilla.redhat.com/2494101",
+        "https://bugzilla.redhat.com/2519646",
+        "https://bugzilla.redhat.com/2552551",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+        "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+        "https://errata.rockylinux.org/RLSA-2026:97522",
+        "https://github.com/util-linux/util-linux/commit/0b010025a0e429bc80355c94db86a843395d49e2",
+        "https://github.com/util-linux/util-linux/commit/0d3d55975aa3492c62fd345eac38f41cd166c0b0",
+        "https://github.com/util-linux/util-linux/commit/2c773f336134acf016e639abb6f12ba7341fe4b8",
+        "https://github.com/util-linux/util-linux/commit/39fef62bf3226abb6bb018fa8750afa0327e84b4",
+        "https://github.com/util-linux/util-linux/commit/472cc3fb2d4d47cca7aab2e0b59eb3fb8a9359ec",
+        "https://github.com/util-linux/util-linux/commit/646fb66603d10a7ac337e14f566f1af48e3107c9",
+        "https://github.com/util-linux/util-linux/commit/708d1b3c51932dc5ba8082c7368187715e6a8d78",
+        "https://github.com/util-linux/util-linux/commit/78a860982e036f38fe9c0b3344998df5ac2c2ff5",
+        "https://github.com/util-linux/util-linux/commit/85d16b341f7232c9dbb4884b632e1e956584bee9",
+        "https://github.com/util-linux/util-linux/commit/a9508d216eb8977979102782672e0470cc9bf2a2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.41.5",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.4",
+        "https://github.com/util-linux/util-linux/security/advisories/GHSA-8gj5-72r3-428g",
+        "https://linux.oracle.com/cve/CVE-2026-53613.html",
+        "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-53613",
+        "https://ubuntu.com/security/notices/USN-8702-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-53613"
+      ],
+      "PublishedDate": "2026-10-14T15:17:20.41Z",
+      "LastModifiedDate": "2026-10-16T16:00:33.533Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-41992",
+      "PkgID": "gzip@1.12-1",
+      "PkgName": "gzip",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/gzip@1.12-1?arch=arm64&distro=debian-12.15",
+        "UID": "f7ff281a72d61f87"
+      },
+      "InstalledVersion": "1.12-1",
+      "Status": "fix_deferred",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "SeveritySource": "nvd",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-41992",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:db8306fd567d82020df6e8f21151941a45983648f79960c13048199e3bc7ebbd",
+      "Title": "gzip: gzip: Information disclosure via global buffer overflow in LZH decompression",
+      "Description": "GNU gzip contains a global buffer overflow vulnerability in the LZH decompression logic caused by improper reuse of shared global state between different decompression formats within a single execution. GNU gzip maintains a global array that is shared across the LZ77, LZW, and LZH decompression routines and is not reinitialized between files processed in the same invocation.\nBy decompressing a specially crafted LZW file followed by a specially crafted LZH file in a single gzip -d command, an attacker can poison the shared global state and subsequently trigger an out\u2011of\u2011bounds read in the LZH decoder. The LZH decompression logic follows stale values left in the shared array, causing reads past the end of the allocated global buffer.\n\nThis issue has been fixed in commits 63dbf6b3b9e6e781df1a6a64e609b10e23969681 and\u00a0e7378c2d421be6a286922374425680bbe9ad8b7d.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-126"],
+      "VendorSeverity": {
+        "alma": 2,
+        "azure": 2,
+        "julia": 2,
+        "nvd": 3,
+        "oracle-oval": 2,
+        "photon": 3,
+        "redhat": 1,
+        "rocky": 2,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "julia": {
+          "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "V40Vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+          "V3Score": 7.5,
+          "V40Score": 6.9
+        },
+        "nvd": {
+          "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "V3Score": 7.5
+        },
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:L",
+          "V3Score": 3.6
+        }
+      },
+      "References": [
+        "http://www.openwall.com/lists/oss-security/2026/08/23/1",
+        "http://www.openwall.com/lists/oss-security/2026/08/25/1",
+        "http://www.openwall.com/lists/oss-security/2026/08/27/2",
+        "https://access.redhat.com/errata/RHSA-2026:61623",
+        "https://access.redhat.com/security/cve/CVE-2026-41992",
+        "https://bugzilla.redhat.com/2494158",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494158",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494159",
+        "https://cert.pl/en/posts/2026/04/CVE-2026-41991",
+        "https://cert.pl/en/posts/2026/04/CVE-2026-41991/",
+        "https://cgit.git.savannah.gnu.org/cgit/gzip.git/commit/?id=63dbf6b3b9e6e781df1a6a64e609b10e23969681",
+        "https://cgit.git.savannah.gnu.org/cgit/gzip.git/commit/?id=e7378c2d421be6a286922374425680bbe9ad8b7d",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-41991",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-41992",
+        "https://errata.almalinux.org/9/ALSA-2026-61623.html",
+        "https://errata.rockylinux.org/RLSA-2026:61623",
+        "https://github.com/advisories/GHSA-qxh4-rprf-2mmj",
+        "https://linux.oracle.com/cve/CVE-2026-41992.html",
+        "https://linux.oracle.com/errata/ELSA-2026-65998-0.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41992",
+        "https://ubuntu.com/security/notices/USN-8512-1",
+        "https://ubuntu.com/security/notices/USN-8733-1",
+        "https://ubuntu.com/security/notices/USN-8733-2",
+        "https://www.cve.org/CVERecord?id=CVE-2026-41992",
+        "https://www.gnu.org/software/gzip",
+        "https://www.gnu.org/software/gzip/"
+      ],
+      "PublishedDate": "2026-06-29T12:16:29.94Z",
+      "LastModifiedDate": "2026-10-25T21:10:00.77Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-54369",
+      "PkgID": "libacl1@2.3.1-3",
+      "PkgName": "libacl1",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/libacl1@2.3.1-3?arch=arm64&distro=debian-12.15",
+        "UID": "606f59b866cb26"
+      },
+      "InstalledVersion": "2.3.1-3",
+      "Status": "fix_deferred",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-54369",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:79b1c2689648fae31d9719640a4cf0b1406bc9866d968ddd4c24fdbe63013aa8",
+      "Title": "acl: Symlink traversal privilege escalation via libacl functions",
+      "Description": "acl before version 2.4.0 contains a symlink traversal vulnerability in the libacl pathname-based functions acl_get_file(), acl_set_file(), acl_extended_file(), and acl_delete_def_file() that allows local attackers to escalate privileges by replacing any pathname component with a symbolic link. Attackers who control any component of a pathname processed by a privileged caller can redirect ACL read or write operations to arbitrary files or directories, enabling unauthorized manipulation of access control lists and local privilege escalation.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-59"],
+      "VendorSeverity": {
+        "alma": 3,
+        "amazon": 3,
+        "azure": 3,
+        "oracle-oval": 3,
+        "photon": 3,
+        "redhat": 3,
+        "rocky": 3
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+          "V3Score": 7.1
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:34351",
+        "https://access.redhat.com/errata/RHSA-2026:42736",
+        "https://access.redhat.com/errata/RHSA-2026:42739",
+        "https://access.redhat.com/errata/RHSA-2026:43420",
+        "https://access.redhat.com/errata/RHSA-2026:44481",
+        "https://access.redhat.com/errata/RHSA-2026:46836",
+        "https://access.redhat.com/errata/RHSA-2026:50205",
+        "https://access.redhat.com/errata/RHSA-2026:53371",
+        "https://access.redhat.com/errata/RHSA-2026:54769",
+        "https://access.redhat.com/errata/RHSA-2026:58981",
+        "https://access.redhat.com/errata/RHSA-2026:64805",
+        "https://access.redhat.com/errata/RHSA-2026:67140",
+        "https://access.redhat.com/errata/RHSA-2026:67142",
+        "https://access.redhat.com/errata/RHSA-2026:67144",
+        "https://access.redhat.com/security/cve/CVE-2026-54369",
+        "https://bugzilla.redhat.com/2490277",
+        "https://bugzilla.redhat.com/2490279",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2490277",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2490279",
+        "https://cgit.git.savannah.nongnu.org/cgit/acl.git/commit/?id=24a227d0ab8576612194f8a56c2314389adc74a5",
+        "https://cgit.git.savannah.nongnu.org/cgit/acl.git/commit/?id=3589787cd589b34bdd9265936e17190b6d3f17d1",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-54369",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-54370",
+        "https://errata.almalinux.org/9/ALSA-2026-42736.html",
+        "https://errata.rockylinux.org/RLSA-2026:42736",
+        "https://linux.oracle.com/cve/CVE-2026-54369.html",
+        "https://linux.oracle.com/errata/ELSA-2026-43420.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-54369",
+        "https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-54369.json",
+        "https://www.cve.org/CVERecord?id=CVE-2026-54369",
+        "https://www.vulncheck.com/advisories/acl-symlink-traversal-privilege-escalation-via-libacl-functions"
+      ],
+      "PublishedDate": "2026-06-29T14:16:57.487Z",
+      "LastModifiedDate": "2026-10-25T21:10:00.77Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-53613",
+      "PkgID": "libblkid1@2.38.1-5+deb12u3",
+      "PkgName": "libblkid1",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?arch=arm64&distro=debian-12.15",
+        "UID": "64c98e11c870e528"
+      },
+      "InstalledVersion": "2.38.1-5+deb12u3",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53613",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:e07af4b0331c98228e5ae95fc901ed99ce848b956b7cc4be884ffd5a42c26cd8",
+      "Title": "util-linux: TOCTOU in the mount program via ancestor directory swap on target path",
+      "Description": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. A local low-privileged user authorized by an fstab `user` or `users` entry whose target has an attacker-writable ancestor can use `renameat2(RENAME_EXCHANGE)` to swap a path component and redirect an authorized mount to a root-owned location, such as mounting attacker-controlled content over `/etc/sudoers.d`, and thereby gain root privileges. Versions 2.41.5 and 2.42.2 pin targets for the new mount API, and 2.42.4 pins legacy targets through `/proc/self/fd`; the documented legacy fallback without `/proc` remains affected.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-367"],
+      "VendorSeverity": {
+        "alma": 3,
+        "azure": 3,
+        "oracle-oval": 3,
+        "redhat": 3,
+        "rocky": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:96212",
+        "https://access.redhat.com/errata/RHSA-2026:97522",
+        "https://access.redhat.com/security/cve/CVE-2026-53613",
+        "https://bugzilla.redhat.com/2494101",
+        "https://bugzilla.redhat.com/2519646",
+        "https://bugzilla.redhat.com/2552551",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+        "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+        "https://errata.rockylinux.org/RLSA-2026:97522",
+        "https://github.com/util-linux/util-linux/commit/0b010025a0e429bc80355c94db86a843395d49e2",
+        "https://github.com/util-linux/util-linux/commit/0d3d55975aa3492c62fd345eac38f41cd166c0b0",
+        "https://github.com/util-linux/util-linux/commit/2c773f336134acf016e639abb6f12ba7341fe4b8",
+        "https://github.com/util-linux/util-linux/commit/39fef62bf3226abb6bb018fa8750afa0327e84b4",
+        "https://github.com/util-linux/util-linux/commit/472cc3fb2d4d47cca7aab2e0b59eb3fb8a9359ec",
+        "https://github.com/util-linux/util-linux/commit/646fb66603d10a7ac337e14f566f1af48e3107c9",
+        "https://github.com/util-linux/util-linux/commit/708d1b3c51932dc5ba8082c7368187715e6a8d78",
+        "https://github.com/util-linux/util-linux/commit/78a860982e036f38fe9c0b3344998df5ac2c2ff5",
+        "https://github.com/util-linux/util-linux/commit/85d16b341f7232c9dbb4884b632e1e956584bee9",
+        "https://github.com/util-linux/util-linux/commit/a9508d216eb8977979102782672e0470cc9bf2a2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.41.5",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.4",
+        "https://github.com/util-linux/util-linux/security/advisories/GHSA-8gj5-72r3-428g",
+        "https://linux.oracle.com/cve/CVE-2026-53613.html",
+        "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-53613",
+        "https://ubuntu.com/security/notices/USN-8702-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-53613"
+      ],
+      "PublishedDate": "2026-10-14T15:17:20.41Z",
+      "LastModifiedDate": "2026-10-16T16:00:33.533Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-53613",
+      "PkgID": "libmount1@2.38.1-5+deb12u3",
+      "PkgName": "libmount1",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?arch=arm64&distro=debian-12.15",
+        "UID": "336ffe99efef805b"
+      },
+      "InstalledVersion": "2.38.1-5+deb12u3",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53613",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:434cdc11fd4cca1e52c5c162e05ba188ec953509a6e3011f69896c141adab671",
+      "Title": "util-linux: TOCTOU in the mount program via ancestor directory swap on target path",
+      "Description": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. A local low-privileged user authorized by an fstab `user` or `users` entry whose target has an attacker-writable ancestor can use `renameat2(RENAME_EXCHANGE)` to swap a path component and redirect an authorized mount to a root-owned location, such as mounting attacker-controlled content over `/etc/sudoers.d`, and thereby gain root privileges. Versions 2.41.5 and 2.42.2 pin targets for the new mount API, and 2.42.4 pins legacy targets through `/proc/self/fd`; the documented legacy fallback without `/proc` remains affected.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-367"],
+      "VendorSeverity": {
+        "alma": 3,
+        "azure": 3,
+        "oracle-oval": 3,
+        "redhat": 3,
+        "rocky": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:96212",
+        "https://access.redhat.com/errata/RHSA-2026:97522",
+        "https://access.redhat.com/security/cve/CVE-2026-53613",
+        "https://bugzilla.redhat.com/2494101",
+        "https://bugzilla.redhat.com/2519646",
+        "https://bugzilla.redhat.com/2552551",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+        "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+        "https://errata.rockylinux.org/RLSA-2026:97522",
+        "https://github.com/util-linux/util-linux/commit/0b010025a0e429bc80355c94db86a843395d49e2",
+        "https://github.com/util-linux/util-linux/commit/0d3d55975aa3492c62fd345eac38f41cd166c0b0",
+        "https://github.com/util-linux/util-linux/commit/2c773f336134acf016e639abb6f12ba7341fe4b8",
+        "https://github.com/util-linux/util-linux/commit/39fef62bf3226abb6bb018fa8750afa0327e84b4",
+        "https://github.com/util-linux/util-linux/commit/472cc3fb2d4d47cca7aab2e0b59eb3fb8a9359ec",
+        "https://github.com/util-linux/util-linux/commit/646fb66603d10a7ac337e14f566f1af48e3107c9",
+        "https://github.com/util-linux/util-linux/commit/708d1b3c51932dc5ba8082c7368187715e6a8d78",
+        "https://github.com/util-linux/util-linux/commit/78a860982e036f38fe9c0b3344998df5ac2c2ff5",
+        "https://github.com/util-linux/util-linux/commit/85d16b341f7232c9dbb4884b632e1e956584bee9",
+        "https://github.com/util-linux/util-linux/commit/a9508d216eb8977979102782672e0470cc9bf2a2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.41.5",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.4",
+        "https://github.com/util-linux/util-linux/security/advisories/GHSA-8gj5-72r3-428g",
+        "https://linux.oracle.com/cve/CVE-2026-53613.html",
+        "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-53613",
+        "https://ubuntu.com/security/notices/USN-8702-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-53613"
+      ],
+      "PublishedDate": "2026-10-14T15:17:20.41Z",
+      "LastModifiedDate": "2026-10-16T16:00:33.533Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-53613",
+      "PkgID": "libsmartcols1@2.38.1-5+deb12u3",
+      "PkgName": "libsmartcols1",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?arch=arm64&distro=debian-12.15",
+        "UID": "2ed2d95ea60cf46b"
+      },
+      "InstalledVersion": "2.38.1-5+deb12u3",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53613",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:0b43f1c9f7286bd9cf3f637c88b75a52936f074ad2b12cf461fa6c7e30038bb2",
+      "Title": "util-linux: TOCTOU in the mount program via ancestor directory swap on target path",
+      "Description": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. A local low-privileged user authorized by an fstab `user` or `users` entry whose target has an attacker-writable ancestor can use `renameat2(RENAME_EXCHANGE)` to swap a path component and redirect an authorized mount to a root-owned location, such as mounting attacker-controlled content over `/etc/sudoers.d`, and thereby gain root privileges. Versions 2.41.5 and 2.42.2 pin targets for the new mount API, and 2.42.4 pins legacy targets through `/proc/self/fd`; the documented legacy fallback without `/proc` remains affected.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-367"],
+      "VendorSeverity": {
+        "alma": 3,
+        "azure": 3,
+        "oracle-oval": 3,
+        "redhat": 3,
+        "rocky": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:96212",
+        "https://access.redhat.com/errata/RHSA-2026:97522",
+        "https://access.redhat.com/security/cve/CVE-2026-53613",
+        "https://bugzilla.redhat.com/2494101",
+        "https://bugzilla.redhat.com/2519646",
+        "https://bugzilla.redhat.com/2552551",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+        "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+        "https://errata.rockylinux.org/RLSA-2026:97522",
+        "https://github.com/util-linux/util-linux/commit/0b010025a0e429bc80355c94db86a843395d49e2",
+        "https://github.com/util-linux/util-linux/commit/0d3d55975aa3492c62fd345eac38f41cd166c0b0",
+        "https://github.com/util-linux/util-linux/commit/2c773f336134acf016e639abb6f12ba7341fe4b8",
+        "https://github.com/util-linux/util-linux/commit/39fef62bf3226abb6bb018fa8750afa0327e84b4",
+        "https://github.com/util-linux/util-linux/commit/472cc3fb2d4d47cca7aab2e0b59eb3fb8a9359ec",
+        "https://github.com/util-linux/util-linux/commit/646fb66603d10a7ac337e14f566f1af48e3107c9",
+        "https://github.com/util-linux/util-linux/commit/708d1b3c51932dc5ba8082c7368187715e6a8d78",
+        "https://github.com/util-linux/util-linux/commit/78a860982e036f38fe9c0b3344998df5ac2c2ff5",
+        "https://github.com/util-linux/util-linux/commit/85d16b341f7232c9dbb4884b632e1e956584bee9",
+        "https://github.com/util-linux/util-linux/commit/a9508d216eb8977979102782672e0470cc9bf2a2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.41.5",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.4",
+        "https://github.com/util-linux/util-linux/security/advisories/GHSA-8gj5-72r3-428g",
+        "https://linux.oracle.com/cve/CVE-2026-53613.html",
+        "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-53613",
+        "https://ubuntu.com/security/notices/USN-8702-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-53613"
+      ],
+      "PublishedDate": "2026-10-14T15:17:20.41Z",
+      "LastModifiedDate": "2026-10-16T16:00:33.533Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-16742",
+      "PkgID": "libsystemd0@252.39-1~deb12u2",
+      "PkgName": "libsystemd0",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?arch=arm64&distro=debian-12.15",
+        "UID": "e597aa5caa8c12d8"
+      },
+      "InstalledVersion": "252.39-1~deb12u2",
+      "Status": "fix_deferred",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-16742",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:d771683649589ebb25dd482aac2cccb44b0418e8912416c2628b58b0a330d67f",
+      "Title": "systemd: systemd-homed: Local privilege escalation via missing home-record signature verification",
+      "Description": "systemd-homed contains a local privilege escalation bug via arbitrary system group addition to a local, logged in, homed-managed user",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-269", "CWE-347"],
+      "VendorSeverity": {
+        "amazon": 3,
+        "azure": 2,
+        "redhat": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "V3Score": 8.8
+        }
+      },
+      "References": [
+        "https://access.redhat.com/security/cve/CVE-2026-16742",
+        "https://github.com/systemd/systemd/security/advisories/GHSA-jm29-p7hh-vjhv",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-16742",
+        "https://ubuntu.com/security/notices/USN-8626-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-16742"
+      ],
+      "PublishedDate": "2026-08-10T14:17:21.277Z",
+      "LastModifiedDate": "2026-10-23T20:10:00.16Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2025-69720",
+      "PkgID": "libtinfo6@6.4-4",
+      "PkgName": "libtinfo6",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/libtinfo6@6.4-4?arch=arm64&distro=debian-12.15",
+        "UID": "c1ee882de1405365"
+      },
+      "InstalledVersion": "6.4-4",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "SeveritySource": "nvd",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-69720",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:cb4e0613eb237301b27d14bd22b1572ee941b9e1b30d17111a7eeff14afb3211",
+      "Title": "ncurses: ncurses: Buffer overflow vulnerability may lead to arbitrary code execution.",
+      "Description": "The infocmp command-line tool in ncurses before 6.5-20251213 has a stack-based buffer overflow in analyze_string in progs/infocmp.c.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-121", "CWE-120"],
+      "VendorSeverity": {
+        "alma": 2,
+        "azure": 4,
+        "cbl-mariner": 4,
+        "julia": 3,
+        "nvd": 3,
+        "oracle-oval": 2,
+        "photon": 3,
+        "redhat": 2,
+        "rocky": 2,
+        "ubuntu": 1
+      },
+      "CVSS": {
+        "julia": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "V3Score": 7.8
+        },
+        "nvd": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "V3Score": 7.8
+        },
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7.8
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:5913",
+        "https://access.redhat.com/security/cve/CVE-2025-69720",
+        "https://bugzilla.redhat.com/2449037",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2449037",
+        "https://cert-portal.siemens.com/productcert/html/ssa-253495.html",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69720",
+        "https://errata.almalinux.org/10/ALSA-2026-5913.html",
+        "https://errata.rockylinux.org/RLSA-2026:5913",
+        "https://github.com/Cao-Wuhui/CVE-2025-69720",
+        "https://github.com/advisories/GHSA-9952-mrqj-h4jh",
+        "https://invisible-island.net/archives/ncurses/6.5",
+        "https://invisible-island.net/archives/ncurses/6.5/",
+        "https://invisible-island.net/ncurses",
+        "https://invisible-island.net/ncurses/",
+        "https://linux.oracle.com/cve/CVE-2025-69720.html",
+        "https://linux.oracle.com/errata/ELSA-2026-5913.html",
+        "https://marc.info/?l=ncurses-bug&m=176539968328570&w=2",
+        "https://marc.info/?l=ncurses-bug&m=176540731801330&w=2",
+        "https://marc.info/?l=ncurses-bug&m=176545557728083&w=2",
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-69720",
+        "https://ubuntu.com/security/notices/USN-8503-1",
+        "https://www.cve.org/CVERecord?id=CVE-2025-69720"
+      ],
+      "PublishedDate": "2026-03-19T15:16:21.293Z",
+      "LastModifiedDate": "2026-06-17T10:00:50.423Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-16742",
+      "PkgID": "libudev1@252.39-1~deb12u2",
+      "PkgName": "libudev1",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/libudev1@252.39-1~deb12u2?arch=arm64&distro=debian-12.15",
+        "UID": "1c60548d75d64fbf"
+      },
+      "InstalledVersion": "252.39-1~deb12u2",
+      "Status": "fix_deferred",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-16742",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:f4f1096ec7c77ca4f2ad6751ac0d78e7f2ad50b58258278986841a4f7f2d3d6b",
+      "Title": "systemd: systemd-homed: Local privilege escalation via missing home-record signature verification",
+      "Description": "systemd-homed contains a local privilege escalation bug via arbitrary system group addition to a local, logged in, homed-managed user",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-269", "CWE-347"],
+      "VendorSeverity": {
+        "amazon": 3,
+        "azure": 2,
+        "redhat": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+          "V3Score": 8.8
+        }
+      },
+      "References": [
+        "https://access.redhat.com/security/cve/CVE-2026-16742",
+        "https://github.com/systemd/systemd/security/advisories/GHSA-jm29-p7hh-vjhv",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-16742",
+        "https://ubuntu.com/security/notices/USN-8626-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-16742"
+      ],
+      "PublishedDate": "2026-08-10T14:17:21.277Z",
+      "LastModifiedDate": "2026-10-23T20:10:00.16Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-53613",
+      "PkgID": "libuuid1@2.38.1-5+deb12u3",
+      "PkgName": "libuuid1",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?arch=arm64&distro=debian-12.15",
+        "UID": "a0a74ba17c2ab1bc"
+      },
+      "InstalledVersion": "2.38.1-5+deb12u3",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53613",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:42da8c130fe80da3f5e68630d0aeaba69ad44a5bea9f0b57c348ce4b60f1b989",
+      "Title": "util-linux: TOCTOU in the mount program via ancestor directory swap on target path",
+      "Description": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. A local low-privileged user authorized by an fstab `user` or `users` entry whose target has an attacker-writable ancestor can use `renameat2(RENAME_EXCHANGE)` to swap a path component and redirect an authorized mount to a root-owned location, such as mounting attacker-controlled content over `/etc/sudoers.d`, and thereby gain root privileges. Versions 2.41.5 and 2.42.2 pin targets for the new mount API, and 2.42.4 pins legacy targets through `/proc/self/fd`; the documented legacy fallback without `/proc` remains affected.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-367"],
+      "VendorSeverity": {
+        "alma": 3,
+        "azure": 3,
+        "oracle-oval": 3,
+        "redhat": 3,
+        "rocky": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:96212",
+        "https://access.redhat.com/errata/RHSA-2026:97522",
+        "https://access.redhat.com/security/cve/CVE-2026-53613",
+        "https://bugzilla.redhat.com/2494101",
+        "https://bugzilla.redhat.com/2519646",
+        "https://bugzilla.redhat.com/2552551",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+        "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+        "https://errata.rockylinux.org/RLSA-2026:97522",
+        "https://github.com/util-linux/util-linux/commit/0b010025a0e429bc80355c94db86a843395d49e2",
+        "https://github.com/util-linux/util-linux/commit/0d3d55975aa3492c62fd345eac38f41cd166c0b0",
+        "https://github.com/util-linux/util-linux/commit/2c773f336134acf016e639abb6f12ba7341fe4b8",
+        "https://github.com/util-linux/util-linux/commit/39fef62bf3226abb6bb018fa8750afa0327e84b4",
+        "https://github.com/util-linux/util-linux/commit/472cc3fb2d4d47cca7aab2e0b59eb3fb8a9359ec",
+        "https://github.com/util-linux/util-linux/commit/646fb66603d10a7ac337e14f566f1af48e3107c9",
+        "https://github.com/util-linux/util-linux/commit/708d1b3c51932dc5ba8082c7368187715e6a8d78",
+        "https://github.com/util-linux/util-linux/commit/78a860982e036f38fe9c0b3344998df5ac2c2ff5",
+        "https://github.com/util-linux/util-linux/commit/85d16b341f7232c9dbb4884b632e1e956584bee9",
+        "https://github.com/util-linux/util-linux/commit/a9508d216eb8977979102782672e0470cc9bf2a2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.41.5",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.4",
+        "https://github.com/util-linux/util-linux/security/advisories/GHSA-8gj5-72r3-428g",
+        "https://linux.oracle.com/cve/CVE-2026-53613.html",
+        "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-53613",
+        "https://ubuntu.com/security/notices/USN-8702-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-53613"
+      ],
+      "PublishedDate": "2026-10-14T15:17:20.41Z",
+      "LastModifiedDate": "2026-10-16T16:00:33.533Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-53613",
+      "PkgID": "mount@2.38.1-5+deb12u3",
+      "PkgName": "mount",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?arch=arm64&distro=debian-12.15",
+        "UID": "420d8a646a297157"
+      },
+      "InstalledVersion": "2.38.1-5+deb12u3",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53613",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:8d13a1df61cc31afbb0b7a2df8d6b688118c87269d59e13a5c0229fec0050da5",
+      "Title": "util-linux: TOCTOU in the mount program via ancestor directory swap on target path",
+      "Description": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. A local low-privileged user authorized by an fstab `user` or `users` entry whose target has an attacker-writable ancestor can use `renameat2(RENAME_EXCHANGE)` to swap a path component and redirect an authorized mount to a root-owned location, such as mounting attacker-controlled content over `/etc/sudoers.d`, and thereby gain root privileges. Versions 2.41.5 and 2.42.2 pin targets for the new mount API, and 2.42.4 pins legacy targets through `/proc/self/fd`; the documented legacy fallback without `/proc` remains affected.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-367"],
+      "VendorSeverity": {
+        "alma": 3,
+        "azure": 3,
+        "oracle-oval": 3,
+        "redhat": 3,
+        "rocky": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:96212",
+        "https://access.redhat.com/errata/RHSA-2026:97522",
+        "https://access.redhat.com/security/cve/CVE-2026-53613",
+        "https://bugzilla.redhat.com/2494101",
+        "https://bugzilla.redhat.com/2519646",
+        "https://bugzilla.redhat.com/2552551",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+        "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+        "https://errata.rockylinux.org/RLSA-2026:97522",
+        "https://github.com/util-linux/util-linux/commit/0b010025a0e429bc80355c94db86a843395d49e2",
+        "https://github.com/util-linux/util-linux/commit/0d3d55975aa3492c62fd345eac38f41cd166c0b0",
+        "https://github.com/util-linux/util-linux/commit/2c773f336134acf016e639abb6f12ba7341fe4b8",
+        "https://github.com/util-linux/util-linux/commit/39fef62bf3226abb6bb018fa8750afa0327e84b4",
+        "https://github.com/util-linux/util-linux/commit/472cc3fb2d4d47cca7aab2e0b59eb3fb8a9359ec",
+        "https://github.com/util-linux/util-linux/commit/646fb66603d10a7ac337e14f566f1af48e3107c9",
+        "https://github.com/util-linux/util-linux/commit/708d1b3c51932dc5ba8082c7368187715e6a8d78",
+        "https://github.com/util-linux/util-linux/commit/78a860982e036f38fe9c0b3344998df5ac2c2ff5",
+        "https://github.com/util-linux/util-linux/commit/85d16b341f7232c9dbb4884b632e1e956584bee9",
+        "https://github.com/util-linux/util-linux/commit/a9508d216eb8977979102782672e0470cc9bf2a2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.41.5",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.4",
+        "https://github.com/util-linux/util-linux/security/advisories/GHSA-8gj5-72r3-428g",
+        "https://linux.oracle.com/cve/CVE-2026-53613.html",
+        "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-53613",
+        "https://ubuntu.com/security/notices/USN-8702-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-53613"
+      ],
+      "PublishedDate": "2026-10-14T15:17:20.41Z",
+      "LastModifiedDate": "2026-10-16T16:00:33.533Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2025-69720",
+      "PkgID": "ncurses-base@6.4-4",
+      "PkgName": "ncurses-base",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/ncurses-base@6.4-4?arch=all&distro=debian-12.15",
+        "UID": "8e69deb4f19b17b3"
+      },
+      "InstalledVersion": "6.4-4",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "SeveritySource": "nvd",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-69720",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:1e1554d48c1b35fa2e607725434c33a4a2a189450c3f44bfee187b9ad0d5a77b",
+      "Title": "ncurses: ncurses: Buffer overflow vulnerability may lead to arbitrary code execution.",
+      "Description": "The infocmp command-line tool in ncurses before 6.5-20251213 has a stack-based buffer overflow in analyze_string in progs/infocmp.c.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-121", "CWE-120"],
+      "VendorSeverity": {
+        "alma": 2,
+        "azure": 4,
+        "cbl-mariner": 4,
+        "julia": 3,
+        "nvd": 3,
+        "oracle-oval": 2,
+        "photon": 3,
+        "redhat": 2,
+        "rocky": 2,
+        "ubuntu": 1
+      },
+      "CVSS": {
+        "julia": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "V3Score": 7.8
+        },
+        "nvd": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "V3Score": 7.8
+        },
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7.8
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:5913",
+        "https://access.redhat.com/security/cve/CVE-2025-69720",
+        "https://bugzilla.redhat.com/2449037",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2449037",
+        "https://cert-portal.siemens.com/productcert/html/ssa-253495.html",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69720",
+        "https://errata.almalinux.org/10/ALSA-2026-5913.html",
+        "https://errata.rockylinux.org/RLSA-2026:5913",
+        "https://github.com/Cao-Wuhui/CVE-2025-69720",
+        "https://github.com/advisories/GHSA-9952-mrqj-h4jh",
+        "https://invisible-island.net/archives/ncurses/6.5",
+        "https://invisible-island.net/archives/ncurses/6.5/",
+        "https://invisible-island.net/ncurses",
+        "https://invisible-island.net/ncurses/",
+        "https://linux.oracle.com/cve/CVE-2025-69720.html",
+        "https://linux.oracle.com/errata/ELSA-2026-5913.html",
+        "https://marc.info/?l=ncurses-bug&m=176539968328570&w=2",
+        "https://marc.info/?l=ncurses-bug&m=176540731801330&w=2",
+        "https://marc.info/?l=ncurses-bug&m=176545557728083&w=2",
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-69720",
+        "https://ubuntu.com/security/notices/USN-8503-1",
+        "https://www.cve.org/CVERecord?id=CVE-2025-69720"
+      ],
+      "PublishedDate": "2026-03-19T15:16:21.293Z",
+      "LastModifiedDate": "2026-06-17T10:00:50.423Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2025-69720",
+      "PkgID": "ncurses-bin@6.4-4",
+      "PkgName": "ncurses-bin",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/ncurses-bin@6.4-4?arch=arm64&distro=debian-12.15",
+        "UID": "1418b34f273972a0"
+      },
+      "InstalledVersion": "6.4-4",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "SeveritySource": "nvd",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-69720",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:ccdefbf32f6d081566101a47a85fd7c1782925eeefddcd81ba460b294580ec68",
+      "Title": "ncurses: ncurses: Buffer overflow vulnerability may lead to arbitrary code execution.",
+      "Description": "The infocmp command-line tool in ncurses before 6.5-20251213 has a stack-based buffer overflow in analyze_string in progs/infocmp.c.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-121", "CWE-120"],
+      "VendorSeverity": {
+        "alma": 2,
+        "azure": 4,
+        "cbl-mariner": 4,
+        "julia": 3,
+        "nvd": 3,
+        "oracle-oval": 2,
+        "photon": 3,
+        "redhat": 2,
+        "rocky": 2,
+        "ubuntu": 1
+      },
+      "CVSS": {
+        "julia": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "V3Score": 7.8
+        },
+        "nvd": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "V3Score": 7.8
+        },
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7.8
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:5913",
+        "https://access.redhat.com/security/cve/CVE-2025-69720",
+        "https://bugzilla.redhat.com/2449037",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2449037",
+        "https://cert-portal.siemens.com/productcert/html/ssa-253495.html",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69720",
+        "https://errata.almalinux.org/10/ALSA-2026-5913.html",
+        "https://errata.rockylinux.org/RLSA-2026:5913",
+        "https://github.com/Cao-Wuhui/CVE-2025-69720",
+        "https://github.com/advisories/GHSA-9952-mrqj-h4jh",
+        "https://invisible-island.net/archives/ncurses/6.5",
+        "https://invisible-island.net/archives/ncurses/6.5/",
+        "https://invisible-island.net/ncurses",
+        "https://invisible-island.net/ncurses/",
+        "https://linux.oracle.com/cve/CVE-2025-69720.html",
+        "https://linux.oracle.com/errata/ELSA-2026-5913.html",
+        "https://marc.info/?l=ncurses-bug&m=176539968328570&w=2",
+        "https://marc.info/?l=ncurses-bug&m=176540731801330&w=2",
+        "https://marc.info/?l=ncurses-bug&m=176545557728083&w=2",
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-69720",
+        "https://ubuntu.com/security/notices/USN-8503-1",
+        "https://www.cve.org/CVERecord?id=CVE-2025-69720"
+      ],
+      "PublishedDate": "2026-03-19T15:16:21.293Z",
+      "LastModifiedDate": "2026-06-17T10:00:50.423Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-9538",
+      "PkgID": "perl-base@5.36.0-7+deb12u4",
+      "PkgName": "perl-base",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=arm64&distro=debian-12.15",
+        "UID": "7ad010b48d991600"
+      },
+      "InstalledVersion": "5.36.0-7+deb12u4",
+      "Status": "fix_deferred",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "SeveritySource": "nvd",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-9538",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:772863b0f527fbd8983daa39c1b97cf9fbaab5195de6f0a446a6970330e0ae65",
+      "Title": "perl-Archive-Tar: perl-Archive-Tar: Denial of Service via crafted tar header with large entry size",
+      "Description": "Archive::Tar versions before 3.10 for Perl allow memory exhaustion via attacker controlled entry size field in tar header.\n\n_read_tar() reads each entry's payload with $handle->read($$data, $block), where $block is derived from the entry's 12-byte size field in the tar header with no upper bound on that value.\n\nA crafted header declaring a multi-gigabyte size causes Perl to allocate a scalar of that size.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-789"],
+      "VendorSeverity": {
+        "alma": 3,
+        "amazon": 3,
+        "nvd": 3,
+        "oracle-oval": 3,
+        "redhat": 3,
+        "rocky": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "nvd": {
+          "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "V3Score": 7.5
+        },
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "V3Score": 7.5
+        }
+      },
+      "References": [
+        "http://www.openwall.com/lists/oss-security/2026/05/26/4",
+        "https://access.redhat.com/errata/RHSA-2026:49525",
+        "https://access.redhat.com/security/cve/CVE-2026-9538",
+        "https://bugzilla.redhat.com/2481315",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2481315",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-9538",
+        "https://errata.almalinux.org/9/ALSA-2026-49525.html",
+        "https://errata.rockylinux.org/RLSA-2026:49525",
+        "https://github.com/jib/archive-tar-new/commit/f9af01426038e29d9578825a0cd3626946ab08c7.patch",
+        "https://linux.oracle.com/cve/CVE-2026-9538.html",
+        "https://linux.oracle.com/errata/ELSA-2026-49525.html",
+        "https://lists.security.metacpan.org/cve-announce/msg/40396448/",
+        "https://metacpan.org/release/BINGOS/Archive-Tar-3.10/changes",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-9538",
+        "https://ubuntu.com/security/notices/USN-8684-1",
+        "https://ubuntu.com/security/notices/USN-9471-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-9538"
+      ],
+      "PublishedDate": "2026-05-26T02:16:41.15Z",
+      "LastModifiedDate": "2026-07-23T11:10:00.12Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-53613",
+      "PkgID": "util-linux@2.38.1-5+deb12u3",
+      "PkgName": "util-linux",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?arch=arm64&distro=debian-12.15",
+        "UID": "192d0e9306a19f41"
+      },
+      "InstalledVersion": "2.38.1-5+deb12u3",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53613",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:4e24e3e68ab391d8d775da411b224721758452d15f4f307a00bf188444b7818a",
+      "Title": "util-linux: TOCTOU in the mount program via ancestor directory swap on target path",
+      "Description": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. A local low-privileged user authorized by an fstab `user` or `users` entry whose target has an attacker-writable ancestor can use `renameat2(RENAME_EXCHANGE)` to swap a path component and redirect an authorized mount to a root-owned location, such as mounting attacker-controlled content over `/etc/sudoers.d`, and thereby gain root privileges. Versions 2.41.5 and 2.42.2 pin targets for the new mount API, and 2.42.4 pins legacy targets through `/proc/self/fd`; the documented legacy fallback without `/proc` remains affected.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-367"],
+      "VendorSeverity": {
+        "alma": 3,
+        "azure": 3,
+        "oracle-oval": 3,
+        "redhat": 3,
+        "rocky": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:96212",
+        "https://access.redhat.com/errata/RHSA-2026:97522",
+        "https://access.redhat.com/security/cve/CVE-2026-53613",
+        "https://bugzilla.redhat.com/2494101",
+        "https://bugzilla.redhat.com/2519646",
+        "https://bugzilla.redhat.com/2552551",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+        "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+        "https://errata.rockylinux.org/RLSA-2026:97522",
+        "https://github.com/util-linux/util-linux/commit/0b010025a0e429bc80355c94db86a843395d49e2",
+        "https://github.com/util-linux/util-linux/commit/0d3d55975aa3492c62fd345eac38f41cd166c0b0",
+        "https://github.com/util-linux/util-linux/commit/2c773f336134acf016e639abb6f12ba7341fe4b8",
+        "https://github.com/util-linux/util-linux/commit/39fef62bf3226abb6bb018fa8750afa0327e84b4",
+        "https://github.com/util-linux/util-linux/commit/472cc3fb2d4d47cca7aab2e0b59eb3fb8a9359ec",
+        "https://github.com/util-linux/util-linux/commit/646fb66603d10a7ac337e14f566f1af48e3107c9",
+        "https://github.com/util-linux/util-linux/commit/708d1b3c51932dc5ba8082c7368187715e6a8d78",
+        "https://github.com/util-linux/util-linux/commit/78a860982e036f38fe9c0b3344998df5ac2c2ff5",
+        "https://github.com/util-linux/util-linux/commit/85d16b341f7232c9dbb4884b632e1e956584bee9",
+        "https://github.com/util-linux/util-linux/commit/a9508d216eb8977979102782672e0470cc9bf2a2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.41.5",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.4",
+        "https://github.com/util-linux/util-linux/security/advisories/GHSA-8gj5-72r3-428g",
+        "https://linux.oracle.com/cve/CVE-2026-53613.html",
+        "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-53613",
+        "https://ubuntu.com/security/notices/USN-8702-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-53613"
+      ],
+      "PublishedDate": "2026-10-14T15:17:20.41Z",
+      "LastModifiedDate": "2026-10-16T16:00:33.533Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2026-53613",
+      "PkgID": "util-linux-extra@2.38.1-5+deb12u3",
+      "PkgName": "util-linux-extra",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?arch=arm64&distro=debian-12.15",
+        "UID": "ab8a783e8d77ff59"
+      },
+      "InstalledVersion": "2.38.1-5+deb12u3",
+      "Status": "affected",
+      "Layer": {
+        "Digest": "sha256:7f1aa0b5c351d0542b2066749ed47608e5873bcdd1fd14f4df6f0a05cac02f8e",
+        "DiffID": "sha256:dffde27e47b1a49c13d02cea2eb7f917ba25136c4d2f25dd4c09c0f74e182322"
+      },
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-53613",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:11aae9ca4080442621fb6be546d13dcbbac3b719de29351f1d445b65bdd36f37",
+      "Title": "util-linux: TOCTOU in the mount program via ancestor directory swap on target path",
+      "Description": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate an `/etc/fstab` target before the mount operation re-resolves that pathname. A local low-privileged user authorized by an fstab `user` or `users` entry whose target has an attacker-writable ancestor can use `renameat2(RENAME_EXCHANGE)` to swap a path component and redirect an authorized mount to a root-owned location, such as mounting attacker-controlled content over `/etc/sudoers.d`, and thereby gain root privileges. Versions 2.41.5 and 2.42.2 pin targets for the new mount API, and 2.42.4 pins legacy targets through `/proc/self/fd`; the documented legacy fallback without `/proc` remains affected.",
+      "Severity": "HIGH",
+      "CweIDs": ["CWE-367"],
+      "VendorSeverity": {
+        "alma": 3,
+        "azure": 3,
+        "oracle-oval": 3,
+        "redhat": 3,
+        "rocky": 3,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 7
+        }
+      },
+      "References": [
+        "https://access.redhat.com/errata/RHSA-2026:96212",
+        "https://access.redhat.com/errata/RHSA-2026:97522",
+        "https://access.redhat.com/security/cve/CVE-2026-53613",
+        "https://bugzilla.redhat.com/2494101",
+        "https://bugzilla.redhat.com/2519646",
+        "https://bugzilla.redhat.com/2552551",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2494101",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2519646",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13595",
+        "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-53613",
+        "https://errata.almalinux.org/8/ALSA-2026-96212.html",
+        "https://errata.rockylinux.org/RLSA-2026:97522",
+        "https://github.com/util-linux/util-linux/commit/0b010025a0e429bc80355c94db86a843395d49e2",
+        "https://github.com/util-linux/util-linux/commit/0d3d55975aa3492c62fd345eac38f41cd166c0b0",
+        "https://github.com/util-linux/util-linux/commit/2c773f336134acf016e639abb6f12ba7341fe4b8",
+        "https://github.com/util-linux/util-linux/commit/39fef62bf3226abb6bb018fa8750afa0327e84b4",
+        "https://github.com/util-linux/util-linux/commit/472cc3fb2d4d47cca7aab2e0b59eb3fb8a9359ec",
+        "https://github.com/util-linux/util-linux/commit/646fb66603d10a7ac337e14f566f1af48e3107c9",
+        "https://github.com/util-linux/util-linux/commit/708d1b3c51932dc5ba8082c7368187715e6a8d78",
+        "https://github.com/util-linux/util-linux/commit/78a860982e036f38fe9c0b3344998df5ac2c2ff5",
+        "https://github.com/util-linux/util-linux/commit/85d16b341f7232c9dbb4884b632e1e956584bee9",
+        "https://github.com/util-linux/util-linux/commit/a9508d216eb8977979102782672e0470cc9bf2a2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.41.5",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.2",
+        "https://github.com/util-linux/util-linux/releases/tag/v2.42.4",
+        "https://github.com/util-linux/util-linux/security/advisories/GHSA-8gj5-72r3-428g",
+        "https://linux.oracle.com/cve/CVE-2026-53613.html",
+        "https://linux.oracle.com/errata/ELSA-2026-97522.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-53613",
+        "https://ubuntu.com/security/notices/USN-8702-1",
+        "https://www.cve.org/CVERecord?id=CVE-2026-53613"
+      ],
+      "PublishedDate": "2026-10-14T15:17:20.41Z",
+      "LastModifiedDate": "2026-10-16T16:00:33.533Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    },
+    {
+      "VulnerabilityID": "CVE-2023-45853",
+      "PkgID": "zlib1g@1:1.2.13.dfsg-1+deb12u1",
+      "PkgName": "zlib1g",
+      "PkgIdentifier": {
+        "PURL": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1%2Bdeb12u1?arch=arm64&distro=debian-12.15&epoch=1",
+        "UID": "da6624a94718c8df"
+      },
+      "InstalledVersion": "1:1.2.13.dfsg-1+deb12u1",
+      "Status": "will_not_fix",
+      "Layer": {
+        "Digest": "sha256:cee0935c35c11145b532046da12bd8d657e6fb67849e4a760ab8091cd8f74057",
+        "DiffID": "sha256:9ec20fc6d01dab9f28577392e34a60ae6de3f1ee257253624348c9995f638b07"
+      },
+      "SeveritySource": "nvd",
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-45853",
+      "DataSource": {
+        "ID": "debian",
+        "Name": "Debian Security Tracker",
+        "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+      },
+      "Fingerprint": "sha256:a43e339c2736d930b357fd5840e82fb203be67e17e5f023f951e186716d9bed6",
+      "Title": "zlib: integer overflow and resultant heap-based buffer overflow in zipOpenNewFileInZip4_6",
+      "Description": "MiniZip in zlib through 1.3 has an integer overflow and resultant heap-based buffer overflow in zipOpenNewFileInZip4_64 via a long filename, comment, or extra field. NOTE: MiniZip is not a supported part of the zlib product. NOTE: pyminizip through 0.2.6 is also vulnerable because it bundles an affected zlib version, and exposes the applicable MiniZip code through its compress API.",
+      "Severity": "CRITICAL",
+      "CweIDs": ["CWE-190"],
+      "VendorSeverity": {
+        "amazon": 2,
+        "azure": 3,
+        "cbl-mariner": 4,
+        "ghsa": 4,
+        "nvd": 4,
+        "photon": 4,
+        "redhat": 2,
+        "ubuntu": 2
+      },
+      "CVSS": {
+        "ghsa": {
+          "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 9.8
+        },
+        "nvd": {
+          "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "V3Score": 9.8
+        },
+        "redhat": {
+          "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:L",
+          "V3Score": 5.3
+        }
+      },
+      "References": [
+        "http://www.openwall.com/lists/oss-security/2023/10/20/9",
+        "http://www.openwall.com/lists/oss-security/2024/01/24/10",
+        "https://access.redhat.com/security/cve/CVE-2023-45853",
+        "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+        "https://cert-portal.siemens.com/productcert/html/ssa-470355.html",
+        "https://cert-portal.siemens.com/productcert/html/ssa-769027.html",
+        "https://chromium.googlesource.com/chromium/src/+/d709fb23806858847131027da95ef4c548813356",
+        "https://chromium.googlesource.com/chromium/src/+/de29dd6c7151d3cd37cb4cf0036800ddfb1d8b61",
+        "https://github.com/madler/zlib/blob/ac8f12c97d1afd9bafa9c710f827d40a407d3266/contrib/README.contrib#L1-L4",
+        "https://github.com/madler/zlib/commit/73331a6a0481067628f065ffe87bb1d8f787d10c",
+        "https://github.com/madler/zlib/pull/843",
+        "https://github.com/pypa/advisory-database/tree/main/vulns/pyminizip/PYSEC-2026-501.yaml",
+        "https://github.com/smihica/pyminizip",
+        "https://github.com/smihica/pyminizip/blob/master/zlib-1.2.11/contrib/minizip/zip.c",
+        "https://lists.debian.org/debian-lts-announce/2023/11/msg00026.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2023-45853",
+        "https://pypi.org/project/pyminizip",
+        "https://pypi.org/project/pyminizip/#history",
+        "https://security.gentoo.org/glsa/202401-18",
+        "https://security.netapp.com/advisory/ntap-20231130-0009",
+        "https://security.netapp.com/advisory/ntap-20231130-0009/",
+        "https://ubuntu.com/security/notices/USN-7107-1",
+        "https://www.cve.org/CVERecord?id=CVE-2023-45853",
+        "https://www.winimage.com/zLibDll/minizip.html"
+      ],
+      "PublishedDate": "2023-10-14T02:15:09.323Z",
+      "LastModifiedDate": "2026-10-15T00:16:39.75Z",
+      "images": ["web", "worker", "signer", "migrate"]
+    }
+  ]
+}

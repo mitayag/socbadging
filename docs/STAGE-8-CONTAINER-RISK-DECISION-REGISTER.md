@@ -1,12 +1,42 @@
 # STAGE 8 CONTAINER RISK DECISION REGISTER
 
 **Release:** v1.1.0 candidate  
-**Source scan:** `docs/evidence/stage-8j/security/final5-vulnerability-register.json`  
-**Source SHA-256:** `9cec834c41bfaf7bb42cfc57e0ccf7e1974852871763c68228f18f2876d25fdf`  
+**Last updated:** 5 December 2026 (Accelerated Phase 1)
+**Current source scan:** `docs/evidence/stage-8j/accelerated-phase-01/final-summary.json`, `final-trivy-web.json`, `final-trivy-worker.json`, `final-trivy-signer.json`, `final-trivy-migrate.json`
 **Scanner:** Trivy 0.76.2  
-**Classification:** OWNER DECISIONS PENDING — NO RISK ACCEPTANCE RECORDED
+**Classification:** PHASE 1 PASSED WITH ADVISORIES — OWNER DECISIONS PENDING
 
-## Scope and decision rules
+## Current Phase 1 result
+
+The Phase 1 remediation (`apt-get upgrade`, removal of bundled npm/npx from runtime images, and a dedicated `runtime-tools` stage) reduced the four-image result from **2 Critical / 52 High per image (54 unique Critical+High)** to **1 Critical / 16 High per image (17 unique Critical+High)**. Every remaining row is a Debian 12 base-image package with no fixed version available to the scanner. Production dependency audit is independently clean: `npm audit --omit=dev` returned **0 vulnerabilities**.
+
+No row below is approved by silence. The owner must record one decision per row: remediate before release, approve a time-limited exception with compensating controls, or block release. The zlib Critical row additionally requires security confirmation of the runtime-not-applicable analysis.
+
+|   # | Finding        | Package / installed                 | Severity | Images                       | Scanner status | Technical disposition                                                                                                                                                                                           | Owner decision |
+| --: | -------------- | ----------------------------------- | -------- | ---------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+|   1 | CVE-2026-53613 | bsdutils / 1:2.38.1-5+deb12u3       | HIGH     | web, worker, signer, migrate | affected       | Base-image util-linux TOCTOU; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                 | **PENDING**    |
+|   2 | CVE-2026-41992 | gzip / 1.12-1                       | HIGH     | web, worker, signer, migrate | fix_deferred   | Base-image gzip decoder issue; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                | **PENDING**    |
+|   3 | CVE-2026-54369 | libacl1 / 2.3.1-3                   | HIGH     | web, worker, signer, migrate | fix_deferred   | Base-image ACL symlink traversal; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                             | **PENDING**    |
+|   4 | CVE-2026-53613 | libblkid1 / 2.38.1-5+deb12u3        | HIGH     | web, worker, signer, migrate | affected       | Base-image util-linux TOCTOU; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                 | **PENDING**    |
+|   5 | CVE-2026-53613 | libmount1 / 2.38.1-5+deb12u3        | HIGH     | web, worker, signer, migrate | affected       | Base-image util-linux TOCTOU; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                 | **PENDING**    |
+|   6 | CVE-2026-53613 | libsmartcols1 / 2.38.1-5+deb12u3    | HIGH     | web, worker, signer, migrate | affected       | Base-image util-linux TOCTOU; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                 | **PENDING**    |
+|   7 | CVE-2026-16742 | libsystemd0 / 252.39-1~deb12u2      | HIGH     | web, worker, signer, migrate | fix_deferred   | Base-image systemd library issue; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                             | **PENDING**    |
+|   8 | CVE-2025-69720 | libtinfo6 / 6.4-4                   | HIGH     | web, worker, signer, migrate | affected       | Base-image ncurses issue; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                     | **PENDING**    |
+|   9 | CVE-2026-16742 | libudev1 / 252.39-1~deb12u2         | HIGH     | web, worker, signer, migrate | fix_deferred   | Base-image systemd library issue; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                             | **PENDING**    |
+|  10 | CVE-2026-53613 | libuuid1 / 2.38.1-5+deb12u3         | HIGH     | web, worker, signer, migrate | affected       | Base-image util-linux TOCTOU; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                 | **PENDING**    |
+|  11 | CVE-2026-53613 | mount / 2.38.1-5+deb12u3            | HIGH     | web, worker, signer, migrate | affected       | Base-image util-linux TOCTOU; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                 | **PENDING**    |
+|  12 | CVE-2025-69720 | ncurses-base / 6.4-4                | HIGH     | web, worker, signer, migrate | affected       | Base-image ncurses issue; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                     | **PENDING**    |
+|  13 | CVE-2025-69720 | ncurses-bin / 6.4-4                 | HIGH     | web, worker, signer, migrate | affected       | Base-image ncurses issue; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                     | **PENDING**    |
+|  14 | CVE-2026-9538  | perl-base / 5.36.0-7+deb12u4        | HIGH     | web, worker, signer, migrate | fix_deferred   | Base-image Perl issue; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                        | **PENDING**    |
+|  15 | CVE-2026-53613 | util-linux / 2.38.1-5+deb12u3       | HIGH     | web, worker, signer, migrate | affected       | Base-image util-linux TOCTOU; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                 | **PENDING**    |
+|  16 | CVE-2026-53613 | util-linux-extra / 2.38.1-5+deb12u3 | HIGH     | web, worker, signer, migrate | affected       | Base-image util-linux TOCTOU; no fixed Debian package. Residual risk requires compensating controls and an approved expiry; rebuild when fixed.                                                                 | **PENDING**    |
+|  17 | CVE-2023-45853 | zlib1g / 1:1.2.13.dfsg-1+deb12u1    | CRITICAL | web, worker, signer, migrate | will_not_fix   | MiniZip only. Phase 1 evidence found no MiniZip files and confirmed Node is not linked to system zlib. Owner/security confirmation of runtime-not-applicable is mandatory; re-evaluate on runtime/base changes. | **PENDING**    |
+
+## Historical scan (superseded) — 4 December 2026
+
+The table below is retained for history and is **not** the current decision set.
+
+### Scope and decision rules
 
 - Four images each reported 2 Critical / 59 High findings. Deduplication produced the 61 package/version rows below.
 - 36 rows report fixed versions: 35 High rows and the Linux-specific Critical `cross-spawn` row.

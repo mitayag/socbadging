@@ -83,7 +83,7 @@ services:
   migrate:
     build:
       context: .
-      target: tools
+      target: runtime-tools
     restart: "no"
     user: "1001:1001"
     command: ["./node_modules/.bin/prisma", "migrate", "deploy"]
@@ -299,7 +299,7 @@ services:
     profiles: ["tools"]
     build:
       context: .
-      target: tools
+      target: runtime-tools
     restart: "no"
     user: "1001:1001"
     command: ["./node_modules/.bin/tsx", "prisma/seed.ts"]
@@ -325,7 +325,7 @@ services:
     profiles: ["tools"]
     build:
       context: .
-      target: tools
+      target: runtime-tools
     restart: "no"
     user: "1001:1001"
     command: ["./node_modules/.bin/tsx", "scripts/bootstrap-local-signing.ts"]

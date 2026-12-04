@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "service": "hau-soc-badging-system",
+  "readiness": "ready",
+  "database": { "status": "ready" },
+  "notifications": { "status": "ready", "workerHeartbeat": "fresh" },
+  "signer": {
+    "status": "ready",
+    "keyId": "http://127.0.0.1:3000/api/issuers/hau-soc/keys/key-local",
+    "cryptosuite": "eddsa-rdfc-2022"
+  },
+  "backupAgent": { "status": "unavailable", "reachable": false }
+}
