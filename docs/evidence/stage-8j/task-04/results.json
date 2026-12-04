@@ -1,0 +1,114 @@
+{
+  "task": "Stage 8J Task 04 - production backup-agent readiness",
+  "date": "2026-12-04",
+  "agentBuild": {
+    "command": "npm run build:backup-agent",
+    "artifact": "dist/backup-agent/backup-agent.js",
+    "coreArtifact": "dist/backup-agent/backup-agent-core.js",
+    "artifactSha256": "9d14e1b49c710ac8effbfd909292660110e7da56903ae3050b4bcafa55bea8dc",
+    "coreSha256": "c633912fd0c4a7ea68251f7f3868678729ea38601dbae895dc2975af23948b23",
+    "node22LinuxX64SyntaxCheck": "passed",
+    "node22LinuxArm64ManagedExecution": "passed",
+    "productionNpmDependencies": "none"
+  },
+  "managedService": {
+    "environment": "disposable Ubuntu 24.04/systemd 255 container with nested Docker using vfs",
+    "status": "all passed",
+    "checks": [
+      "service installation and generated executable",
+      "secret contents and 0600 modes preserved",
+      "managed startup and authenticated readiness",
+      "container-to-host-gateway authenticated connectivity",
+      "stop/start/restart",
+      "recovery after SIGKILL",
+      "missing-secret startup failure and safe recovery",
+      "invalid-token HTTP 401",
+      "storage permission failure and safe HTTP 503 readiness",
+      "authenticated encrypted backup/verify/download and restart preservation",
+      "concurrent operation rejection"
+    ],
+    "note": "The managed-service backup payload was synthetic. Real Docker database/media operations were tested separately by the operational suite."
+  },
+  "operational": {
+    "file": "src/modules/backup/services/backup-agent-operational.integration.test.ts",
+    "tests": 7,
+    "status": "passed",
+    "coverage": [
+      "application-created encrypted backup",
+      "integrity verification and reauthenticated encrypted download",
+      "scheduled backup and recent-artifact retention protection",
+      "isolated restoration drill",
+      "concurrent request rejection",
+      "generic/agent-unavailable/storage failures without false success",
+      "failed isolated drill and actual SMTP notification delivery"
+    ]
+  },
+  "notifications": {
+    "mailpitMessages": 7,
+    "successSubjectCount": 2,
+    "failureSubjectCount": 3,
+    "drillPassedSubjectCount": 1,
+    "drillFailedSubjectCount": 1,
+    "externalEmailSent": false
+  },
+  "tests": {
+    "affectedUnitFiles": 6,
+    "affectedUnitTests": 37,
+    "targetedExistingIntegrationFiles": 3,
+    "targetedExistingIntegrationTests": 33,
+    "operationalIntegrationFiles": 1,
+    "operationalIntegrationTests": 7,
+    "totalIntegrationTests": 40
+  },
+  "productionCompose": {
+    "configValidation": "passed with synthetic secrets",
+    "webAndWorkerAgentUrl": "http://172.31.250.1:3200",
+    "webAndWorkerTokenSecret": "backup_agent_token",
+    "network": "br-hau-backup 172.31.250.0/24 gateway 172.31.250.1",
+    "publishedAgentPorts": 0,
+    "webWorkerDockerSocket": "absent"
+  },
+  "agentHealth": {
+    "readyResponse": "HTTP 200 status=ready configuration/dependencies/storage ready offsite=not_configured",
+    "invalidTokenResponse": "HTTP 401 Unauthorized",
+    "storageFailureResponse": "HTTP 503 STORAGE_UNAVAILABLE"
+  },
+  "security": {
+    "unknownOperation": 404,
+    "pathTraversal": 404,
+    "missingAuthentication": 401,
+    "existingArtifactOverwrite": "rejected; original content preserved",
+    "aes256Gcm": "preserved",
+    "ordinarySigningKeyBackup": "disabled by default"
+  },
+  "static": {
+    "prettier": "passed",
+    "eslint": "passed with zero warnings",
+    "typecheck": "passed",
+    "shellSyntax": "passed",
+    "applicationProductionBuild": "passed"
+  },
+  "migrations": {
+    "localDevelopment": 39,
+    "integrationTest": 39,
+    "production": 22,
+    "schemaChanges": 0,
+    "productionAccessed": false
+  },
+  "localApplicationHealth": {
+    "status": "ok",
+    "readiness": "ready",
+    "database": "ready",
+    "notifications": "ready",
+    "workerHeartbeat": "fresh",
+    "signer": "ready",
+    "backupAgent": { "status": "not_ready", "reachable": true },
+    "note": "The local agent's state does not affect web readiness. A separate compiled-agent health check returned ready."
+  },
+  "limitations": [
+    "No production host, production secret, production migration, production restoration, real off-site transfer, external email, push, merge, or tag occurred.",
+    "The disposable managed-service host was Linux arm64; Linux x64 Node 22 syntax compatibility was also checked. The exact production host distribution/systemd version and firewall must still be verified by the operator.",
+    "Production installation, real credential provisioning, public-interface firewall verification, and production-equivalent data comparison remain operator gates.",
+    "Task 05 remains responsible for additional off-site path security and legacy backup recovery."
+  ]
+}

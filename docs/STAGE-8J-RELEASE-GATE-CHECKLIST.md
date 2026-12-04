@@ -24,5 +24,9 @@
 | A15 — Automatic temporary suspension expiration                                 | PASS — Task 02 integration, Mailpit, and worker UAT    |
 | C12 — Expiration notification, audit, and session security                      | PASS — system audit, provenance, and concurrency tests |
 | B11 — Backup/restore notifications, settings, authorization, retry              | PASS — Task 03 integration, Mailpit, UAT               |
+| B12 — Production-compatible backup-agent build                                  | PASS — compiled artifact and Linux checks              |
+| B13 — Managed systemd service and restart testing                               | PASS — disposable Linux lifecycle tests                |
+| B14 — Production Compose connectivity                                           | PASS — config and container-to-host test               |
+| B15 — Backup-agent health endpoint                                              | PASS — auth/readiness/failure tests                    |
 
-**Classification: RELEASE BLOCKED** — Task 01 closes A12/A13/A14/D12 locally (`STAGE-8-TASK-01-FACULTY-AUTHORIZATION-CLOSURE.md`). Task 02 closes A15/C12 locally (`STAGE-8-TASK-02-FACULTY-SUSPENSION-EXPIRATION-CLOSURE.md`). Task 03 closes B11 locally (`STAGE-8-TASK-03-BACKUP-NOTIFICATION-CLOSURE.md`). This does not close unrelated release, security, privacy, accessibility, performance, backup, or production gates.
+**Classification: RELEASE BLOCKED** — Task 01 closes A12/A13/A14/D12 locally (`STAGE-8-TASK-01-FACULTY-AUTHORIZATION-CLOSURE.md`). Task 02 closes A15/C12 locally (`STAGE-8-TASK-02-FACULTY-SUSPENSION-EXPIRATION-CLOSURE.md`). Task 03 closes B11 locally (`STAGE-8-TASK-03-BACKUP-NOTIFICATION-CLOSURE.md`). Task 04 closes B12/B13/B14/B15 locally (`STAGE-8-TASK-04-BACKUP-AGENT-READINESS.md`). This does not close unrelated release, security, privacy, accessibility, performance, backup, or production gates.

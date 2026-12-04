@@ -173,6 +173,9 @@ services:
       TRUST_PROXY: ${TRUST_PROXY:-true}
       SIGNER_URL: http://signer:3101
       SIGNER_TIMEOUT_MS: ${SIGNER_TIMEOUT_MS:-5000}
+      BACKUP_AGENT_URL: ${BACKUP_AGENT_URL:-http://172.31.250.1:3200}
+      BACKUP_AGENT_OPERATION_TIMEOUT_MS: ${BACKUP_AGENT_OPERATION_TIMEOUT_MS:-900000}
+      BACKUP_AGENT_HEALTH_TIMEOUT_MS: ${BACKUP_AGENT_HEALTH_TIMEOUT_MS:-5000}
       SIGNING_KEY_ID: ${SIGNING_KEY_ID:?SIGNING_KEY_ID is required}
       SIGNING_CRYPTOSUITE: ${SIGNING_CRYPTOSUITE:-eddsa-rdfc-2022}
       EMAIL_DELIVERY_MODE: ${EMAIL_DELIVERY_MODE:-brevo}
@@ -200,9 +203,11 @@ services:
       - signer_token
       - brevo_webhook_secret
       - brevo_smtp_password
+      - backup_agent_token
     networks:
       - internal
       - egress
+      - backup_agent
     depends_on:
       db:
         condition: service_healthy
@@ -239,6 +244,9 @@ services:
       - /app/node_modules/.cache:mode=1777,size=32m
     environment:
       NODE_ENV: production
+      BACKUP_AGENT_URL: ${BACKUP_AGENT_URL:-http://172.31.250.1:3200}
+      BACKUP_AGENT_OPERATION_TIMEOUT_MS: ${BACKUP_AGENT_OPERATION_TIMEOUT_MS:-900000}
+      BACKUP_AGENT_HEALTH_TIMEOUT_MS: ${BACKUP_AGENT_HEALTH_TIMEOUT_MS:-5000}
       EMAIL_DELIVERY_MODE: ${EMAIL_DELIVERY_MODE:-brevo}
       EMAIL_RECIPIENT_POLICY: ${EMAIL_RECIPIENT_POLICY:?EMAIL_RECIPIENT_POLICY is required}
       EXTERNAL_EMAIL_ENABLED: ${EXTERNAL_EMAIL_ENABLED:-true}
@@ -266,9 +274,11 @@ services:
     secrets:
       - database_url
       - brevo_smtp_password
+      - backup_agent_token
     networks:
       - internal
       - egress
+      - backup_agent
     depends_on:
       db:
         condition: service_healthy
@@ -350,6 +360,17 @@ networks:
     internal: true
   egress:
     driver: bridge
+  # Host-only backup-agent channel. The systemd agent binds to 172.31.250.1;
+  # no host port is published and only web/worker join this restricted bridge.
+  backup_agent:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.name: br-hau-backup
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24
+          gateway: 172.31.250.1
 
 volumes:
   mariadb_data:
@@ -373,3 +394,5 @@ secrets:
     file: ${SECRETS_DIR:-/etc/hau-soc/secrets}/brevo_webhook_secret
   bootstrap_admin_password:
     file: ${SECRETS_DIR:-/etc/hau-soc/secrets}/bootstrap_admin_password
+  backup_agent_token:
+    file: ${SECRETS_DIR:-/etc/hau-soc/secrets}/backup_agent_token

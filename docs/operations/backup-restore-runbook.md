@@ -55,3 +55,28 @@ and use a reviewed recovery procedure for a production incident.
 The automated disposable drill is `sh scripts/backup-restore.test.sh`. It creates and removes its
 own Compose project and verifies representative users, classes, students, issuances, notifications,
 audits, public IDs, and media content.
+
+## Managed backup agent
+
+Production application-driven backups use the compiled host agent, not an arbitrary shell from the
+web or worker containers. Follow `docs/operations/backup-agent-production.md` for the reproducible
+build, dedicated identity, secret provisioning, restricted Compose bridge, systemd lifecycle, and
+health checks.
+
+- Build with `npm run build:backup-agent`; the service runs
+  `/usr/bin/node /opt/hau-soc/agent/backup-agent.js`.
+- Authenticate every agent operation with the shared file-provisioned bearer token.
+- Check `GET /v1/health` before backup operations. HTTP 200 means ready, HTTP 503 means reachable but
+  not ready, HTTP 401 means client authentication is wrong, and a connection failure means the agent
+  or network path is unavailable.
+- The web and worker must never receive the Docker socket. Only the dedicated host agent belongs to
+  the highly privileged `docker` group.
+- Interrupted writes use atomic `.partial` files and never appear as completed backups. Failed agent
+  requests produce failed application jobs, not successful ones.
+- Automatic scheduling remains disabled until storage, encryption, retention, connectivity, and an
+  isolated restoration have been explicitly approved.
+
+The Task 04 disposable validations are `scripts/backup-agent-systemd.test.sh` and
+`scripts/backup-agent-operational.test.sh`. They use synthetic data and remove their generated
+secrets, archives, containers, projects, and volumes. Do not run the systemd test on macOS or against
+a production host.

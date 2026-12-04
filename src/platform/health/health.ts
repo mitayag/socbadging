@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@prisma/client";
 
+import { getBackupAgentReadiness } from "@/modules/backup/services/backup-agent-client";
 import { getSignerHealth } from "@/modules/signing/signer-client";
 import { prisma } from "@/platform/db/prisma";
 
@@ -20,6 +21,10 @@ export type HealthDependencies = {
     keyId: string;
     cryptosuite: string;
   } | null>;
+  readBackupAgentHealth?(): Promise<{
+    status: "ready" | "not_ready" | "misconfigured" | "unavailable" | "unconfigured";
+    reachable: boolean;
+  }>;
 };
 
 export type HealthStatus = {
@@ -35,6 +40,10 @@ export type HealthStatus = {
     status: "ready" | "unavailable";
     keyId: string | null;
     cryptosuite: string | null;
+  };
+  backupAgent: {
+    status: "ready" | "not_ready" | "misconfigured" | "unavailable" | "unconfigured";
+    reachable: boolean;
   };
 };
 
@@ -54,6 +63,7 @@ const defaultDependencies: HealthDependencies = {
     return rows[0] ?? null;
   },
   readSignerHealth: getSignerHealth,
+  readBackupAgentHealth: getBackupAgentReadiness,
 };
 
 export async function getHealthStatus(
@@ -95,6 +105,15 @@ export async function getHealthStatus(
   }
   const ready = databaseReady && signerHealth?.status === "ready";
 
+  let backupAgent: HealthStatus["backupAgent"] = { status: "unconfigured", reachable: false };
+  if (dependencies.readBackupAgentHealth) {
+    try {
+      backupAgent = await dependencies.readBackupAgentHealth();
+    } catch {
+      backupAgent = { status: "unavailable", reachable: false };
+    }
+  }
+
   return {
     status: ready ? "ok" : "unavailable",
     service: "hau-soc-badging-system",
@@ -102,5 +121,6 @@ export async function getHealthStatus(
     database: { status: databaseReady ? "ready" : "unavailable" },
     notifications: { status: notificationStatus, workerHeartbeat: heartbeatState },
     signer: signerHealth ?? { status: "unavailable", keyId: null, cryptosuite: null },
+    backupAgent,
   };
 }

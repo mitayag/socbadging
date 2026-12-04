@@ -6,6 +6,7 @@ node_modules/
 !.env.example
 !.env.brevo.example
 coverage/
+dist/backup-agent/
 playwright-report/
 test-results/
 .playwright-e2e-fixture.json

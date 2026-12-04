@@ -1,0 +1,76 @@
+Created symlink /etc/systemd/system/multi-user.target.wants/hau-soc-backup-agent.service → /etc/systemd/system/hau-soc-backup-agent.service.
+Compiled agent installed. Secrets were not created or changed.
+Provision /etc/hau-soc/secrets/backup_agent_token and backup_passphrase with mode 0600,
+create the restricted Compose backup_agent network, then start hau-soc-backup-agent.
+PASS: service installation and generated executable
+PASS: managed service startup and readiness
+PASS: container-to-host-gateway authenticated connectivity
+PASS: service stop, start, and restart
+PASS: recovery after process termination
+PASS: missing-secret startup failure and safe recovery
+PASS: invalid-token denial
+PASS: storage permission failure and safe readiness reporting
+PASS: authenticated encrypted backup, verification, download, and restart preservation
+PASS: concurrent operation rejection
+# /etc/systemd/system/hau-soc-backup-agent.service
+[Unit]
+Description=HAU SOC Badging restricted backup agent
+Documentation=file:/opt/hau-soc/README.backup-agent.md
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=hau-backup
+Group=hau-backup
+SupplementaryGroups=docker
+WorkingDirectory=/opt/hau-soc
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/hau-soc/backup-agent.env
+LoadCredential=backup_agent_token:/etc/hau-soc/secrets/backup_agent_token
+LoadCredential=backup_passphrase:/etc/hau-soc/secrets/backup_passphrase
+ExecStartPre=/bin/sh -c 'exec /usr/bin/docker network inspect hau-soc-badging-prod_backup_agent >/dev/null'
+ExecStart=/usr/bin/node /opt/hau-soc/agent/backup-agent.js
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=60s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hau-soc-backup-agent
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/hau-soc
+ReadWritePaths=/var/lib/hau-soc-backups
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+UMask=0077
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
+● hau-soc-backup-agent.service - HAU SOC Badging restricted backup agent
+     Loaded: loaded (/etc/systemd/system/hau-soc-backup-agent.service; enabled; preset: enabled)
+     Active: active (running) since Fri 2026-12-04 13:42:15 UTC; 3s ago
+       Docs: file:/opt/hau-soc/README.backup-agent.md
+    Process: 1623 ExecStartPre=/bin/sh -c exec /usr/bin/docker network inspect hau-soc-badging-prod_backup_agent >/dev/null (code=exited, status=0/SUCCESS)
+   Main PID: 1634 (node)
+      Tasks: 11 (limit: 9563)
+     Memory: 16.7M (peak: 36.7M)
+        CPU: 261ms
+     CGroup: /docker/a1f1d16a8de1702995c10d5106e1bff10a391d3edd164b3c6b13d20e33a96b2b/system.slice/hau-soc-backup-agent.service
+             └─1634 /usr/bin/node /opt/hau-soc/agent/backup-agent.js
+
+Dec 04 13:42:15 a1f1d16a8de1 systemd[1]: Starting hau-soc-backup-agent.service - HAU SOC Badging restricted backup agent...
+Dec 04 13:42:15 a1f1d16a8de1 systemd[1]: Started hau-soc-backup-agent.service - HAU SOC Badging restricted backup agent.
+Dec 04 13:42:15 a1f1d16a8de1 hau-soc-backup-agent[1634]: backup-agent listening on 172.31.250.1:3200
+ALL DISPOSABLE LINUX/SYSTEMD TESTS PASSED

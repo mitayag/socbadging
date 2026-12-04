@@ -1,22 +1,43 @@
 [Unit]
 Description=HAU SOC Badging restricted backup agent
+Documentation=file:/opt/hau-soc/README.backup-agent.md
 After=docker.service network-online.target
+Wants=network-online.target
 Requires=docker.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Service]
 Type=simple
 User=hau-backup
 Group=hau-backup
 SupplementaryGroups=docker
+WorkingDirectory=/opt/hau-soc
+Environment=NODE_ENV=production
 EnvironmentFile=/etc/hau-soc/backup-agent.env
-ExecStart=/usr/bin/node /opt/hau-soc/scripts/backup-agent.js
+LoadCredential=backup_agent_token:/etc/hau-soc/secrets/backup_agent_token
+LoadCredential=backup_passphrase:/etc/hau-soc/secrets/backup_passphrase
+ExecStartPre=/bin/sh -c 'exec /usr/bin/docker network inspect hau-soc-badging-prod_backup_agent >/dev/null'
+ExecStart=/usr/bin/node /opt/hau-soc/agent/backup-agent.js
 Restart=on-failure
-RestartSec=5
+RestartSec=5s
+TimeoutStartSec=60s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hau-soc-backup-agent
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/hau-soc-backups /var/log/hau-soc
+ReadOnlyPaths=/opt/hau-soc
+ReadWritePaths=/var/lib/hau-soc-backups
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
 UMask=0077
 LimitNOFILE=4096
 

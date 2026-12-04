@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
+    "build:backup-agent": "tsc -p tsconfig.backup-agent.json && node --check dist/backup-agent/backup-agent.js",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --check .",

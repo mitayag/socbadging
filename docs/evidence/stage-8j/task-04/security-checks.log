@@ -1,0 +1,8 @@
+unknown_operation_http=404
+path_traversal_http=404
+missing_auth_http=401
+overwrite_http=500
+overwrite_response={"error":"Backup artifact already exists"}
+existing_content=preserve-existing-artifact
+web_worker_docker_socket=absent
+web_worker_host_filesystem=restricted_to_named_media_volume

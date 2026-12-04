@@ -19,6 +19,8 @@ Each file must be owned by the deployment account (or UID `1001` for the signer 
 | `brevo_smtp_password`      | Brevo SMTP password/API key                                                      | web, worker                |
 | `brevo_webhook_secret`     | Brevo webhook HMAC secret                                                        | web                        |
 | `bootstrap_admin_password` | One-time initial Administrator password                                          | seed                       |
+| `backup_agent_token`       | Long random bearer token shared by web, worker, and the host backup agent        | web, worker, systemd agent |
+| `backup_passphrase`        | Independent high-entropy passphrase for AES-256-GCM backup encryption            | systemd backup agent       |
 
 Generate independent random values, for example:
 
@@ -28,6 +30,8 @@ openssl rand -base64 48 > /etc/hau-soc/secrets/db_password
 openssl rand -base64 48 > /etc/hau-soc/secrets/db_root_password
 openssl rand -base64 48 > /etc/hau-soc/secrets/brevo_webhook_secret
 openssl rand -base64 48 > /etc/hau-soc/secrets/bootstrap_admin_password
+openssl rand -base64 48 > /etc/hau-soc/secrets/backup_agent_token
+openssl rand -base64 64 > /etc/hau-soc/secrets/backup_passphrase
 chmod 600 /etc/hau-soc/secrets/*
 ```
 
@@ -48,3 +52,21 @@ start by `deploy/docker-entrypoint-secrets.sh`. Do not add them to `deploy/produ
 
 Rotate `signer_token` and `brevo_webhook_secret` immediately if disclosed. Rotate the SMTP password
 through Brevo and restart the web/worker services.
+
+## Backup-agent credentials
+
+`backup_agent_token` must contain exactly the same single-line token in Compose and in the systemd
+credential. Compose mounts it at `/run/secrets/backup_agent_token`; the entrypoint exports it only
+inside the web/worker processes. The systemd unit uses `LoadCredential` to expose it at
+`/run/credentials/hau-soc-backup-agent.service/backup_agent_token`. The token is never placed in `production.env`,
+`backup-agent.env`, frontend JavaScript, command output, or health responses.
+
+`backup_passphrase` is used only by the host systemd agent and is mounted at
+`/run/credentials/hau-soc-backup-agent.service/backup_passphrase`. Keep an independently protected recovery copy according to the
+institution's key-escrow procedure. Loss of this passphrase makes existing encrypted archives
+unrecoverable. Rotating it does not re-encrypt old archives; retain the prior passphrase under the
+approved recovery lifecycle.
+
+After either value changes, restart `hau-soc-backup-agent`, `web`, and `worker`, then verify the
+authenticated agent readiness endpoint. Do not print the files with `cat`, `env`, `systemctl show`,
+or container inspection commands.

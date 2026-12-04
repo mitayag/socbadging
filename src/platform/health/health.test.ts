@@ -33,6 +33,7 @@ describe("getHealthStatus", () => {
         keyId: "https://badges.example.test/api/issuers/hau-soc/keys/key-1",
         cryptosuite: "eddsa-rdfc-2022",
       },
+      backupAgent: { status: "unconfigured", reachable: false },
     });
   });
 
@@ -55,6 +56,7 @@ describe("getHealthStatus", () => {
       database: { status: "unavailable" },
       notifications: { status: "unknown", workerHeartbeat: "missing" },
       signer: { status: "unavailable", keyId: null, cryptosuite: null },
+      backupAgent: { status: "unconfigured", reachable: false },
     });
     expect(JSON.stringify(health)).not.toContain("secret");
     expect(JSON.stringify(health)).not.toContain("mysql");
@@ -122,6 +124,28 @@ describe("getHealthStatus", () => {
     expect(missing).toMatchObject({
       status: "ok",
       notifications: { status: "unknown", workerHeartbeat: "missing" },
+    });
+  });
+
+  it("reports backup-agent outages without making credential issuance unavailable", async () => {
+    const health = await getHealthStatus(
+      {
+        checkDatabase: async () => undefined,
+        readWorkerHeartbeat: async () => null,
+        readSignerHealth: async () => ({
+          status: "ready",
+          keyId: "https://badges.example.test/api/issuers/hau-soc/keys/key-1",
+          cryptosuite: "eddsa-rdfc-2022",
+        }),
+        readBackupAgentHealth: async () => ({ status: "unavailable", reachable: false }),
+      },
+      now,
+    );
+
+    expect(health).toMatchObject({
+      status: "ok",
+      readiness: "ready",
+      backupAgent: { status: "unavailable", reachable: false },
     });
   });
 

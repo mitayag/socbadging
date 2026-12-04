@@ -15,7 +15,12 @@ Production Compose reference:
    `signer`, `web`, and `worker`; use one worker initially. Production services use file secrets and
    pinned image digests.
 5. Confirm the migration container exits successfully with no pending migrations.
-6. Verify `/api/health`, worker health, and a controlled notification through the configured SMTP
+6. Build, install, and verify the host backup agent using
+   `docs/operations/backup-agent-production.md`. Confirm Compose created
+   `hau-soc-badging-prod_backup_agent`, then start `hau-soc-backup-agent` and verify authenticated
+   `GET /v1/health`. Keep automatic backup scheduling disabled until its separate approval checks
+   pass.
+7. Verify `/api/health`, worker health, and a controlled notification through the configured SMTP
    provider.
 
 ## Health semantics
@@ -27,6 +32,10 @@ Production Compose reference:
   Credential issuance remains available because notifications use an outbox.
 - `notifications.status: unknown`: no worker heartbeat exists, usually because the notification
   worker is disabled or has not started.
+- `backupAgent.status`: the host agent is `ready`, reachable but `not_ready`, `misconfigured`,
+  `unavailable`, or `unconfigured`. This is operational information only and never includes the
+  agent URL or token. An isolated agent outage does not change web `readiness`; the Administrator
+  `/backups` page provides the safe readiness detail.
 
 The worker container’s health check confirms its process remains alive; `/api/health` confirms the
 database-persisted worker heartbeat and mail state.

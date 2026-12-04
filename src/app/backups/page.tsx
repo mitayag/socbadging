@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { getBackupAgentReadiness } from "@/modules/backup/services/backup-agent-client";
 import { getBackupNotificationSettings } from "@/modules/backup/services/backup-notification-settings-service";
 import { getBackupSchedule, listBackups } from "@/modules/backup/services/backup-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
@@ -19,6 +20,21 @@ import {
 
 export const dynamic = "force-dynamic";
 
+function agentHealthMessage(health: Awaited<ReturnType<typeof getBackupAgentReadiness>>) {
+  switch (health.status) {
+    case "ready":
+      return "The backup agent is reachable and ready to execute encrypted backups.";
+    case "not_ready":
+      return "The backup agent is reachable but not ready. Review its storage and runtime checks.";
+    case "misconfigured":
+      return "The backup agent is reachable, but its authentication or configuration is invalid.";
+    case "unavailable":
+      return "The backup agent is unavailable. Existing backups remain preserved; new operations will fail.";
+    case "unconfigured":
+      return "Backup agent connectivity is not configured for this application environment.";
+  }
+}
+
 export default async function BackupsPage({
   searchParams,
 }: {
@@ -31,11 +47,13 @@ export default async function BackupsPage({
   let backups;
   let schedule;
   let notificationSettings;
+  let agentHealth;
   try {
-    [backups, schedule, notificationSettings] = await Promise.all([
+    [backups, schedule, notificationSettings, agentHealth] = await Promise.all([
       listBackups(actor),
       getBackupSchedule(actor),
       getBackupNotificationSettings(actor),
+      getBackupAgentReadiness(),
     ]);
   } catch (error) {
     return (
@@ -68,6 +86,18 @@ export default async function BackupsPage({
             {query.error}
           </p>
         ) : null}
+        <section className="panel">
+          <h2>Agent Readiness</h2>
+          <p className={agentHealth.status === "ready" ? "notice" : "notice error"} role="status">
+            {agentHealthMessage(agentHealth)}
+          </p>
+          <p className="muted">
+            Reachable: {agentHealth.reachable ? "yes" : "no"} · Status: {agentHealth.status}
+            {agentHealth.checks
+              ? ` · Dependencies: ${agentHealth.checks.dependencies} · Storage: ${agentHealth.checks.storage} · Off-site: ${agentHealth.checks.offsite}`
+              : ""}
+          </p>
+        </section>
         <section className="panel">
           <h2>Manual Backup</h2>
           <p className="muted">

@@ -1,0 +1,11 @@
+{
+  "status": "ready",
+  "readiness": "ready",
+  "checks": {
+    "configuration": "ready",
+    "dependencies": "ready",
+    "storage": "ready",
+    "offsite": "not_configured"
+  },
+  "failures": []
+}

@@ -1,0 +1,27 @@
+
+> hau-soc-badging-system@0.5.0-rc.1 build:backup-agent
+> tsc -p tsconfig.backup-agent.json && node --check dist/backup-agent/backup-agent.js
+
+v26.13.1
+9d14e1b49c710ac8effbfd909292660110e7da56903ae3050b4bcafa55bea8dc  dist/backup-agent/backup-agent.js
+c633912fd0c4a7ea68251f7f3868678729ea38601dbae895dc2975af23948b23  dist/backup-agent/backup-agent-core.js
+Unable to find image 'node:22-bookworm-slim' locally
+22-bookworm-slim: Pulling from library/node
+6ab344e3c845: Pulling fs layer
+39c6e77e2b8a: Pulling fs layer
+a91b0b7a8766: Pulling fs layer
+f1ba352bd2d9: Pulling fs layer
+6ab344e3c845: Download complete
+a91b0b7a8766: Download complete
+f1ba352bd2d9: Download complete
+a91b0b7a8766: Pull complete
+6a6531e582d1: Download complete
+39c6e77e2b8a: Download complete
+413863576c1a: Download complete
+39c6e77e2b8a: Pull complete
+6ab344e3c845: Pull complete
+f1ba352bd2d9: Pull complete
+Digest: sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+Status: Image is up to date for node:22-bookworm-slim
+v22.23.5
+linux x64

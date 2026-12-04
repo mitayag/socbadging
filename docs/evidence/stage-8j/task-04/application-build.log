@@ -1,0 +1,104 @@
+
+> hau-soc-badging-system@0.5.0-rc.1 build
+> next build --webpack
+
+▲ Next.js 16.4.6 (webpack)
+- Environments: .env
+✓ Running next.config.ts took 99ms
+- Experiments (use with caution):
+  · serverActions
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.6s
+  Running TypeScript ...
+  Finished TypeScript in 4.2s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/8) ...
+  Generating static pages using 9 workers (2/8)
+  Generating static pages using 9 workers (4/8)
+  Generating static pages using 9 workers (6/8)
+✓ Generating static pages using 9 workers (8/8) in 719ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /account
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/backups/[jobId]/download
+├ ƒ /api/classes/[classId]/issued/batch/inspect
+├ ƒ /api/classes/[classId]/issued/batch/preview
+├ ƒ /api/classes/[classId]/issued/batch/template.csv
+├ ƒ /api/classes/[classId]/issued/batch/template.xlsx
+├ ƒ /api/classes/[classId]/issued/export
+├ ƒ /api/classes/[classId]/roster/export
+├ ƒ /api/classes/[classId]/roster/import/inspect
+├ ƒ /api/classes/[classId]/roster/import/preview
+├ ƒ /api/classes/[classId]/roster/import/template.csv
+├ ƒ /api/classes/[classId]/roster/import/template.xlsx
+├ ƒ /api/credentials/[publicId]
+├ ƒ /api/credentials/[publicId]/download
+├ ƒ /api/credentials/[publicId]/image
+├ ƒ /api/credentials/[publicId]/pdf
+├ ƒ /api/credentials/[publicId]/qr
+├ ƒ /api/health
+├ ƒ /api/issuance-batches/[batchId]/report
+├ ƒ /api/issued/[issuanceId]/credential
+├ ƒ /api/issued/export
+├ ƒ /api/issuers/hau-soc
+├ ƒ /api/issuers/hau-soc/keys/[keyId]
+├ ƒ /api/media/[...key]
+├ ƒ /api/monitoring/export
+├ ƒ /api/roster-imports/[previewId]/errors
+├ ƒ /api/status-lists/[listId]
+├ ƒ /api/webhooks/brevo
+├ ƒ /audit-logs
+├ ƒ /backups
+├ ƒ /catalog
+├ ƒ /classes
+├ ƒ /classes/[classId]/badges
+├ ƒ /classes/[classId]/issued
+├ ƒ /classes/[classId]/settings
+├ ƒ /classes/[classId]/students
+├ ƒ /credentials/[publicId]
+├ ƒ /dashboard
+├ ƒ /dashboard/activity
+├ ƒ /departments
+├ ƒ /faculty
+├ ƒ /faculty-support
+├ ƒ /faculty/[userId]/delegation
+├ ƒ /faculty/[userId]/suspension
+├ ƒ /faculty/activate/[token]
+├ ƒ /issuance-batches/[batchId]
+├ ƒ /issued
+├ ƒ /issued/[issuanceId]
+├ ƒ /library
+├ ƒ /library/[definitionId]
+├ ○ /login
+├ ƒ /monitoring
+├ ƒ /monitoring/remind
+├ ƒ /notifications
+├ ƒ /notifications/[deliveryId]
+├ ƒ /profile
+├ ƒ /roles-permissions
+├ ƒ /settings
+├ ƒ /student
+├ ƒ /student/activate/[token]
+├ ƒ /student/badges
+├ ƒ /student/badges/[issuanceId]
+├ ƒ /student/change-password
+├ ƒ /student/help
+├ ○ /student/login
+├ ƒ /student/notifications
+├ ƒ /student/profile
+├ ƒ /student/recover
+├ ƒ /student/recover/[token]
+└ ƒ /students
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

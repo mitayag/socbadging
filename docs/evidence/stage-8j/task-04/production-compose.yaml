@@ -1,0 +1,424 @@
+name: hau-soc-badging-prod
+services:
+  db:
+    command:
+      - --server-id=1
+      - --log-bin=/var/lib/mysql-binlogs/mariadb-bin
+      - --binlog-format=ROW
+      - --log-bin-trust-function-creators=1
+      - --expire-logs-days=14
+      - --max-binlog-size=256M
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+        required: true
+    environment:
+      MARIADB_DATABASE: badging
+      MARIADB_PASSWORD_FILE: /run/secrets/db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+      MARIADB_USER: badging
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mariadb-admin ping -h 127.0.0.1 -uroot -p"$$(cat /run/secrets/db_root_password)"
+          --silent
+      timeout: 5s
+      interval: 10s
+      retries: 20
+      start_period: 30s
+    image: mariadb:11.8@sha256:d9f7eb2637296652f24b484afd5d246f759f49f5babcadc6a9e344c9acb75fbf
+    logging:
+      driver: json-file
+      options:
+        max-file: "5"
+        max-size: 10m
+    networks:
+      internal: null
+    restart: unless-stopped
+    secrets:
+      - source: db_password
+        target: /run/secrets/db_password
+      - source: db_root_password
+        target: /run/secrets/db_root_password
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - type: volume
+        source: mariadb_data
+        target: /var/lib/mysql
+        volume: {}
+      - type: volume
+        source: mariadb_binlogs
+        target: /var/lib/mysql-binlogs
+        volume: {}
+  db-init:
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+    cap_drop:
+      - ALL
+    command:
+      - chown
+      - -R
+      - 999:999
+      - /var/lib/mysql-binlogs
+    image: alpine:3.22@sha256:14358309a308569c32bdc37e2e0e9694be33a9d99e68afb0f5ff33cc1f695dce
+    logging:
+      driver: json-file
+      options:
+        max-file: "5"
+        max-size: 10m
+    network_mode: none
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - type: volume
+        source: mariadb_binlogs
+        target: /var/lib/mysql-binlogs
+        volume: {}
+  media-init:
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+    cap_drop:
+      - ALL
+    command:
+      - chown
+      - -R
+      - 1001:1001
+      - /app/storage
+    image: alpine:3.22@sha256:14358309a308569c32bdc37e2e0e9694be33a9d99e68afb0f5ff33cc1f695dce
+    logging:
+      driver: json-file
+      options:
+        max-file: "5"
+        max-size: 10m
+    network_mode: none
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - type: volume
+        source: media_data
+        target: /app/storage
+        volume: {}
+  migrate:
+    build:
+      context: /Users/marlontayag/Desktop/SOC Badging System
+      dockerfile: Dockerfile
+      target: tools
+    cap_drop:
+      - ALL
+    command:
+      - ./node_modules/.bin/prisma
+      - migrate
+      - deploy
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+    environment:
+      NODE_ENV: production
+    logging:
+      driver: json-file
+      options:
+        max-file: "5"
+        max-size: 10m
+    networks:
+      internal: null
+    restart: "no"
+    secrets:
+      - source: database_url
+        target: /run/secrets/database_url
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:mode=1777,size=32m
+    user: 1001:1001
+  signer:
+    build:
+      context: /Users/marlontayag/Desktop/SOC Badging System
+      dockerfile: Dockerfile
+      target: signer
+    cap_drop:
+      - ALL
+    environment:
+      NODE_ENV: production
+      SIGNING_CRYPTOSUITE: eddsa-rdfc-2022
+      SIGNING_KEY_FINGERPRINT: task04-synthetic-fingerprint
+      SIGNING_KEY_ID: https://badges.example.test/api/issuers/hau-soc/keys/task04
+      SIGNING_PRIVATE_KEY_PATH: /run/secrets/signing_key
+      SIGNING_PUBLIC_MULTIKEY: zTask04SyntheticPublicKey
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3101/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))
+      timeout: 5s
+      interval: 10s
+      retries: 12
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-file: "5"
+        max-size: 10m
+    networks:
+      internal: null
+    read_only: true
+    restart: unless-stopped
+    secrets:
+      - source: signer_token
+        target: /run/secrets/signer_token
+      - source: signing_key
+        target: /run/secrets/signing_key
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:mode=1777,size=16m
+      - /app/node_modules/.cache:mode=1777,size=16m
+    user: 1001:1001
+  web:
+    build:
+      context: /Users/marlontayag/Desktop/SOC Badging System
+      dockerfile: Dockerfile
+      target: runner
+    cap_drop:
+      - ALL
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+      media-init:
+        condition: service_completed_successfully
+        required: true
+      migrate:
+        condition: service_completed_successfully
+        required: true
+      signer:
+        condition: service_healthy
+        required: true
+    environment:
+      APP_URL: https://badges.example.test
+      BACKUP_AGENT_HEALTH_TIMEOUT_MS: "5000"
+      BACKUP_AGENT_OPERATION_TIMEOUT_MS: "900000"
+      BACKUP_AGENT_URL: http://172.31.250.1:3200
+      BREVO_SENDER: HAU SOC Badging System <badges@example.edu>
+      BREVO_SMTP_HOST: smtp-relay.brevo.com
+      BREVO_SMTP_PORT: "587"
+      BREVO_SMTP_USER: ""
+      BREVO_WEBHOOK_ENABLED: "true"
+      CONTROLLED_ACCEPTANCE_ONLY: "false"
+      EMAIL_DELIVERY_MODE: brevo
+      EMAIL_RECIPIENT_POLICY: staging
+      EXTERNAL_EMAIL_ALLOWLIST: admin@example.test
+      EXTERNAL_EMAIL_ENABLED: "true"
+      ISSUER_LOGO_PATH: /images/hausoclogo.png
+      ISSUER_NAME: Holy Angel University — School of Computing
+      ISSUER_URL: https://badges.example.test/api/issuers/hau-soc
+      NODE_ENV: production
+      SIGNER_TIMEOUT_MS: "5000"
+      SIGNER_URL: http://signer:3101
+      SIGNING_CRYPTOSUITE: eddsa-rdfc-2022
+      SIGNING_KEY_ID: https://badges.example.test/api/issuers/hau-soc/keys/task04
+      SMTP_FROM: ""
+      SMTP_HOST: ""
+      SMTP_PORT: "1025"
+      SMTP_REPLY_TO: ""
+      SMTP_SECURE: "false"
+      SMTP_USERNAME: ""
+      TRUST_PROXY: "true"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))
+      timeout: 5s
+      interval: 15s
+      retries: 12
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-file: "5"
+        max-size: 10m
+    networks:
+      backup_agent: null
+      egress: null
+      internal: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 3000
+        published: "3001"
+        protocol: tcp
+    read_only: true
+    restart: unless-stopped
+    secrets:
+      - source: database_url
+        target: /run/secrets/database_url
+      - source: signer_token
+        target: /run/secrets/signer_token
+      - source: brevo_webhook_secret
+        target: /run/secrets/brevo_webhook_secret
+      - source: brevo_smtp_password
+        target: /run/secrets/brevo_smtp_password
+      - source: backup_agent_token
+        target: /run/secrets/backup_agent_token
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+      - /app/.next/cache:mode=1777,size=64m
+    volumes:
+      - type: volume
+        source: media_data
+        target: /app/storage
+        volume: {}
+  worker:
+    build:
+      context: /Users/marlontayag/Desktop/SOC Badging System
+      dockerfile: Dockerfile
+      target: worker
+    cap_drop:
+      - ALL
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+      media-init:
+        condition: service_completed_successfully
+        required: true
+      migrate:
+        condition: service_completed_successfully
+        required: true
+    environment:
+      BACKUP_AGENT_HEALTH_TIMEOUT_MS: "5000"
+      BACKUP_AGENT_OPERATION_TIMEOUT_MS: "900000"
+      BACKUP_AGENT_URL: http://172.31.250.1:3200
+      BREVO_SENDER: HAU SOC Badging System <badges@example.edu>
+      BREVO_SMTP_HOST: smtp-relay.brevo.com
+      BREVO_SMTP_PORT: "587"
+      BREVO_SMTP_USER: ""
+      BREVO_WEBHOOK_ENABLED: "true"
+      CONTROLLED_ACCEPTANCE_ONLY: "false"
+      EMAIL_DELIVERY_MODE: brevo
+      EMAIL_RECIPIENT_POLICY: staging
+      EXTERNAL_EMAIL_ALLOWLIST: admin@example.test
+      EXTERNAL_EMAIL_ENABLED: "true"
+      NODE_ENV: production
+      NOTIFICATION_BATCH_SIZE: "20"
+      NOTIFICATION_CLAIM_LEASE_SECONDS: "120"
+      NOTIFICATION_CYCLE_TIMEOUT_MS: "60000"
+      NOTIFICATION_MAX_ATTEMPTS: "5"
+      NOTIFICATION_POLL_INTERVAL_MS: "5000"
+      NOTIFICATION_RETRY_BASE_DELAY_SECONDS: "60"
+      SMTP_FROM: ""
+      SMTP_HOST: ""
+      SMTP_PORT: "1025"
+      SMTP_REPLY_TO: ""
+      SMTP_SECURE: "false"
+      SMTP_USERNAME: ""
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - scripts/worker-healthcheck.mjs
+      timeout: 10s
+      interval: 30s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-file: "5"
+        max-size: 10m
+    networks:
+      backup_agent: null
+      egress: null
+      internal: null
+    read_only: true
+    restart: unless-stopped
+    secrets:
+      - source: database_url
+        target: /run/secrets/database_url
+      - source: brevo_smtp_password
+        target: /run/secrets/brevo_smtp_password
+      - source: backup_agent_token
+        target: /run/secrets/backup_agent_token
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:mode=1777,size=32m
+      - /app/node_modules/.cache:mode=1777,size=32m
+    user: 1001:1001
+    volumes:
+      - type: volume
+        source: media_data
+        target: /app/storage
+        read_only: true
+        volume: {}
+networks:
+  backup_agent:
+    name: hau-soc-badging-prod_backup_agent
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-hau-backup
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24
+          gateway: 172.31.250.1
+    internal: true
+  egress:
+    name: hau-soc-badging-prod_egress
+    driver: bridge
+  internal:
+    name: hau-soc-badging-prod_internal
+    internal: true
+volumes:
+  mariadb_binlogs:
+    name: hau-soc-badging-prod_mariadb_binlogs
+  mariadb_data:
+    name: hau-soc-badging-prod_mariadb_data
+  media_data:
+    name: hau-soc-badging-prod_media_data
+secrets:
+  backup_agent_token:
+    name: hau-soc-badging-prod_backup_agent_token
+    file: /tmp/task04-secrets/backup_agent_token
+  brevo_smtp_password:
+    name: hau-soc-badging-prod_brevo_smtp_password
+    file: /tmp/task04-secrets/brevo_smtp_password
+  brevo_webhook_secret:
+    name: hau-soc-badging-prod_brevo_webhook_secret
+    file: /tmp/task04-secrets/brevo_webhook_secret
+  database_url:
+    name: hau-soc-badging-prod_database_url
+    file: /tmp/task04-secrets/database_url
+  db_password:
+    name: hau-soc-badging-prod_db_password
+    file: /tmp/task04-secrets/db_password
+  db_root_password:
+    name: hau-soc-badging-prod_db_root_password
+    file: /tmp/task04-secrets/db_root_password
+  signer_token:
+    name: hau-soc-badging-prod_signer_token
+    file: /tmp/task04-secrets/signer_token
+  signing_key:
+    name: hau-soc-badging-prod_signing_key
+    file: /tmp/task04-secrets/signing_key
+x-logging:
+  driver: json-file
+  options:
+    max-file: "5"
+    max-size: 10m
+x-restricted:
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true

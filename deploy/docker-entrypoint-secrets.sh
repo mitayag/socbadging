@@ -17,5 +17,6 @@ load_secret SIGNER_TOKEN /run/secrets/signer_token
 load_secret BREVO_SMTP_PASSWORD /run/secrets/brevo_smtp_password
 load_secret BREVO_WEBHOOK_SECRET /run/secrets/brevo_webhook_secret
 load_secret BOOTSTRAP_ADMIN_PASSWORD /run/secrets/bootstrap_admin_password
+load_secret BACKUP_AGENT_TOKEN /run/secrets/backup_agent_token
 
 exec "$@"

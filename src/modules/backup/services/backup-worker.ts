@@ -1,37 +1,13 @@
 import type { PrismaClient } from "@prisma/client";
 
+import { backupAgentRequest } from "./backup-agent-client";
 import {
   classifyBackupFailure,
   queueBackupNotification,
   type QueueBackupNotificationInput,
 } from "./backup-notification-queue";
 
-function agentConfig() {
-  const token = process.env.BACKUP_AGENT_TOKEN;
-  if (!token) return null;
-  return {
-    url: (process.env.BACKUP_AGENT_URL ?? "http://127.0.0.1:3200").replace(/\/$/, ""),
-    token,
-  };
-}
-
-async function agent(path: string, init: RequestInit = {}) {
-  const config = agentConfig();
-  if (!config) throw new Error("Backup agent is not configured.");
-  const response = await fetch(`${config.url}${path}`, {
-    ...init,
-    headers: {
-      authorization: `Bearer ${config.token}`,
-      "content-type": "application/json",
-      ...(init.headers ?? {}),
-    },
-  });
-  if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(body?.error ?? "Backup agent operation failed.");
-  }
-  return response;
-}
+const agent = backupAgentRequest;
 
 const missedScheduleGraceMs = 60 * 60 * 1000;
 

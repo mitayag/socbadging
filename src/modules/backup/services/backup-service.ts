@@ -8,37 +8,14 @@ import { prismaAuthenticationRepository } from "@/modules/identity/repositories/
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
+import { backupAgentRequest } from "./backup-agent-client";
 import {
   classifyBackupFailure,
   queueBackupNotification,
   type QueueBackupNotificationInput,
 } from "./backup-notification-queue";
 
-function agentConfig() {
-  const token = process.env.BACKUP_AGENT_TOKEN;
-  if (!token) throw new Error("Backup agent is not configured.");
-  return {
-    url: (process.env.BACKUP_AGENT_URL ?? "http://127.0.0.1:3200").replace(/\/$/, ""),
-    token,
-  };
-}
-
-async function agent(path: string, init: RequestInit = {}) {
-  const config = agentConfig();
-  const response = await fetch(`${config.url}${path}`, {
-    ...init,
-    headers: {
-      authorization: `Bearer ${config.token}`,
-      "content-type": "application/json",
-      ...(init.headers ?? {}),
-    },
-  });
-  if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(body?.error ?? "Backup agent operation failed.");
-  }
-  return response;
-}
+const agent = backupAgentRequest;
 
 async function queueBackupNotificationsSafely(
   actorUserId: string,
@@ -376,16 +353,14 @@ export async function importBackup(actor: Actor, file: File) {
     },
   });
   try {
-    const config = agentConfig();
-    const response = await fetch(`${config.url}/v1/import`, {
+    const response = await agent("/v1/import", {
       method: "POST",
       headers: {
-        authorization: `Bearer ${config.token}`,
+        "content-type": "application/octet-stream",
         "x-backup-filename": file.name.replace(/[^A-Za-z0-9_.-]/g, "_"),
       },
       body: Buffer.from(await file.arrayBuffer()),
     });
-    if (!response.ok) throw new Error("Backup import failed.");
     const result = (await response.json()) as {
       artifactName: string;
       checksumSha256: string;
