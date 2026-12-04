@@ -23,6 +23,13 @@ export class FacultyLifecycleError extends Error {
   }
 }
 
+export const facultyAccountPermissionKeys = [
+  "faculty.suspend",
+  "faculty.reactivate",
+  "faculty.suspension.view",
+] as const;
+export type FacultyAccountPermission = (typeof facultyAccountPermissionKeys)[number];
+
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
@@ -68,12 +75,50 @@ async function assertScope(actor: Actor, permission: string, userId: string) {
   }
 }
 
+export async function getFacultyAccountAccess(actor: Actor, userId: string) {
+  if (actor.role === "ADMIN") {
+    await targetFaculty(userId);
+    return {
+      canAccess: true,
+      canSuspend: true,
+      canReactivate: true,
+      canViewHistory: true,
+    };
+  }
+
+  const target = await targetFaculty(userId);
+  if (target.id === actor.id) throw new FacultyLifecycleError("You cannot modify your own access.");
+  const [authorizations, suspendScope, reactivateScope, viewScope] = await Promise.all([
+    prisma.facultyAccountAuthorization.findMany({
+      where: {
+        actorUserId: actor.id,
+        targetUserId: userId,
+        permission: { in: [...facultyAccountPermissionKeys] },
+      },
+      select: { permission: true },
+    }),
+    getPermissionScope(actor, "faculty.suspend"),
+    getPermissionScope(actor, "faculty.reactivate"),
+    getPermissionScope(actor, "faculty.suspension.view"),
+  ]);
+  const granted = new Set(authorizations.map((authorization) => authorization.permission));
+  const canSuspend = granted.has("faculty.suspend") && suspendScope.any;
+  const canReactivate = granted.has("faculty.reactivate") && reactivateScope.any;
+  const canViewHistory = granted.has("faculty.suspension.view") && viewScope.any;
+  return {
+    canAccess: canSuspend || canReactivate || canViewHistory,
+    canSuspend,
+    canReactivate,
+    canViewHistory,
+  };
+}
+
 export async function grantFacultyAccountAuthorization(
   actor: Actor,
   input: {
     actorUserId: string;
     targetUserId: string;
-    permission: "faculty.suspend" | "faculty.reactivate";
+    permission: FacultyAccountPermission;
   },
 ) {
   const admin = requireRole(actor, "ADMIN");

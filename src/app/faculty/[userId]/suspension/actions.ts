@@ -86,7 +86,11 @@ export async function grantAccountAuthorizationAction(formData: FormData) {
   try {
     if (!actor) throw new Error("You are not authorized.");
     const permission = String(formData.get("permission") ?? "");
-    if (permission !== "faculty.suspend" && permission !== "faculty.reactivate") {
+    if (
+      permission !== "faculty.suspend" &&
+      permission !== "faculty.reactivate" &&
+      permission !== "faculty.suspension.view"
+    ) {
       throw new Error("Select a valid account permission.");
     }
     await grantFacultyAccountAuthorization(actor, {

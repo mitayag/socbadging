@@ -17,5 +17,9 @@
 | Formal accessibility testing                                                    | BLOCKED                                              |
 | Manuals and release documentation                                               | PARTIAL (local manuals created; screenshots partial) |
 | Production deployment/rollback rehearsal                                        | BLOCKED                                              |
+| A12 — Delegated Chairperson suspension and reactivation                         | PASS — Task 01 integration and desktop/mobile UAT    |
+| A13 — Program Coordinator authorization correction                              | PASS — Task 01 integration and desktop/mobile UAT    |
+| A14 — Explicit suspension history viewing permissions                           | PASS — action/history separation and audit verified  |
+| D12 — Program Coordinator desktop and mobile UAT                                | PASS — 10/10 targeted Playwright checks              |
 
-**Classification: RELEASE BLOCKED** — 8J migration/credential gates pass; FR-S8-010 and FR-S8-011 implemented with advisories; dependency container findings need owner decision; privacy, zoom/screen-reader, performance, backup email alerts/live schedule validation and final 22→36 rehearsal remain.
+**Classification: RELEASE BLOCKED** — Task 01 closes A12/A13/A14/D12 locally (`STAGE-8-TASK-01-FACULTY-AUTHORIZATION-CLOSURE.md`). This does not close unrelated release, security, privacy, accessibility, performance, backup, or production gates.

@@ -3,6 +3,10 @@ import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
 let client: PrismaClient | null = null;
 
+export function getE2ePrisma(): PrismaClient {
+  return connect();
+}
+
 function connect(): PrismaClient {
   if (client) return client;
   const databaseUrl = process.env.E2E_DATABASE_URL ?? process.env.TEST_DATABASE_URL;

@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-04",
+  "baseCommit": "ce625348439a1b5d532672aec964fc5571a8fe77",
+  "scope": "TASK 01 faculty roles and permissions correction",
+  "integration": {
+    "result": "PASS",
+    "files": 4,
+    "tests": 31,
+    "durationSeconds": 6.6,
+    "newAccountAuthorizationTests": 19,
+    "existingLifecycleTests": 5,
+    "existingDelegatedPasswordResetTests": 4,
+    "existingDelegatedBadgeApprovalTests": 3,
+    "filesExecuted": [
+      "src/modules/faculty/services/faculty-account-authorization.integration.test.ts",
+      "src/modules/faculty/services/faculty-lifecycle.integration.test.ts",
+      "src/modules/faculty/services/faculty-delegation.integration.test.ts",
+      "src/modules/badge-library/services/delegated-approval.integration.test.ts"
+    ]
+  },
+  "affectedUnitTests": {
+    "result": "PASS",
+    "files": 4,
+    "tests": 31,
+    "durationMilliseconds": 956
+  },
+  "playwright": {
+    "result": "PASS",
+    "total": 10,
+    "desktop": 5,
+    "mobile": 5,
+    "durationMinutes": 1.5,
+    "spec": "e2e/stage8-final-uat.spec.ts",
+    "testsPerViewport": [
+      "Administrator grants and revokes explicit account permissions",
+      "Chairperson suspends and reactivates only an explicitly authorized target",
+      "Program Coordinator explicit account grants authorize account actions",
+      "suspension revokes an authenticated session before a protected operation",
+      "time-limited suspension denies login before expiry and restores it afterward"
+    ]
+  },
+  "regression": {
+    "format": "PASS",
+    "eslint": "PASS",
+    "typescript": "PASS",
+    "productionBuild": "PASS",
+    "completeStage8SuiteRepeated": false
+  },
+  "database": {
+    "applicationMigrationCount": 37,
+    "newMigrations": 0,
+    "resetPerformed": false
+  },
+  "localHealth": {
+    "result": "PASS",
+    "url": "http://127.0.0.1:3000/api/health",
+    "readiness": "ready",
+    "database": "ready",
+    "signer": "ready",
+    "notifications": "ready",
+    "workerHeartbeat": "fresh"
+  },
+  "checklist": {
+    "A12": "PASS",
+    "A13": "PASS",
+    "A14": "PASS",
+    "D12": "PASS"
+  }
+}

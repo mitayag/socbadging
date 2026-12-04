@@ -3,6 +3,7 @@ import { randomUUID, createHash } from "node:crypto";
 
 import { hash, verify } from "argon2";
 
+import { POST as login } from "@/app/api/auth/login/route";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
@@ -22,6 +23,7 @@ let chair: Actor;
 let standard: Actor;
 let target: Actor;
 let outsider: Actor;
+let expiring: Actor;
 let targetDeptId = "";
 let outsiderDeptId = "";
 const userIds: string[] = [];
@@ -81,6 +83,7 @@ beforeAll(async () => {
   admin = await user("admin", "ADMIN");
   target = await user("target", "FACULTY", dept.id);
   outsider = await user("outsider", "FACULTY", other.id);
+  expiring = await user("expiring", "FACULTY", dept.id);
   chair = await user("chair", "FACULTY", dept.id);
   standard = await user("standard", "FACULTY", dept.id);
   const chairRole = await roleWith([
@@ -92,6 +95,17 @@ beforeAll(async () => {
     data: {
       userId: chair.id,
       roleId: chairRole.id,
+      scope: "DEPARTMENT",
+      departmentId: dept.id,
+    },
+  });
+  const programCoordinatorRole = await prisma.facultyRole.findUniqueOrThrow({
+    where: { slug: "program-coordinator" },
+  });
+  await prisma.facultyRoleAssignment.create({
+    data: {
+      userId: chair.id,
+      roleId: programCoordinatorRole.id,
       scope: "DEPARTMENT",
       departmentId: dept.id,
     },
@@ -144,7 +158,12 @@ describe("FR-S8-010 faculty lifecycle", () => {
     expect(history.map((item) => item.action)).toEqual(["REACTIVATED", "SUSPENDED"]);
   });
 
-  it("enforces department scope, denial and protected-account rules", async () => {
+  it("enforces Program Coordinator scope, explicit account grants and protected-account rules", async () => {
+    expect(
+      await prisma.facultyRoleAssignment.findFirst({
+        where: { userId: chair.id, role: { slug: "program-coordinator" } },
+      }),
+    ).not.toBeNull();
     await expect(
       suspendFaculty(standard, target.id, { reason: "Unauthorized suspension" }),
     ).rejects.toThrow(/scope|permission/i);
@@ -199,6 +218,53 @@ describe("FR-S8-010 faculty lifecycle", () => {
     await expect(activateFacultyAccount(raw, "Another-Password!2026")).rejects.toThrow(
       /invalid|expired|used/i,
     );
+  });
+
+  it("denies login before suspension expiry and restores the account after expiry", async () => {
+    const rateLimitStartedAt = new Date(Date.now() - 1000);
+    const passwordHash = (await prisma.user.findUniqueOrThrow({ where: { id: expiring.id } }))
+      .passwordHash;
+    const appUrl = process.env.APP_URL ?? "http://localhost:3000";
+    const attemptLogin = () =>
+      login(
+        new Request(`${appUrl}/api/auth/login`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: new URL(appUrl).origin },
+          body: JSON.stringify({
+            email: expiring.email,
+            password: "Original-Password!2026",
+            portal: "staff",
+          }),
+        }),
+      );
+
+    try {
+      const suspension = await suspendFaculty(admin, expiring.id, {
+        reason: "Time-limited suspension integration test",
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+      expect((await attemptLogin()).status).toBe(401);
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: expiring.id } })).status).toBe(
+        "SUSPENDED",
+      );
+      expect(await prisma.session.count({ where: { userId: expiring.id } })).toBe(0);
+
+      await prisma.facultySuspensionHistory.update({
+        where: { id: suspension.id },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+      const response = await attemptLogin();
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ ok: true, redirectTo: "/dashboard" });
+      const restored = await prisma.user.findUniqueOrThrow({ where: { id: expiring.id } });
+      expect(restored.status).toBe("ACTIVE");
+      expect(restored.passwordHash).toBe(passwordHash);
+      expect(await prisma.session.count({ where: { userId: expiring.id } })).toBe(1);
+    } finally {
+      await prisma.rateLimitBucket.deleteMany({
+        where: { policy: "login", createdAt: { gte: rateLimitStartedAt } },
+      });
+    }
   });
 });
 
