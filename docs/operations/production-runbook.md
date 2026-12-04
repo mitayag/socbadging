@@ -33,9 +33,10 @@ Production Compose reference:
 - `notifications.status: unknown`: no worker heartbeat exists, usually because the notification
   worker is disabled or has not started.
 - `backupAgent.status`: the host agent is `ready`, reachable but `not_ready`, `misconfigured`,
-  `unavailable`, or `unconfigured`. This is operational information only and never includes the
-  agent URL or token. An isolated agent outage does not change web `readiness`; the Administrator
-  `/backups` page provides the safe readiness detail.
+  `unavailable`, or `unconfigured`. A non-agent response such as a 404 from the wrong service is
+  `misconfigured`, not a genuine not-ready agent. This is operational information only and never
+  includes the agent URL or token. An isolated agent outage does not change web `readiness`; the
+  Administrator `/backups` page provides the safe readiness detail, including the off-site check.
 
 The worker container’s health check confirms its process remains alive; `/api/health` confirms the
 database-persisted worker heartbeat and mail state.
@@ -63,10 +64,21 @@ SMTP; inspect the Administrator notification dashboard for retryable and termina
 - SMTP outage: keep web online, correct provider configuration, restart worker, and use audited
   Administrator retry controls for terminal failures.
 - Media loss: restore the database and matching media archive from the same verified backup set.
+- Off-site replication unavailable or insufficient capacity: keep the verified local encrypted
+  artifact, correct the approved destination mount/ownership/mode/capacity or systemd writable-path
+  drop-in, then retry replication. Do not report replication success until the destination SHA-256 is
+  verified. Never broaden the destination to a parent path or expose it to web/worker containers.
+- Off-site restoration: use only the agent's authenticated off-site drill against a confirmed
+  disposable project. Compare synthetic password hashes, credential/signature hashes, public IDs, and
+  media checksums. Do not restore an off-site copy directly over production.
+- Legacy CBC archive: follow `docs/operations/legacy-backup-recovery.md`. Preserve the original,
+  require trusted provenance, validate in quarantine, convert to GCM, verify, and restore only into a
+  disposable target. CBC is unauthenticated and is not equivalent to GCM.
 
 Follow the separate backup/restore runbook for every drill. Record recovery point, recovery time,
-row/checksum comparisons, public credential resolution, and media verification. Back up the signing
-key separately with `scripts/backup-signing-key.sh`; never include it in the DB/media backup set.
+row/checksum comparisons, public credential resolution, media verification, destination checksum,
+and off-site replication timestamps. Back up the signing key separately with
+`scripts/backup-signing-key.sh`; never include it in the DB/media backup set.
 
 ## Scaling and known boundaries
 

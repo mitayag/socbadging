@@ -51,6 +51,22 @@ describe("backup agent client", () => {
     });
   });
 
+  it("reports an unexpected health response as misconfigured instead of not-ready", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "Not found" }), { status: 404 }),
+    );
+    await expect(getBackupAgentReadiness(environment)).resolves.toEqual({
+      status: "misconfigured",
+      reachable: true,
+    });
+
+    fetchMock.mockResolvedValueOnce(new Response("not-json", { status: 200 }));
+    await expect(getBackupAgentReadiness(environment)).resolves.toEqual({
+      status: "misconfigured",
+      reachable: true,
+    });
+  });
+
   it("reports an unreachable agent without exposing configuration", async () => {
     fetchMock.mockRejectedValue(new Error("connection refused with secret token"));
     const health = await getBackupAgentReadiness(environment);

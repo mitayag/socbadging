@@ -73,15 +73,18 @@ export async function getBackupAgentReadiness(
   }
   const body = (await response.json().catch(() => null)) as
     (Partial<BackupAgentReadiness> & { readiness?: string }) | null;
-  if (response.ok && body?.status === "ready") {
+  if (!body || (body.status !== "ready" && body.status !== "not_ready")) {
+    return { status: "misconfigured", reachable: true };
+  }
+  if (response.ok && body.status === "ready") {
     return { status: "ready", reachable: true, ...(body.checks ? { checks: body.checks } : {}) };
   }
-  if (response.status === 503 && body?.status === "not_ready") {
+  if (!response.ok && body.status === "not_ready") {
     return {
       status: "not_ready",
       reachable: true,
       ...(body.checks ? { checks: body.checks } : {}),
     };
   }
-  return { status: "not_ready", reachable: true };
+  return { status: "misconfigured", reachable: true };
 }

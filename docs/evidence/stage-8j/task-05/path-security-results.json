@@ -1,0 +1,9 @@
+{
+  "authorizedDestination": "ready",
+  "traversal": "OFFSITE_PATH_TRAVERSAL",
+  "symlink": "OFFSITE_SYMLINK",
+  "permissions": "OFFSITE_PERMISSIONS",
+  "overlap": "OFFSITE_OVERLAPS_BACKUP_ROOT",
+  "missing": "OFFSITE_UNAVAILABLE",
+  "insufficientCapacity": "OFFSITE_INSUFFICIENT_STORAGE"
+}

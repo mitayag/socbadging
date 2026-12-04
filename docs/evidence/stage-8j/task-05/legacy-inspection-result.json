@@ -1,0 +1,9 @@
+{
+  "format": "legacy-openssl-aes-256-cbc-pbkdf2-600000",
+  "sourceArtifactName": "legacy-task05.enc",
+  "sourceSha256": "87c15bced4fa88b59eac180d2339f881df9d77bdd7842b29e058f5429dbbd8a3",
+  "sizeBytes": 17456,
+  "trusted": true,
+  "approvalReference": "TASK05-SYNTHETIC-APPROVAL",
+  "encryption": "unauthenticated-aes-256-cbc"
+}

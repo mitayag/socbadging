@@ -94,11 +94,10 @@ function dedupeBase(
   cooldownMinutes: number,
 ): string {
   const base = `backup:${eventType}:${scope}`;
-  if (
-    eventType === "VERIFICATION_FAILED" ||
-    eventType === "OFFSITE_REPLICATION_FAILED" ||
-    eventType === "INSUFFICIENT_STORAGE"
-  ) {
+  if (eventType === "OFFSITE_REPLICATION_FAILED") {
+    return `backup:${eventType}:${cooldownBucket(now, cooldownMinutes)}`;
+  }
+  if (eventType === "VERIFICATION_FAILED" || eventType === "INSUFFICIENT_STORAGE") {
     return `${base}:${cooldownBucket(now, cooldownMinutes)}`;
   }
   return base;

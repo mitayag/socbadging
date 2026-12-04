@@ -88,8 +88,15 @@ export async function processBackupSchedule(db: PrismaClient, now = new Date()) 
           artifactName: string;
           checksumSha256: string;
           sizeBytes: number;
-          offsiteReplicationFailed?: boolean;
+          offsiteReplication?: {
+            status: "replicated" | "already_replicated" | "failed" | "not_configured";
+            checksumSha256?: string;
+            replicatedAt?: string;
+            failureCode?: string;
+            failureReason?: string;
+          };
         };
+        const offsite = result.offsiteReplication ?? { status: "not_configured" as const };
         await db.$transaction(async (tx) => {
           await tx.backupJob.update({
             where: { id: job.id },
@@ -107,24 +114,58 @@ export async function processBackupSchedule(db: PrismaClient, now = new Date()) 
               action: "backup.scheduled",
               entityType: "BackupJob",
               entityId: job.id,
-              contextJson: { artifactName: result.artifactName },
+              contextJson: {
+                artifactName: result.artifactName,
+                offsiteStatus: offsite.status,
+              },
             },
           });
-          if (result.offsiteReplicationFailed) {
+          if (offsite.status === "replicated" || offsite.status === "already_replicated") {
+            await tx.auditLog.create({
+              data: {
+                actorUserId: schedule.updatedByUserId!,
+                action: "backup.offsite_replicated",
+                entityType: "BackupJob",
+                entityId: job.id,
+                contextJson: {
+                  status: offsite.status,
+                  checksum: offsite.checksumSha256 ?? null,
+                  replicatedAt: offsite.replicatedAt ?? null,
+                },
+              },
+            });
+          }
+          if (offsite.status === "failed") {
             await tx.auditLog.create({
               data: {
                 actorUserId: schedule.updatedByUserId!,
                 action: "backup.offsite_replication_failed",
                 entityType: "BackupJob",
                 entityId: job.id,
+                contextJson: {
+                  failureCode: offsite.failureCode ?? "OFFSITE_REPLICATION_FAILED",
+                  failureReason: offsite.failureReason ?? "Off-site replication did not complete.",
+                },
               },
             });
           }
         });
         await queueSafely(db, schedule.updatedByUserId, [
           { eventType: "BACKUP_SUCCEEDED", backupJobId: job.id },
-          ...(result.offsiteReplicationFailed
-            ? [{ eventType: "OFFSITE_REPLICATION_FAILED" as const, backupJobId: job.id }]
+          ...(offsite.status === "failed"
+            ? [
+                {
+                  eventType: "OFFSITE_REPLICATION_FAILED" as const,
+                  backupJobId: job.id,
+                  failureReason:
+                    offsite.failureReason ??
+                    "The off-site replication copy could not be confirmed.",
+                  recommendedAction:
+                    offsite.failureCode === "OFFSITE_INSUFFICIENT_STORAGE"
+                      ? "Free or expand off-site storage capacity, then retry off-site replication. The local encrypted backup remains available."
+                      : "Check the approved off-site destination, permissions, capacity, and agent logs. The local encrypted backup remains available.",
+                },
+              ]
             : []),
         ]);
       } catch (error) {

@@ -18,5 +18,12 @@
     "sourceMap": false,
     "incremental": false
   },
-  "include": ["scripts/backup-agent.ts", "scripts/backup-agent-core.ts"]
+  "include": [
+    "scripts/backup-agent.ts",
+    "scripts/backup-agent-core.ts",
+    "scripts/backup-archive.ts",
+    "scripts/backup-crypto.ts",
+    "scripts/backup-offsite.ts",
+    "scripts/legacy-backup-convert.ts"
+  ]
 }

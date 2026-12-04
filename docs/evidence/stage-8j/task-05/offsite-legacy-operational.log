@@ -1,0 +1,85 @@
+
+> hau-soc-badging-system@0.5.0-rc.1 build:backup-agent
+> tsc -p tsconfig.backup-agent.json && node --check dist/backup-agent/backup-agent.js
+
+time="2026-12-04T22:36:37+08:00" level=warning msg="The \"TEST_DATABASE_URL\" variable is not set. Defaulting to a blank string."
+ Image hau_task05_backup-migrate Building
+ Image hau_task05_backup-migrate Built
+ Network hau_task05_backup_default Creating
+ Volume hau_task05_backup_mariadb_data Creating
+ Volume hau_task05_backup_media_data Creating
+ Volume hau_task05_backup_mariadb_data Creating
+ Volume hau_task05_backup_media_data Creating
+ Network hau_task05_backup_default Creating
+ Volume hau_task05_backup_media_data Created
+ Volume hau_task05_backup_media_data Created
+ Volume hau_task05_backup_mariadb_data Created
+ Volume hau_task05_backup_mariadb_data Created
+ Network hau_task05_backup_default Created
+ Network hau_task05_backup_default Created
+ Container hau_task05_backup-media-init-1 Creating
+ Container hau_task05_backup-db-1 Creating
+ Container hau_task05_backup-media-init-1 Created
+ Container hau_task05_backup-db-1 Created
+ Container hau_task05_backup-migrate-1 Creating
+ Container hau_task05_backup-migrate-1 Created
+ Container hau_task05_backup-media-init-1 Starting
+ Container hau_task05_backup-db-1 Starting
+ Container hau_task05_backup-db-1 Started
+ Container hau_task05_backup-db-1 Waiting
+ Container hau_task05_backup-media-init-1 Started
+ Container hau_task05_backup-db-1 Healthy
+ Container hau_task05_backup-migrate-1 Starting
+ Container hau_task05_backup-migrate-1 Started
+time="2026-12-04T22:37:05+08:00" level=warning msg="The \"TEST_DATABASE_URL\" variable is not set. Defaulting to a blank string."
+ Image hau_task05_drill-migrate Building
+ Image hau_task05_drill-migrate Built
+ Volume hau_task05_drill_media_data Creating
+ Network hau_task05_drill_default Creating
+ Volume hau_task05_drill_media_data Creating
+ Network hau_task05_drill_default Creating
+ Volume hau_task05_drill_mariadb_data Creating
+ Volume hau_task05_drill_mariadb_data Creating
+ Volume hau_task05_drill_mariadb_data Created
+ Volume hau_task05_drill_mariadb_data Created
+ Volume hau_task05_drill_media_data Created
+ Volume hau_task05_drill_media_data Created
+ Network hau_task05_drill_default Created
+ Network hau_task05_drill_default Created
+ Container hau_task05_drill-db-1 Creating
+ Container hau_task05_drill-media-init-1 Creating
+ Container hau_task05_drill-media-init-1 Created
+ Container hau_task05_drill-db-1 Created
+ Container hau_task05_drill-migrate-1 Creating
+ Container hau_task05_drill-migrate-1 Created
+ Container hau_task05_drill-db-1 Starting
+ Container hau_task05_drill-media-init-1 Starting
+ Container hau_task05_drill-media-init-1 Started
+ Container hau_task05_drill-db-1 Started
+ Container hau_task05_drill-db-1 Waiting
+ Container hau_task05_drill-db-1 Healthy
+ Container hau_task05_drill-migrate-1 Starting
+ Container hau_task05_drill-migrate-1 Started
+PASS: authorized destination ready; traversal, symlink, permissions, overlap, missing, and capacity failures reported safely
+PASS: encrypted replication checksum, permissions, metadata, and source verification
+PASS: protected recovery point rejection, safe retry, and interrupted-partial cleanup
+PASS: actual restoration from the off-site copy preserved database, credential, signature, public ID, and media hashes without email replay
+Backup created at /var/folders/k6/5ffmvl_12cd1s26n2cmyfqzr0000gn/T/tmp.KJpxoloi9I/legacy-payload/backup-legacy-task05
+PASS: legacy inspection, controlled CBC-to-GCM conversion, original preservation, and GCM verification
+PASS: wrong passphrase, untrusted provenance, size limit, and malformed legacy archive rejected
+PASS: unsafe legacy archived symlink rejected
+
+> hau-soc-badging-system@0.5.0-rc.1 test:integration
+> vitest run --config vitest.integration.config.ts src/modules/backup/services/backup-offsite-operational.integration.test.ts
+
+
+ RUN  v4.1.12 /Users/marlontayag/Desktop/SOC Badging System
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  22:37:37
+   Duration  8.35s (transform 75ms, setup 12ms, import 282ms, tests 7.92s, environment 0ms)
+
+PASS: integrated readiness and Mailpit off-site/drill notification scenarios
+ALL TASK 05 OPERATIONAL TESTS PASSED

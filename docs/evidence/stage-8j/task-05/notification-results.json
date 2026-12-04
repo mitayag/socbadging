@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-04T14:37:46.031Z",
+  "readiness": {
+    "healthy": "ready",
+    "unavailable": "unavailable"
+  },
+  "offsiteFailureNotificationCount": 1,
+  "totalDeliveredMessages": 8,
+  "successfulBackupMessages": 4,
+  "offsiteUnavailableDelivered": true,
+  "insufficientOffsiteStorageDelivered": true,
+  "drillPassedDelivered": true,
+  "drillFailedDelivered": true
+}

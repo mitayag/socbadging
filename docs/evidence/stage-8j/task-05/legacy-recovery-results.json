@@ -1,0 +1,14 @@
+{
+  "format": "legacy-openssl-aes-256-cbc-pbkdf2-600000",
+  "inspectionPassed": true,
+  "controlledConversion": "passed",
+  "convertedFormat": "AES-256-GCM",
+  "convertedVerification": "passed",
+  "originalArtifactPreserved": true,
+  "wrongPassphraseRejected": true,
+  "untrustedProvenanceRejected": true,
+  "sizeLimitEnforced": true,
+  "malformedArchiveRejected": true,
+  "unsafeSymlinkEntryRejected": true,
+  "temporaryPlaintextRetained": false
+}

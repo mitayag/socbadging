@@ -1,0 +1,13 @@
+{
+  "format": "hau-soc-legacy-conversion-v1",
+  "convertedArtifactName": "legacy-converted-task05.enc",
+  "convertedChecksumSha256": "0b4301f2ab0085876b1fd539d8f703bd77eb435d4e3424f7a672ed2c60dc4aac",
+  "sourceArtifactName": "legacy-task05.enc",
+  "sourceChecksumSha256": "87c15bced4fa88b59eac180d2339f881df9d77bdd7842b29e058f5429dbbd8a3",
+  "sourceFormat": "legacy-openssl-aes-256-cbc-pbkdf2-600000",
+  "payloadManifestSha256": "923edd7e7cc70710a10dd62998221119c45aa6aa5260c85c6180277d5a6d6413",
+  "approvalReference": "TASK05-SYNTHETIC-APPROVAL",
+  "convertedAt": "2026-12-04T14:37:35.941Z",
+  "encryption": "AES-256-GCM with scrypt-derived key",
+  "verification": "decrypt-and-payload-checksum-match"
+}

@@ -1,0 +1,102 @@
+{
+  "task": "TASK 05 - Off-site backup security and legacy backup recovery",
+  "baselineCommit": "86f2d63",
+  "classification": "TASK 05 PASSED",
+  "generatedAt": "2026-12-04T14:34:00.000Z",
+  "migrations": {
+    "localAndTest": 39,
+    "production": 22,
+    "schemaChanged": false
+  },
+  "tests": {
+    "unitFiles": 6,
+    "unitTests": 29,
+    "integrationFiles": 3,
+    "integrationTests": 34,
+    "operationalGroups": 7,
+    "mailpitMessagesDelivered": 8
+  },
+  "builds": {
+    "backupAgent": "passed",
+    "productionApplication": "passed"
+  },
+  "offsiteDestinationSecurity": {
+    "authorizedDestinationReady": true,
+    "traversalRejected": "OFFSITE_PATH_TRAVERSAL",
+    "symlinkRejected": "OFFSITE_SYMLINK",
+    "permissionFailure": "OFFSITE_PERMISSIONS",
+    "overlapRejected": "OFFSITE_OVERLAPS_BACKUP_ROOT",
+    "missingDestination": "OFFSITE_UNAVAILABLE",
+    "insufficientCapacity": "OFFSITE_INSUFFICIENT_STORAGE"
+  },
+  "replication": {
+    "status": "replicated",
+    "sourceChecksum": "760de394aef83571c30777bf59b9903a4db788ebcf62aaa7124fcc4ce2253c4f",
+    "destinationChecksumMatched": true,
+    "destinationMode": "0600",
+    "metadataRecorded": true,
+    "overwriteRejected": true,
+    "safeRetry": "already_replicated",
+    "interruptedPartialCleaned": true
+  },
+  "offsiteRestoration": {
+    "restored": true,
+    "source": "offsite",
+    "passwordHashMatch": true,
+    "credentialPayloadHashMatch": true,
+    "credentialSignatureMatch": true,
+    "publicIdMatch": true,
+    "artworkChecksumMatch": true,
+    "historicalEmailReplay": false
+  },
+  "legacyRecovery": {
+    "format": "legacy-openssl-aes-256-cbc-pbkdf2-600000",
+    "controlledConversion": "passed",
+    "convertedFormat": "AES-256-GCM",
+    "convertedVerification": "passed",
+    "originalArtifactPreserved": true,
+    "wrongPassphraseRejected": true,
+    "untrustedProvenanceRejected": true,
+    "malformedArchiveRejected": true,
+    "sizeLimitEnforced": true,
+    "unsafeSymlinkEntryRejected": true,
+    "temporaryPlaintextRetained": false
+  },
+  "readiness": {
+    "healthy": {
+      "agentStatus": "ready",
+      "reachable": true,
+      "offsite": "ready"
+    },
+    "unavailable": {
+      "backupAgentStatus": "unavailable",
+      "reachable": false
+    },
+    "recovered": {
+      "backupAgentStatus": "ready",
+      "reachable": true
+    }
+  },
+  "notifications": {
+    "offsiteUnavailableDelivered": true,
+    "insufficientOffsiteStorageDelivered": true,
+    "restoreDrillPassedDelivered": true,
+    "restoreDrillFailedDelivered": true,
+    "repeatedOffsiteFailureNotificationsSuppressed": true,
+    "externalEmailSent": false
+  },
+  "localApplicationHealth": {
+    "webReadiness": "ready",
+    "database": "ready",
+    "signer": "ready",
+    "workerHeartbeat": "stale",
+    "backupAgentReadyEvidenceCaptured": true
+  },
+  "remainingProductionRequirements": [
+    "Approve and mount the institutional off-site destination.",
+    "Add a reviewed systemd ReadWritePaths drop-in for only that destination.",
+    "Verify production ownership, permissions, capacity reserve, firewall, and custody.",
+    "Validate real legacy provenance and integrity evidence under operator authorization.",
+    "Keep automatic scheduling disabled until production approval."
+  ]
+}

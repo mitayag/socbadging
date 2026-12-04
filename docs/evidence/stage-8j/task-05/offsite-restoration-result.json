@@ -1,0 +1,16 @@
+{
+  "restored": true,
+  "source": "offsite",
+  "artifactName": "backup-2026-12-04T14-37-28-093Z-1181e46d.enc",
+  "checksumSha256": "4c2581ad03d6c1cfe9d44db9e9af4304ba528a79f0f37896f38a1e6f11462de0",
+  "passwordHashMatch": true,
+  "credentialPayloadHashMatch": true,
+  "credentialSignatureMatch": true,
+  "publicIdMatch": true,
+  "artworkChecksumMatch": true,
+  "sourcePasswordHash": "c0512f9ddcfdf5298c9dc0c39dcf5d28b158948d47d739bd84678478a145682d",
+  "sourceCredentialHash": "83cd53e44db0ab24b5c82a67944a815bdad63d84673a8bf2220a216931421011",
+  "sourceSignature": "zTask05SyntheticSignature",
+  "sourcePublicId": "task05-public-credential-id",
+  "sourceMediaHash": "e01444fad5ef89795a7f47078b781bb512e24123b4f34f6f0bd37af2a916be67"
+}

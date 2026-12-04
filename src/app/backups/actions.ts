@@ -69,7 +69,11 @@ export async function drillBackupAction(formData: FormData) {
   let error = "";
   try {
     if (!actor) throw new Error("You are not authorized.");
-    await runRestoreDrill(actor, String(formData.get("jobId") ?? ""));
+    await runRestoreDrill(
+      actor,
+      String(formData.get("jobId") ?? ""),
+      formData.get("source") === "offsite" ? "offsite" : "local",
+    );
   } catch (cause) {
     error = message(cause, "Restore drill failed.");
   }
@@ -111,7 +115,6 @@ export async function scheduleBackupAction(formData: FormData) {
       enabled: formData.get("enabled") === "on",
       intervalHours: Number(formData.get("intervalHours") ?? 24),
       retentionDays: Number(formData.get("retentionDays") ?? 30),
-      offsitePath: String(formData.get("offsitePath") ?? ""),
     });
   } catch (cause) {
     error = message(cause, "Unable to update backup schedule.");

@@ -1,20 +1,12 @@
-import {
-  createCipheriv,
-  createDecipheriv,
-  createHash,
-  randomBytes,
-  randomUUID,
-  scryptSync,
-} from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { constants as fsConstants, createReadStream } from "node:fs";
 import {
   access,
-  copyFile,
+  lstat,
   mkdir,
   mkdtemp,
   readFile,
-  readdir,
   rename,
   rm,
   stat,
@@ -27,6 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 
+import { extractAndVerifyBackupArchive, type ArchiveLimits } from "./backup-archive.js";
 import {
   assertBackupProjectName,
   backupAgentPort,
@@ -34,6 +27,15 @@ import {
   backupArtifactPattern,
   isBackupAgentAuthorized,
 } from "./backup-agent-core.js";
+import { decryptGcm, encryptGcm } from "./backup-crypto.js";
+import {
+  OffsiteError,
+  readOffsiteArtifact,
+  replicateOffsiteArtifact,
+  resolveOffsiteDestination,
+  verifyOffsiteHealth,
+  type OffsiteReplicationResult,
+} from "./backup-offsite.js";
 
 const exec = promisify(execFile);
 const root = resolve(process.env.BACKUP_ROOT ?? "/tmp/hau-soc-backups");
@@ -49,10 +51,25 @@ const minimumFreeBytes = backupAgentPositiveInteger(
   process.env.BACKUP_MIN_FREE_BYTES,
   1024 * 1024 * 1024,
 );
+const minimumOffsiteFreeBytes = backupAgentPositiveInteger(
+  process.env.BACKUP_OFFSITE_MIN_FREE_BYTES,
+  minimumFreeBytes,
+);
 const requestTimeoutMs = backupAgentPositiveInteger(
   process.env.BACKUP_AGENT_REQUEST_TIMEOUT_MS,
   15 * 60 * 1000,
 );
+const archiveLimits: ArchiveLimits = {
+  maxArchiveBytes: backupAgentPositiveInteger(
+    process.env.BACKUP_MAX_ARCHIVE_BYTES,
+    512 * 1024 * 1024,
+  ),
+  maxExtractedBytes: backupAgentPositiveInteger(
+    process.env.BACKUP_MAX_EXTRACTED_BYTES,
+    2 * 1024 * 1024 * 1024,
+  ),
+  maxMediaEntries: backupAgentPositiveInteger(process.env.BACKUP_MAX_MEDIA_ENTRIES, 100_000),
+};
 
 function configurationError(message: string): never {
   throw new Error(`Backup agent configuration error: ${message}`);
@@ -78,9 +95,6 @@ if (!isIP(host)) configurationError("BACKUP_AGENT_HOST must be a literal IPv4 or
 assertBackupProjectName(project, "BACKUP_PROJECT");
 assertBackupProjectName(drillProject, "BACKUP_DRILL_PROJECT");
 if (!passphraseFile) configurationError("BACKUP_PASSPHRASE_FILE is required");
-if (offsiteDirectory && !offsiteDirectory.startsWith("/")) {
-  configurationError("BACKUP_OFFSITE_DIR must be an absolute path when configured");
-}
 try {
   if (!(await readFile(passphraseFile, "utf8")).trim()) {
     configurationError("the backup encryption passphrase is empty");
@@ -111,33 +125,28 @@ async function checksum(path: string) {
   return hash.digest("hex");
 }
 
-const gcmMagic = Buffer.from("S8JGCM1\n");
+async function readPassphrase() {
+  return (await readFile(passphraseFile, "utf8")).trim();
+}
 
 async function encryptFile(data: Buffer) {
-  const salt = randomBytes(16);
-  const iv = randomBytes(12);
-  const key = scryptSync((await readFile(passphraseFile, "utf8")).trim(), salt, 32);
-  const cipher = createCipheriv("aes-256-gcm", key, iv);
-  const ciphertext = Buffer.concat([cipher.update(data), cipher.final()]);
-  return Buffer.concat([gcmMagic, salt, iv, cipher.getAuthTag(), ciphertext]);
+  return encryptGcm(data, await readPassphrase());
 }
 
 async function decryptFile(path: string) {
-  const data = await readFile(path);
-  if (data.subarray(0, gcmMagic.length).equals(gcmMagic)) {
-    const salt = data.subarray(8, 24);
-    const iv = data.subarray(24, 36);
-    const tag = data.subarray(36, 52);
-    const ciphertext = data.subarray(52);
-    const key = scryptSync((await readFile(passphraseFile, "utf8")).trim(), salt, 32);
-    const decipher = createDecipheriv("aes-256-gcm", key, iv);
-    decipher.setAuthTag(tag);
-    return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
-  }
-  throw new Error("Unsupported or unauthenticated backup format");
+  return decryptGcm(await readFile(path), await readPassphrase());
+}
+
+async function safeArtifactPath(name: string) {
+  if (!backupArtifactPattern.test(name)) throw new Error("Invalid artifact name");
+  const path = join(root, name);
+  const info = await lstat(path);
+  if (info.isSymbolicLink() || !info.isFile()) throw new Error("Invalid artifact name");
+  return path;
 }
 
 let backupRunning = false;
+const offsiteRunning = new Set<string>();
 
 async function assertCapacity() {
   const fs = await statfs(root);
@@ -173,19 +182,39 @@ async function manualBackup() {
     await writeEncryptedArtifact(artifact, archive);
     const info = await stat(artifact);
     const hash = await checksum(artifact);
-    let offsiteReplicationFailed = false;
+    let offsiteReplication:
+      | OffsiteReplicationResult
+      | { status: "not_configured" }
+      | { status: "failed"; failureCode: string; failureReason: string } = {
+      status: "not_configured",
+    };
     if (offsiteDirectory) {
       try {
-        await copyFile(artifact, join(offsiteDirectory, `backup-${id}.enc`));
-      } catch {
-        offsiteReplicationFailed = true;
+        const destination = await resolveOffsiteDestination(offsiteDirectory, root);
+        if (!destination) throw new Error("Off-site destination is unavailable");
+        offsiteReplication = await replicateOffsiteArtifact({
+          sourcePath: artifact,
+          artifactName: `backup-${id}.enc`,
+          destination,
+          minimumFreeBytes: minimumOffsiteFreeBytes,
+        });
+      } catch (error) {
+        offsiteReplication = {
+          status: "failed",
+          failureCode: error instanceof OffsiteError ? error.code : "OFFSITE_REPLICATION_FAILED",
+          failureReason:
+            error instanceof OffsiteError
+              ? error.publicMessage
+              : "Off-site replication did not complete safely",
+        };
       }
     }
     return {
       artifactName: `backup-${id}.enc`,
       checksumSha256: hash,
       sizeBytes: info.size,
-      offsiteReplicationFailed,
+      offsiteReplication,
+      offsiteReplicationFailed: offsiteReplication.status === "failed",
     };
   } finally {
     backupRunning = false;
@@ -195,39 +224,42 @@ async function manualBackup() {
   }
 }
 
-async function verifyArtifact(name: string) {
-  if (!backupArtifactPattern.test(name)) throw new Error("Invalid artifact name");
-  const artifact = join(root, name);
+async function verifyArtifactPath(artifactPath: string) {
   const temp = await mkdtemp(join(tmpdir(), "s8fr011-verify-"));
   try {
     const archive = join(temp, "backup.tar.gz");
-    await writeFile(archive, await decryptFile(artifact), { mode: 0o600 });
-    await exec("tar", ["-xzf", archive, "-C", temp], { timeout: requestTimeoutMs });
-    const tempItems = await readdir(temp);
-    const dir = tempItems.find((item) => item.startsWith("backup-") && !item.endsWith(".tar.gz"));
-    if (!dir) throw new Error("Backup payload missing");
-    await exec("sh", ["scripts/verify-backup.sh", "--input", join(temp, dir)], {
-      timeout: requestTimeoutMs,
+    await writeFile(archive, await decryptFile(artifactPath), { mode: 0o600 });
+    const extracted = await extractAndVerifyBackupArchive({
+      archivePath: archive,
+      workspace: temp,
+      verifyScript: "scripts/verify-backup.sh",
+      limits: archiveLimits,
     });
-    return { verified: true, checksumSha256: await checksum(artifact) };
+    return {
+      verified: true,
+      checksumSha256: await checksum(artifactPath),
+      payloadName: extracted.payloadName,
+      mediaEntries: extracted.mediaEntries,
+    };
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
 }
 
-async function restoreDrill(name: string) {
-  if (!backupArtifactPattern.test(name)) throw new Error("Invalid artifact name");
+async function verifyArtifact(name: string) {
+  return verifyArtifactPath(await safeArtifactPath(name));
+}
+
+async function restoreDrillPath(artifactPath: string, source: "local" | "offsite") {
   const temp = await mkdtemp(join(tmpdir(), "s8fr011-drill-"));
   try {
     const archive = join(temp, "backup.tar.gz");
-    await writeFile(archive, await decryptFile(join(root, name)), { mode: 0o600 });
-    await exec("tar", ["-xzf", archive, "-C", temp], { timeout: requestTimeoutMs });
-    const items = await readdir(temp);
-    const dir = items.find((item) => item.startsWith("backup-") && !item.endsWith(".tar.gz"));
-    if (!dir) throw new Error("Backup payload missing");
-    const input = join(temp, dir);
-    await exec("sh", ["scripts/verify-backup.sh", "--input", input], {
-      timeout: requestTimeoutMs,
+    await writeFile(archive, await decryptFile(artifactPath), { mode: 0o600 });
+    const extracted = await extractAndVerifyBackupArchive({
+      archivePath: archive,
+      workspace: temp,
+      verifyScript: "scripts/verify-backup.sh",
+      limits: archiveLimits,
     });
     await exec(
       "sh",
@@ -236,16 +268,26 @@ async function restoreDrill(name: string) {
         "--project",
         drillProject,
         "--input",
-        input,
+        extracted.payloadDir,
         "--confirm-disposable",
         drillProject,
       ],
       { timeout: requestTimeoutMs },
     );
-    return { restored: true, project: drillProject };
+    return {
+      restored: true,
+      project: drillProject,
+      source,
+      checksumSha256: await checksum(artifactPath),
+      mediaEntries: extracted.mediaEntries,
+    };
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
+}
+
+async function restoreDrill(name: string) {
+  return restoreDrillPath(await safeArtifactPath(name), "local");
 }
 
 async function signingKeyBackup() {
@@ -301,9 +343,11 @@ async function checkStorage() {
 
 async function checkOffsite() {
   if (!offsiteDirectory) return "not_configured" as const;
-  const info = await stat(offsiteDirectory);
-  if (!info.isDirectory()) throw new Error("Off-site destination is not a directory");
-  await access(offsiteDirectory, fsConstants.R_OK | fsConstants.W_OK);
+  await verifyOffsiteHealth({
+    configured: offsiteDirectory,
+    backupRoot: root,
+    minimumFreeBytes: minimumOffsiteFreeBytes,
+  });
   return "ready" as const;
 }
 
@@ -315,8 +359,9 @@ async function readiness() {
     offsite: "ready" as "ready" | "failed" | "not_configured",
   };
   const failures: string[] = [];
+  let offsiteFailureCode: string | null = null;
   try {
-    if (!(await readFile(passphraseFile, "utf8")).trim()) throw new Error("Missing passphrase");
+    if (!(await readPassphrase())) throw new Error("Missing passphrase");
   } catch {
     checks.configuration = "failed";
     failures.push("CONFIGURATION_UNAVAILABLE");
@@ -339,8 +384,10 @@ async function readiness() {
   }
   try {
     checks.offsite = await checkOffsite();
-  } catch {
+  } catch (error) {
     checks.offsite = "failed";
+    offsiteFailureCode =
+      error instanceof OffsiteError ? error.code : "OFFSITE_DESTINATION_UNAVAILABLE";
     failures.push("OFFSITE_DESTINATION_UNAVAILABLE");
   }
   const ready = failures.length === 0;
@@ -351,14 +398,31 @@ async function readiness() {
       readiness: ready ? "ready" : "not_ready",
       checks,
       failures,
+      ...(offsiteFailureCode ? { offsiteFailureCode } : {}),
     },
   };
 }
 
 function safeOperationError(error: unknown): string {
+  if (error instanceof OffsiteError) return error.publicMessage;
   const code = (error as { code?: unknown } | null)?.code;
   if (code === "EEXIST") return "Backup artifact already exists";
   const message = error instanceof Error ? error.message : "";
+  if (message.includes("Off-site replication is not configured")) {
+    return "Off-site replication is not configured";
+  }
+  if (message.includes("Off-site replication is already running")) {
+    return "Off-site replication is already running";
+  }
+  if (
+    message.includes("Unsafe archive entry") ||
+    message.includes("Unexpected archive entry") ||
+    message.includes("Backup payload") ||
+    message.includes("Media archive") ||
+    message.includes("Backup archive")
+  ) {
+    return "Backup archive validation failed";
+  }
   if (message.includes("Another backup is already running")) {
     return "Another backup is already running";
   }
@@ -374,6 +438,39 @@ function safeOperationError(error: unknown): string {
     return "Signing-key backup is not configured";
   }
   return "Backup agent operation failed";
+}
+
+async function replicateOffsite(name: string) {
+  if (!offsiteDirectory) throw new Error("Off-site replication is not configured");
+  if (!backupArtifactPattern.test(name)) throw new Error("Invalid artifact name");
+  if (offsiteRunning.has(name)) throw new Error("Off-site replication is already running");
+  offsiteRunning.add(name);
+  try {
+    const destination = await resolveOffsiteDestination(offsiteDirectory, root);
+    if (!destination) throw new Error("Off-site replication is not configured");
+    const sourcePath = await safeArtifactPath(name);
+    return await replicateOffsiteArtifact({
+      sourcePath,
+      artifactName: name,
+      destination,
+      minimumFreeBytes: minimumOffsiteFreeBytes,
+    });
+  } finally {
+    offsiteRunning.delete(name);
+  }
+}
+
+async function restoreOffsiteDrill(name: string, expectedChecksumSha256?: string) {
+  if (!offsiteDirectory) throw new Error("Off-site replication is not configured");
+  if (!backupArtifactPattern.test(name)) throw new Error("Invalid artifact name");
+  const destination = await resolveOffsiteDestination(offsiteDirectory, root);
+  if (!destination) throw new Error("Off-site replication is not configured");
+  const artifact = await readOffsiteArtifact({
+    destination,
+    artifactName: name,
+    ...(expectedChecksumSha256 ? { expectedChecksumSha256 } : {}),
+  });
+  return restoreDrillPath(artifact.path, "offsite");
 }
 
 const server = createServer(async (request, response) => {
@@ -396,6 +493,19 @@ const server = createServer(async (request, response) => {
       const body = await readBody(request);
       return json(response, 200, await restoreDrill(String(body.artifactName ?? "")));
     }
+    if (request.method === "POST" && request.url === "/v1/offsite/replicate") {
+      const body = await readBody(request);
+      return json(response, 200, await replicateOffsite(String(body.artifactName ?? "")));
+    }
+    if (request.method === "POST" && request.url === "/v1/offsite/drills") {
+      const body = await readBody(request);
+      const expected = String(body.checksumSha256 ?? "").trim();
+      return json(
+        response,
+        200,
+        await restoreOffsiteDrill(String(body.artifactName ?? ""), expected || undefined),
+      );
+    }
     if (request.method === "POST" && request.url === "/v1/signing-key") {
       return json(response, 200, await signingKeyBackup());
     }
@@ -408,7 +518,9 @@ const server = createServer(async (request, response) => {
       let total = 0;
       for await (const chunk of request) {
         total += (chunk as Buffer).length;
-        if (total > 512 * 1024 * 1024) return json(response, 413, { error: "Backup too large" });
+        if (total > archiveLimits.maxArchiveBytes) {
+          return json(response, 413, { error: "Backup too large" });
+        }
         chunks.push(chunk as Buffer);
       }
       const path = join(root, name);
@@ -432,7 +544,7 @@ const server = createServer(async (request, response) => {
       if (!backupArtifactPattern.test(name)) {
         return json(response, 400, { error: "Invalid artifact" });
       }
-      const path = join(root, name);
+      const path = await safeArtifactPath(name);
       const info = await stat(path);
       response.writeHead(200, {
         "Content-Type": "application/octet-stream",
@@ -447,7 +559,7 @@ const server = createServer(async (request, response) => {
       if (!backupArtifactPattern.test(name)) {
         return json(response, 400, { error: "Invalid artifact" });
       }
-      await rm(join(root, name), { force: true });
+      await rm(await safeArtifactPath(name), { force: true });
       return json(response, 200, { deleted: true });
     }
     return json(response, 404, { error: "Not found" });

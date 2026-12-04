@@ -80,3 +80,50 @@ The Task 04 disposable validations are `scripts/backup-agent-systemd.test.sh` an
 `scripts/backup-agent-operational.test.sh`. They use synthetic data and remove their generated
 secrets, archives, containers, projects, and volumes. Do not run the systemd test on macOS or against
 a production host.
+
+## Off-site replication and recovery
+
+The approved off-site destination is configured only in the host agent environment. It must be a
+dedicated absolute directory outside the primary backup root, owned by `hau-backup`, mode `0700`, and
+listed in a reviewed systemd `ReadWritePaths` drop-in. The application cannot select or override the
+path.
+
+A local backup succeeds independently of off-site replication. Off-site success is recorded only
+after the destination copy's SHA-256 matches the source and the final file is re-verified. Existing
+recovery points are never overwritten. Repeated failures use the normal notification cooldown, and
+the local encrypted artifact remains available for retry.
+
+To verify an off-site recovery point:
+
+1. Confirm agent health reports `offsite:"ready"` and no off-site failure code.
+2. Confirm the source and destination artifacts have the same SHA-256 checksum and the destination
+   metadata sidecar exists.
+3. In a disposable environment, remove or isolate the local artifact and run an off-site drill. The
+   agent uses only the destination copy, verifies its checksum, decrypts it, and restores into the
+   confirmed disposable Compose project.
+4. Compare synthetic password hashes, credential payload/signature hashes, public IDs, and media
+   checksums against the source fixture.
+5. Do not treat a local success as proof of off-site success, and never restore an off-site copy
+   directly over production.
+
+The Task 05 disposable validation is `scripts/backup-offsite-legacy-operational.test.sh`. It also
+exercises traversal, symlink, permission, overlap, missing-capacity, overwrite, retry, and integrity
+cases with synthetic data.
+
+## Legacy AES-CBC recovery and conversion
+
+Pre-GCM archives used OpenSSL AES-256-CBC/PBKDF2 with 600,000 iterations. CBC does not authenticate
+ciphertext, so a successfully decrypted legacy archive must not be treated as equivalent to the
+current AES-256-GCM format. Use the operator-only procedure in
+`docs/operations/legacy-backup-recovery.md`.
+
+The converter requires trusted provenance, the source artifact SHA-256, the correct legacy
+passphrase, and the current GCM passphrase. It decrypts into a restricted temporary workspace,
+enforces outer/media archive size and entry limits, rejects traversal and symlink/hardlink entries,
+verifies internal checksums, optionally checks independent payload checksums, re-encrypts with
+AES-256-GCM, verifies the round trip, records conversion metadata, and removes the temporary
+plaintext. It preserves the original legacy artifact and does not automatically delete it.
+
+Legacy archives without trusted provenance or matching integrity evidence are classified untrusted
+and require operator review. Never import archived SQL into the primary database; use only a
+confirmed disposable target.

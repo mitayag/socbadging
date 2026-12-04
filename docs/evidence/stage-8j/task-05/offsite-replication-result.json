@@ -1,0 +1,13 @@
+{
+  "artifactName": "backup-2026-12-04T14-37-28-093Z-1181e46d.enc",
+  "checksumSha256": "4c2581ad03d6c1cfe9d44db9e9af4304ba528a79f0f37896f38a1e6f11462de0",
+  "sizeBytes": 16890,
+  "offsiteReplication": {
+    "status": "replicated",
+    "artifactName": "backup-2026-12-04T14-37-28-093Z-1181e46d.enc",
+    "checksumSha256": "4c2581ad03d6c1cfe9d44db9e9af4304ba528a79f0f37896f38a1e6f11462de0",
+    "sizeBytes": 16890,
+    "replicatedAt": "2026-12-04T14:37:29.148Z"
+  },
+  "offsiteReplicationFailed": false
+}

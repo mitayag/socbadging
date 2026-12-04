@@ -61,8 +61,15 @@ export async function createBackup(actor: Actor, type: "MANUAL" | "PRE_UPGRADE" 
       artifactName: string;
       checksumSha256: string;
       sizeBytes: number;
-      offsiteReplicationFailed?: boolean;
+      offsiteReplication?: {
+        status: "replicated" | "already_replicated" | "failed" | "not_configured";
+        checksumSha256?: string;
+        replicatedAt?: string;
+        failureCode?: string;
+        failureReason?: string;
+      };
     };
+    const offsite = result.offsiteReplication ?? { status: "not_configured" as const };
     const updated = await prisma.$transaction(async (tx) => {
       await tx.auditLog.create({
         data: {
@@ -70,16 +77,40 @@ export async function createBackup(actor: Actor, type: "MANUAL" | "PRE_UPGRADE" 
           action: "backup.created",
           entityType: "BackupJob",
           entityId: job.id,
-          contextJson: { type, artifactName: result.artifactName, checksum: result.checksumSha256 },
+          contextJson: {
+            type,
+            artifactName: result.artifactName,
+            checksum: result.checksumSha256,
+            offsiteStatus: offsite.status,
+          },
         },
       });
-      if (result.offsiteReplicationFailed) {
+      if (offsite.status === "replicated" || offsite.status === "already_replicated") {
+        await tx.auditLog.create({
+          data: {
+            actorUserId: actor.id,
+            action: "backup.offsite_replicated",
+            entityType: "BackupJob",
+            entityId: job.id,
+            contextJson: {
+              status: offsite.status,
+              checksum: offsite.checksumSha256 ?? null,
+              replicatedAt: offsite.replicatedAt ?? null,
+            },
+          },
+        });
+      }
+      if (offsite.status === "failed") {
         await tx.auditLog.create({
           data: {
             actorUserId: actor.id,
             action: "backup.offsite_replication_failed",
             entityType: "BackupJob",
             entityId: job.id,
+            contextJson: {
+              failureCode: offsite.failureCode ?? "OFFSITE_REPLICATION_FAILED",
+              failureReason: offsite.failureReason ?? "Off-site replication did not complete.",
+            },
           },
         });
       }
@@ -96,8 +127,19 @@ export async function createBackup(actor: Actor, type: "MANUAL" | "PRE_UPGRADE" 
     });
     await queueBackupNotificationsSafely(actor.id, [
       { eventType: "BACKUP_SUCCEEDED", backupJobId: job.id },
-      ...(result.offsiteReplicationFailed
-        ? [{ eventType: "OFFSITE_REPLICATION_FAILED" as const, backupJobId: job.id }]
+      ...(offsite.status === "failed"
+        ? [
+            {
+              eventType: "OFFSITE_REPLICATION_FAILED" as const,
+              backupJobId: job.id,
+              failureReason:
+                offsite.failureReason ?? "The off-site replication copy could not be confirmed.",
+              recommendedAction:
+                offsite.failureCode === "OFFSITE_INSUFFICIENT_STORAGE"
+                  ? "Free or expand off-site storage capacity, then retry off-site replication. The local encrypted backup remains available."
+                  : "Check the approved off-site destination, permissions, capacity, and agent logs. The local encrypted backup remains available.",
+            },
+          ]
         : []),
     ]);
     return updated;
@@ -184,7 +226,11 @@ export async function verifyBackup(actor: Actor, jobId: string) {
   return updated;
 }
 
-export async function runRestoreDrill(actor: Actor, jobId: string) {
+export async function runRestoreDrill(
+  actor: Actor,
+  jobId: string,
+  source: "local" | "offsite" = "local",
+) {
   await requirePermission(actor, "backup.manage");
   const job = await prisma.backupJob.findUniqueOrThrow({ where: { id: jobId } });
   if (!job.artifactName) throw new Error("Backup artifact is unavailable.");
@@ -197,9 +243,14 @@ export async function runRestoreDrill(actor: Actor, jobId: string) {
     },
   });
   try {
-    await agent("/v1/drills", {
+    await agent(source === "offsite" ? "/v1/offsite/drills" : "/v1/drills", {
       method: "POST",
-      body: JSON.stringify({ artifactName: job.artifactName }),
+      body: JSON.stringify({
+        artifactName: job.artifactName,
+        ...(source === "offsite" && job.checksumSha256
+          ? { checksumSha256: job.checksumSha256 }
+          : {}),
+      }),
     });
     const updated = await prisma.$transaction(async (tx) => {
       await tx.auditLog.create({
@@ -208,6 +259,7 @@ export async function runRestoreDrill(actor: Actor, jobId: string) {
           action: "backup.restore_drill_passed",
           entityType: "BackupRestoreDrill",
           entityId: drill.id,
+          contextJson: { source },
         },
       });
       return tx.backupRestoreDrill.update({
@@ -215,7 +267,10 @@ export async function runRestoreDrill(actor: Actor, jobId: string) {
         data: {
           status: "PASSED",
           finishedAt: new Date(),
-          result: "Isolated restore drill passed.",
+          result:
+            source === "offsite"
+              ? "Isolated restore drill passed using the verified off-site recovery point."
+              : "Isolated restore drill passed.",
         },
       });
     });
@@ -237,6 +292,7 @@ export async function runRestoreDrill(actor: Actor, jobId: string) {
           action: "backup.restore_drill_failed",
           entityType: "BackupRestoreDrill",
           entityId: drill.id,
+          contextJson: { source },
         },
       });
     });
@@ -280,7 +336,7 @@ export async function getBackupSchedule(actor: Actor) {
 
 export async function updateBackupSchedule(
   actor: Actor,
-  raw: { enabled: boolean; intervalHours: number; retentionDays: number; offsitePath?: string },
+  raw: { enabled: boolean; intervalHours: number; retentionDays: number },
 ) {
   await requirePermission(actor, "backup.manage");
   const intervalHours = Math.min(720, Math.max(1, Math.trunc(raw.intervalHours)));
@@ -292,7 +348,7 @@ export async function updateBackupSchedule(
       enabled: raw.enabled,
       intervalHours,
       retentionDays,
-      offsitePath: raw.offsitePath?.trim() || null,
+      offsitePath: null,
       nextRunAt: raw.enabled ? new Date(Date.now() + intervalHours * 3600_000) : null,
       updatedByUserId: actor.id,
     },
@@ -300,7 +356,7 @@ export async function updateBackupSchedule(
       enabled: raw.enabled,
       intervalHours,
       retentionDays,
-      offsitePath: raw.offsitePath?.trim() || null,
+      offsitePath: null,
       nextRunAt: raw.enabled ? new Date(Date.now() + intervalHours * 3600_000) : null,
       updatedByUserId: actor.id,
     },

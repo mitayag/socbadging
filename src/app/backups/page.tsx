@@ -153,15 +153,12 @@ export default async function BackupsPage({
                 type="number"
               />
             </label>
-            <label className="field full">
-              Off-site encrypted path (agent-side)
-              <input defaultValue={schedule?.offsitePath ?? ""} name="offsitePath" />
-            </label>
             <button className="primary-button form-submit">Save Schedule</button>
           </form>
           <p className="muted">
             Automated backups are opt-in. Retention deletion and scheduled runs are handled by the
-            worker; no production restore is exposed here.
+            worker; no production restore is exposed here. The off-site destination is configured
+            only on the protected host agent and cannot be supplied from this page.
           </p>
         </section>
         <section className="panel">
@@ -302,6 +299,13 @@ export default async function BackupsPage({
                                 <input name="jobId" type="hidden" value={job.id} />
                                 <button className="text-button">Isolated Drill</button>
                               </form>
+                              {agentHealth.checks?.offsite === "ready" ? (
+                                <form action={drillBackupAction}>
+                                  <input name="jobId" type="hidden" value={job.id} />
+                                  <input name="source" type="hidden" value="offsite" />
+                                  <button className="text-button">Off-site Drill</button>
+                                </form>
+                              ) : null}
                             </>
                           ) : null}
                           {job.status !== "DELETED" ? (

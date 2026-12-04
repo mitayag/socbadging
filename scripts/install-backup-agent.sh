@@ -54,6 +54,10 @@ if [ -f "$ROOT/docs/operations/backup-agent-production.md" ]; then
   install -m 0640 -o root -g hau-backup \
     "$ROOT/docs/operations/backup-agent-production.md" /opt/hau-soc/README.backup-agent.md
 fi
+if [ -f "$ROOT/docs/operations/legacy-backup-recovery.md" ]; then
+  install -m 0640 -o root -g hau-backup \
+    "$ROOT/docs/operations/legacy-backup-recovery.md" /opt/hau-soc/README.legacy-backup-recovery.md
+fi
 
 install -d -m 0700 -o hau-backup -g hau-backup /var/lib/hau-soc-backups
 install -d -m 0750 -o root -g hau-backup /etc/hau-soc

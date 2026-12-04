@@ -139,16 +139,43 @@ BACKUP_AGENT_HOST=172.31.250.1
 BACKUP_AGENT_PORT=3200
 BACKUP_AGENT_REQUEST_TIMEOUT_MS=900000
 BACKUP_OFFSITE_DIR=
+BACKUP_OFFSITE_MIN_FREE_BYTES=5368709120
 BACKUP_MIN_FREE_BYTES=5368709120
+BACKUP_MAX_ARCHIVE_BYTES=536870912
+BACKUP_MAX_EXTRACTED_BYTES=2147483648
+BACKUP_MAX_MEDIA_ENTRIES=100000
 BACKUP_SIGNING_KEY_PATH=
 BACKUP_SIGNING_KEY_METADATA=
 ```
 
-Leave `BACKUP_OFFSITE_DIR` empty during Task 04. If an off-site destination is later approved, mount
-it separately, create the exact destination directory with `hau-backup:hau-backup` ownership and
-mode `0700`, and add a reviewed systemd drop-in granting only that additional `ReadWritePaths` entry.
-Do not grant `/mnt`, `/media`, or the whole host filesystem. Task 05 addresses additional off-site
-path security and legacy recovery.
+#### Secure off-site destination
+
+Off-site replication is disabled when `BACKUP_OFFSITE_DIR` is empty. When an institutional
+destination is approved:
+
+1. Mount or create a dedicated directory outside the primary backup root.
+2. Set ownership to `hau-backup:hau-backup` and mode `0700`; the agent rejects group/other access and
+   destinations owned by another user.
+3. Configure an absolute canonical path with no `..` segments and no final symbolic link. Parent
+   system aliases are resolved, but the configured final directory and every recovery point must be
+   regular files/directories.
+4. Add a reviewed systemd drop-in that grants only that exact directory as an additional
+   `ReadWritePaths` entry. Do not grant `/mnt`, `/media`, `/srv`, or the host filesystem.
+5. Set `BACKUP_OFFSITE_MIN_FREE_BYTES` to the approved free-space reserve. The default inherits
+   `BACKUP_MIN_FREE_BYTES`.
+6. Keep the destination outside the application containers. Web and worker never receive its path or
+   host filesystem access; only the host agent writes there.
+
+Configuration is host-only. The Administrator schedule form no longer accepts a destination path, and
+ordinary application requests cannot select an off-site directory. Changing the destination is a
+host configuration change followed by a service restart and health review.
+
+The agent copies only encrypted `.enc` artifacts. It writes a unique partial file in the destination,
+synchronizes it, verifies SHA-256 against the source, publishes it with a no-overwrite hard link,
+re-verifies the final file, and records a `0600` metadata sidecar. It never replaces an existing
+recovery point. An interrupted transfer leaves no successful final artifact; stale matching partial
+files are removed before a safe retry. The destination is re-canonicalized and its device/inode/mode
+are rechecked before and after each operation to detect replacement or symlink changes.
 
 Leave ordinary signing-key backup disabled until its separate credential lifecycle is approved. The
 private signing key is never included in ordinary database/media backups.
@@ -206,7 +233,8 @@ The unit uses:
 - `Restart=on-failure`, `RestartSec=5s`, and a bounded start rate;
 - `TimeoutStopSec=30s`, SIGTERM shutdown, and journal logging;
 - `ProtectSystem=strict`, `ProtectHome=true`, `PrivateTmp=true`, `NoNewPrivileges=true`, and a writable
-  allowlist containing only `/var/lib/hau-soc-backups`.
+  allowlist containing only `/var/lib/hau-soc-backups` plus the separately reviewed off-site directory
+  drop-in when replication is approved.
 
 Manage recovery and shutdown with:
 
@@ -232,10 +260,14 @@ chmod 0600 /tmp/hau-agent-auth.conf
 curl --config /tmp/hau-agent-auth.conf http://172.31.250.1:3200/v1/health
 ```
 
-Expected ready response: HTTP 200 with `"status":"ready"` and configuration, dependency, and storage
-checks ready. HTTP 503 with `"status":"not_ready"` means the process is reachable but cannot safely
-execute backups. HTTP 401 means the client credential is wrong. A connection failure means the agent
-or network path is unavailable.
+Expected ready response: HTTP 200 with `"status":"ready"` and configuration, dependency, storage, and
+off-site checks ready (or `offsite:"not_configured"` when replication is intentionally disabled).
+HTTP 503 with `"status":"not_ready"` means the process is reachable but cannot safely execute
+backups. Safe off-site failure codes include `OFFSITE_PATH_TRAVERSAL`, `OFFSITE_SYMLINK`,
+`OFFSITE_PERMISSIONS`, `OFFSITE_OVERLAPS_BACKUP_ROOT`, `OFFSITE_UNAVAILABLE`,
+`OFFSITE_INSUFFICIENT_STORAGE`, and `OFFSITE_INTEGRITY_FAILED`. HTTP 401 means the client credential
+is wrong. A connection failure means the agent or network path is unavailable. An unexpected
+non-agent health response is reported as `misconfigured`, not as a genuine not-ready agent.
 
 Verify from an approved container attached to the restricted bridge. Use a file mount for the token;
 do not place it in frontend JavaScript or a public health endpoint. `/api/health` reports only
@@ -253,9 +285,12 @@ Using an Administrator account and synthetic/approved test data:
 5. Download only after current-password reauthentication and compare the downloaded SHA-256 checksum
    with the job record.
 6. Run an isolated restoration drill only against a pre-created disposable Compose project.
-7. Confirm the Task 03 success notification in the authorized test mailbox.
-8. Repeat failure, unavailable-agent, storage-capacity, and failed-drill checks in the disposable
-   environment before enabling scheduling.
+7. When off-site replication is approved, confirm the result reports `offsiteReplication.status` as
+   `replicated`, the destination SHA-256 equals the source, the metadata sidecar exists with mode
+   `0600`, and the off-site drill succeeds after removing the local copy from a disposable test.
+8. Confirm Task 03 success and failure notifications in the authorized test mailbox.
+9. Repeat off-site unavailable, insufficient-capacity, overwrite, interruption/retry, and failed-drill
+   checks in the disposable environment before enabling scheduling.
 
 Encrypted artifacts are written to a `.partial` file and atomically renamed, so an interrupted write
 is not presented as a completed backup. A failed agent request marks the application job `FAILED`.
@@ -278,17 +313,17 @@ approval.
 
 ## 13. Failure diagnostics
 
-| Symptom                                          | Safe checks                                                                                                                 |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| HTTP 401                                         | Confirm the Compose and systemd token files match; do not print either value.                                               |
-| Connection refused                               | Check service status, `br-hau-backup`, gateway address, firewall, and `ExecStartPre` network inspection.                    |
-| `not_ready` / `RUNTIME_DEPENDENCIES_UNAVAILABLE` | Verify `docker info`, `docker compose version`, `tar`, `sh`, and `sha256sum` as the service identity where practical.       |
-| `STORAGE_UNAVAILABLE`                            | Check `/var/lib/hau-soc-backups` ownership, mode, mount state, and read/write access.                                       |
-| `INSUFFICIENT_STORAGE`                           | Check free blocks/inodes and `BACKUP_MIN_FREE_BYTES`; do not delete retained archives to bypass policy.                     |
-| `OFFSITE_DESTINATION_UNAVAILABLE`                | Check only the approved off-site directory and its dedicated systemd writable path; leave off-site disabled if unapproved.  |
-| Startup failure after secret change              | Inspect `journalctl -u hau-soc-backup-agent`; verify credential filenames and nonempty contents without displaying them.    |
-| Repeated restart                                 | Review the last journal error, network precondition, Node.js version, and generated artifact checksum.                      |
-| Failed backup or drill                           | Treat the job as failed; verify agent health and retry only after correcting the cause. Do not mark it successful manually. |
+| Symptom                                          | Safe checks                                                                                                                                                                                                        |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| HTTP 401                                         | Confirm the Compose and systemd token files match; do not print either value.                                                                                                                                      |
+| Connection refused                               | Check service status, `br-hau-backup`, gateway address, firewall, and `ExecStartPre` network inspection.                                                                                                           |
+| `not_ready` / `RUNTIME_DEPENDENCIES_UNAVAILABLE` | Verify `docker info`, `docker compose version`, `tar`, `sh`, and `sha256sum` as the service identity where practical.                                                                                              |
+| `STORAGE_UNAVAILABLE`                            | Check `/var/lib/hau-soc-backups` ownership, mode, mount state, and read/write access.                                                                                                                              |
+| `INSUFFICIENT_STORAGE`                           | Check free blocks/inodes and `BACKUP_MIN_FREE_BYTES`; do not delete retained archives to bypass policy.                                                                                                            |
+| `OFFSITE_*` failure code                         | Check the approved dedicated mount, ownership `hau-backup`, mode `0700`, no final symlink/traversal, capacity reserve, and the exact systemd `ReadWritePaths` drop-in. Never broaden access to a parent directory. |
+| Startup failure after secret change              | Inspect `journalctl -u hau-soc-backup-agent`; verify credential filenames and nonempty contents without displaying them.                                                                                           |
+| Repeated restart                                 | Review the last journal error, network precondition, Node.js version, and generated artifact checksum.                                                                                                             |
+| Failed backup or drill                           | Treat the job as failed; verify agent health and retry only after correcting the cause. Do not mark it successful manually.                                                                                        |
 
 ## 14. Safe rollback
 
@@ -297,11 +332,13 @@ approval.
    `systemctl daemon-reload` and restart the prior service only if its configuration is still valid.
 3. Roll back Compose to the prior reviewed configuration if connectivity or secret wiring is
    incompatible. Do not put the token in an environment example or public file.
-4. Preserve `/etc/hau-soc/secrets`, `/var/lib/hau-soc-backups`, the database, and all audit/history
-   records. Do not delete encrypted archives during application rollback.
+4. Preserve `/etc/hau-soc/secrets`, `/var/lib/hau-soc-backups`, the approved off-site recovery
+   points, the database, and all audit/history records. Do not delete encrypted archives during
+   application rollback.
 5. Verify application `/api/health`. Badge issuance can remain available while the agent is offline.
 6. Keep automatic scheduling disabled until the restored or corrected agent passes readiness and an
    isolated smoke test again.
 
-Task 04 does not authorize production installation, secret modification, deployment, migration,
-restoration, off-site transfer, or external email.
+Task 05 does not authorize production installation, secret modification, deployment, migration,
+restoration, off-site transfer, legacy recovery of real archives, or external email. Legacy CBC
+recovery is an operator-only procedure described in `docs/operations/legacy-backup-recovery.md`.
