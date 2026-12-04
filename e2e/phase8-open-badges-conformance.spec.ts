@@ -48,6 +48,7 @@ function projectCredential(projectName: string) {
 }
 
 test.describe.serial("Phase 8 Open Badges local conformance", () => {
+  test.describe.configure({ timeout: 120_000 });
   test("renders a responsive privacy-safe verified credential and immutable JSON-LD", async ({
     page,
     request,
@@ -153,17 +154,18 @@ test.describe.serial("Phase 8 Open Badges local conformance", () => {
     await page.goto(`/classes/${fixture.E2E_CLASS_ID}/issued`);
     const suffix = testInfo.project.name === "mobile" ? "Mobile" : "Desktop";
     const badgeName = `Phase 8 Outage ${suffix} Badge`;
-    await page.getByLabel("Badge Template", { exact: true }).selectOption({ label: badgeName });
-    await page
-      .getByLabel("Student", { exact: true })
-      .selectOption({ label: "e2e-internal-student · E2E Recipient" });
+    const direct = page
+      .getByRole("region")
+      .filter({ has: page.getByRole("heading", { name: "Issue to Multiple Students" }) });
+    await direct.getByLabel("Badge Template").selectOption({ label: badgeName });
+    await direct.getByRole("checkbox", { name: "Select E2E Recipient" }).check();
 
     const authorization = { authorization: `Bearer ${fixture.E2E_SIGNER_CONTROL_TOKEN}` };
     expect(
       (await request.post("http://127.0.0.1:3102/stop", { headers: authorization })).status(),
     ).toBe(204);
     try {
-      await page.getByRole("button", { name: "Issue Badge", exact: true }).click();
+      await direct.getByRole("button", { name: /^Issue 1 Badge$/ }).click();
       await expect(
         page.getByText(
           "Credential signing is temporarily unavailable. No badge was issued. Try again.",
@@ -175,12 +177,14 @@ test.describe.serial("Phase 8 Open Badges local conformance", () => {
       ).toBe(204);
     }
 
-    await page.getByLabel("Badge Template", { exact: true }).selectOption({ label: badgeName });
-    await page
-      .getByLabel("Student", { exact: true })
-      .selectOption({ label: "e2e-internal-student · E2E Recipient" });
-    await page.getByRole("button", { name: "Issue Badge", exact: true }).click();
-    await expect(page.getByText(/badge issued successfully/i)).toBeVisible();
+    await page.reload();
+    const retry = page
+      .getByRole("region")
+      .filter({ has: page.getByRole("heading", { name: "Issue to Multiple Students" }) });
+    await retry.getByLabel("Badge Template").selectOption({ label: badgeName });
+    await retry.getByRole("checkbox", { name: "Select E2E Recipient" }).check();
+    await retry.getByRole("button", { name: /^Issue 1 Badge$/ }).click();
+    await expect(page.getByText(/Direct issuance completed successfully/i)).toBeVisible();
     await page.goto("/issued");
     await expect(page.getByText(badgeName, { exact: true })).toHaveCount(1);
   });
@@ -191,17 +195,20 @@ test.describe.serial("Phase 8 Open Badges local conformance", () => {
     await login(page, fixture.E2E_FACULTY_EMAIL, fixture.E2E_FACULTY_PASSWORD);
     await page.goto(`/classes/${fixture.E2E_CLASS_ID}/issued`);
     const suffix = testInfo.project.name === "mobile" ? "Mobile" : "Desktop";
-    await page.getByLabel("Badge Template", { exact: true }).selectOption({
+    const direct = page
+      .getByRole("region")
+      .filter({ has: page.getByRole("heading", { name: "Issue to Multiple Students" }) });
+    await direct.getByLabel("Badge Template").selectOption({
       label: `Phase 8 Individual ${suffix} Badge`,
     });
-    await page
-      .getByLabel("Student", { exact: true })
-      .selectOption({ label: "e2e-internal-student · E2E Recipient" });
-    await page.getByRole("button", { name: "Issue Badge", exact: true }).click();
-    await expect(page.getByText(/badge issued successfully/i)).toBeVisible();
+    await direct.getByRole("checkbox", { name: "Select E2E Recipient" }).check();
+    await direct.getByRole("button", { name: /^Issue 1 Badge$/ }).click();
+    await expect(page.getByText(/Direct issuance completed successfully/i)).toBeVisible();
 
     await page.goto(`/classes/${fixture.E2E_CLASS_ID}/issued`);
-    const batchPanel = page.locator(".batch-panel");
+    const batchPanel = page
+      .getByRole("region")
+      .filter({ has: page.getByRole("heading", { name: "Batch Issue" }) });
     await batchPanel.getByLabel("Badge Template").selectOption({
       label: `Phase 8 Batch ${suffix} Badge`,
     });

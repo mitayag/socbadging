@@ -79,7 +79,10 @@ test.describe("Dashboard responsive layout matrix", () => {
         );
         expect(hasOverflow, `${role.name} overflow at ${width}px`).toBe(false);
         await expect(page.locator("main")).toBeVisible();
-        const summaryColumns = await page.locator(".stat-grid").evaluate((element) => {
+        const summary = page.getByRole("region", {
+          name: role.name === "student" ? "Badge summary" : "Dashboard summary",
+        });
+        const summaryColumns = await summary.evaluate((element) => {
           const columns = getComputedStyle(element).gridTemplateColumns;
           return columns.split(" ").filter(Boolean).length;
         });

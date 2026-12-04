@@ -1,0 +1,126 @@
+Listing tests:
+  [desktop] › audit-logs.spec.ts:25:3 › Audit logs management › searches, filters, paginates, scrolls, and enforces Administrator access
+  [desktop] › dashboard-and-user-menu.spec.ts:31:3 › Dashboard and global user menu › renders the Administrator dashboard and the global account menu
+  [desktop] › dashboard-and-user-menu.spec.ts:169:3 › Dashboard and global user menu › renders a Faculty-scoped dashboard without Administrator metrics
+  [desktop] › dashboard-layout.spec.ts:44:3 › Dashboard responsive layout matrix › captures Admin, Faculty, and Student dashboards without horizontal overflow
+  [desktop] › management-tables.spec.ts:29:3 › Management tables › classes and roster tables support search, filters, sorting, and protected actions
+  [desktop] › password-reset.spec.ts:51:3 › Dual-method student password reset › Administrator can email and directly reset a password, forcing a change and preserving badges
+  [desktop] › password-reset.spec.ts:147:3 › Dual-method student password reset › assigned Faculty can directly reset a student password
+  [desktop] › phase6-regression.spec.ts:48:3 › Phase 6 verification lifecycle › shows privacy-safe active, expired, and revoked public lifecycle states
+  [desktop] › phase6-regression.spec.ts:63:3 › Phase 6 verification lifecycle › allows an owning Faculty revocation and immediately preserves the public history
+  [desktop] › phase6-regression.spec.ts:78:3 › Phase 6 verification lifecycle › allows an Administrator settings update and uniformly denies a non-owner Faculty
+  [desktop] › phase6-regression.spec.ts:105:3 › Phase 6 verification lifecycle › returns public HTML security headers and generic rate-limit denial
+  [desktop] › phase7-notifications-hardening.spec.ts:72:3 › Phase 7 notification hardening › keeps the shared two-line lockup accessible on login and Administrator screens
+  [desktop] › phase7-notifications-hardening.spec.ts:90:3 › Phase 7 notification hardening › lets an Administrator inspect, retry, and audit a privacy-safe failed delivery
+  [desktop] › phase7-notifications-hardening.spec.ts:111:3 › Phase 7 notification hardening › shows scoped Faculty status and denies a non-owner Faculty
+  [desktop] › phase8-open-badges-conformance.spec.ts:52:3 › Phase 8 Open Badges local conformance › renders a responsive privacy-safe verified credential and immutable JSON-LD
+  [desktop] › phase8-open-badges-conformance.spec.ts:87:3 › Phase 8 Open Badges local conformance › fails proof tampering closed and distinguishes expiration
+  [desktop] › phase8-open-badges-conformance.spec.ts:102:3 › Phase 8 Open Badges local conformance › labels legacy credentials without overstating cryptographic verification
+  [desktop] › phase8-open-badges-conformance.spec.ts:117:3 › Phase 8 Open Badges local conformance › preserves and links signed replacement history
+  [desktop] › phase8-open-badges-conformance.spec.ts:126:3 › Phase 8 Open Badges local conformance › shows public signing metadata to Administrators and denies Faculty settings access
+  [desktop] › phase8-open-badges-conformance.spec.ts:149:3 › Phase 8 Open Badges local conformance › fails closed without a commit while the signer is unavailable and recovers
+  [desktop] › phase8-open-badges-conformance.spec.ts:192:3 › Phase 8 Open Badges local conformance › signs individual and previewed batch issuance before creating notification records
+  [desktop] › phase8-open-badges-conformance.spec.ts:236:3 › Phase 8 Open Badges local conformance › revokes a signed credential and publishes the signed status bit
+  [desktop] › stage6a-sharing.spec.ts:27:3 › Stage 6A public credential sharing › publishes privacy-safe Open Graph metadata and official share links
+  [desktop] › stage6a-sharing.spec.ts:72:3 › Stage 6A public credential sharing › student credential detail exposes sharing without private data
+  [desktop] › stage7-shared-badge-library.spec.ts:79:3 › Stage 7 shared badge library › administrator creates a standardized course and approves a shared badge
+  [desktop] › stage7-shared-badge-library.spec.ts:123:3 › Stage 7 shared badge library › two faculty share the same approved badge across sections and cannot govern it
+  [desktop] › stage7-shared-badge-library.spec.ts:154:3 › Stage 7 shared badge library › faculty can propose a badge but cannot approve it
+  [desktop] › stage7-shared-badge-library.spec.ts:178:3 › Stage 7 shared badge library › faculty cannot reach the approval queue or administrator catalog
+  [desktop] › stage8-departments.spec.ts:28:3 › Stage 8 department management › creates, searches, edits, archives, restores and deletes departments
+  [desktop] › stage8-departments.spec.ts:67:3 › Stage 8 department management › blocks faculty from department management
+  [desktop] › stage8-direct-issuance.spec.ts:24:1 › Faculty sees Direct Badge Issuance with search and multi-student selection
+  [desktop] › stage8-final-uat.spec.ts:218:3 › Stage 8 final authorization UAT › Administrator grants and revokes explicit account permissions
+  [desktop] › stage8-final-uat.spec.ts:270:3 › Stage 8 final authorization UAT › Chairperson suspends and reactivates only an explicitly authorized target
+  [desktop] › stage8-final-uat.spec.ts:318:3 › Stage 8 final authorization UAT › Program Coordinator explicit account grants authorize account actions
+  [desktop] › stage8-final-uat.spec.ts:432:3 › Stage 8 final authorization UAT › suspension revokes an authenticated session before a protected operation
+  [desktop] › stage8-final-uat.spec.ts:467:3 › Stage 8 final authorization UAT › background worker expires a due temporary suspension and preserves history
+  [desktop] › stage8-final-uat.spec.ts:540:3 › Stage 8 final authorization UAT › time-limited suspension denies login before expiry and restores it afterward
+  [desktop] › stage8-final-uat.spec.ts:593:3 › Stage 8 final authorization UAT › Administrator configures durable backup notification settings and visibility
+  [desktop] › stage8-monitoring.spec.ts:10:1 › Administrator opens Badge Issuance Monitoring with scoped cards and exports
+  [desktop] › stage8-rich-text.spec.ts:45:3 › Stage 8D rich text and draft lifecycle › Administrator creates formatted badge content and deletes an eligible draft
+  [desktop] › stage8-rich-text.spec.ts:111:1 › rich text toolbar supports the required formatting and preview
+  [desktop] › stage8-roles.spec.ts:31:3 › Stage 8 roles and permissions › administrator creates a delegated role and assigns it to faculty
+  [desktop] › stage8-roles.spec.ts:88:3 › Stage 8 roles and permissions › delegated faculty receives the review queue but not role administration
+  [desktop] › stage8-roles.spec.ts:107:3 › Stage 8 roles and permissions › administrator assigns a delegated role while creating a faculty account
+  [desktop] › stage8-student-login.spec.ts:17:3 › Stage 8 separate student login portal › students use the maroon portal while staff use the blue portal
+  [desktop] › stage8-student-login.spec.ts:40:3 › Stage 8 separate student login portal › server rejects each account type at the wrong portal
+  [desktop] › stage8j5-ui-accessibility.spec.ts:103:1 › administrator route, responsive and accessibility audit
+  [desktop] › stage8j5-ui-accessibility.spec.ts:145:1 › faculty route, responsive and accessibility audit
+  [desktop] › stage8j5-ui-accessibility.spec.ts:167:1 › student route, responsive and accessibility audit
+  [desktop] › stage8j5-ui-accessibility.spec.ts:183:1 › public routes and accessibility audit
+  [desktop] › student-import-evidence.spec.ts:85:1 › captures final Student Import evidence from the production build
+  [desktop] › student-import.spec.ts:110:3 › Student import acceptance › downloads templates, validates files, imports CSV, and refreshes the roster
+  [desktop] › student-import.spec.ts:238:3 › Student import acceptance › imports a valid XLSX file through drag-and-drop
+  [desktop] › student-import.spec.ts:277:3 › Student import acceptance › shows duplicate and invalid feedback, downloads the error report, and cancels before commit
+  [desktop] › student-import.spec.ts:334:3 › Student import acceptance › denies import access to Administrators, non-owners, and unauthenticated callers
+  [desktop] › student-management.spec.ts:31:3 › Student account management › creates, searches, edits, filters, paginates, and manages portal access
+  [desktop] › student-portal.spec.ts:40:3 › Student credential portal › shows the student dashboard, wallet, detail, and downloads
+  [desktop] › student-portal.spec.ts:84:3 › Student credential portal › shows notification history, profile identity, and help
+  [desktop] › student-portal.spec.ts:96:3 › Student credential portal › does not expose another student's credential or staff APIs
+  [desktop] › student-portal.spec.ts:117:3 › Student credential portal › activates an invited student account
+  [desktop] › student-portal.spec.ts:135:3 › Student credential portal › resets a student password through a recovery token
+  [desktop] › student-portal.spec.ts:152:3 › Student credential portal › lets an Administrator resend a SENT issuance notification
+  [mobile] › audit-logs.spec.ts:25:3 › Audit logs management › searches, filters, paginates, scrolls, and enforces Administrator access
+  [mobile] › dashboard-and-user-menu.spec.ts:31:3 › Dashboard and global user menu › renders the Administrator dashboard and the global account menu
+  [mobile] › dashboard-and-user-menu.spec.ts:169:3 › Dashboard and global user menu › renders a Faculty-scoped dashboard without Administrator metrics
+  [mobile] › dashboard-layout.spec.ts:44:3 › Dashboard responsive layout matrix › captures Admin, Faculty, and Student dashboards without horizontal overflow
+  [mobile] › management-tables.spec.ts:29:3 › Management tables › classes and roster tables support search, filters, sorting, and protected actions
+  [mobile] › password-reset.spec.ts:51:3 › Dual-method student password reset › Administrator can email and directly reset a password, forcing a change and preserving badges
+  [mobile] › password-reset.spec.ts:147:3 › Dual-method student password reset › assigned Faculty can directly reset a student password
+  [mobile] › phase6-regression.spec.ts:48:3 › Phase 6 verification lifecycle › shows privacy-safe active, expired, and revoked public lifecycle states
+  [mobile] › phase6-regression.spec.ts:63:3 › Phase 6 verification lifecycle › allows an owning Faculty revocation and immediately preserves the public history
+  [mobile] › phase6-regression.spec.ts:78:3 › Phase 6 verification lifecycle › allows an Administrator settings update and uniformly denies a non-owner Faculty
+  [mobile] › phase6-regression.spec.ts:105:3 › Phase 6 verification lifecycle › returns public HTML security headers and generic rate-limit denial
+  [mobile] › phase7-notifications-hardening.spec.ts:72:3 › Phase 7 notification hardening › keeps the shared two-line lockup accessible on login and Administrator screens
+  [mobile] › phase7-notifications-hardening.spec.ts:90:3 › Phase 7 notification hardening › lets an Administrator inspect, retry, and audit a privacy-safe failed delivery
+  [mobile] › phase7-notifications-hardening.spec.ts:111:3 › Phase 7 notification hardening › shows scoped Faculty status and denies a non-owner Faculty
+  [mobile] › phase8-open-badges-conformance.spec.ts:52:3 › Phase 8 Open Badges local conformance › renders a responsive privacy-safe verified credential and immutable JSON-LD
+  [mobile] › phase8-open-badges-conformance.spec.ts:87:3 › Phase 8 Open Badges local conformance › fails proof tampering closed and distinguishes expiration
+  [mobile] › phase8-open-badges-conformance.spec.ts:102:3 › Phase 8 Open Badges local conformance › labels legacy credentials without overstating cryptographic verification
+  [mobile] › phase8-open-badges-conformance.spec.ts:117:3 › Phase 8 Open Badges local conformance › preserves and links signed replacement history
+  [mobile] › phase8-open-badges-conformance.spec.ts:126:3 › Phase 8 Open Badges local conformance › shows public signing metadata to Administrators and denies Faculty settings access
+  [mobile] › phase8-open-badges-conformance.spec.ts:149:3 › Phase 8 Open Badges local conformance › fails closed without a commit while the signer is unavailable and recovers
+  [mobile] › phase8-open-badges-conformance.spec.ts:192:3 › Phase 8 Open Badges local conformance › signs individual and previewed batch issuance before creating notification records
+  [mobile] › phase8-open-badges-conformance.spec.ts:236:3 › Phase 8 Open Badges local conformance › revokes a signed credential and publishes the signed status bit
+  [mobile] › stage6a-sharing.spec.ts:27:3 › Stage 6A public credential sharing › publishes privacy-safe Open Graph metadata and official share links
+  [mobile] › stage6a-sharing.spec.ts:72:3 › Stage 6A public credential sharing › student credential detail exposes sharing without private data
+  [mobile] › stage7-shared-badge-library.spec.ts:79:3 › Stage 7 shared badge library › administrator creates a standardized course and approves a shared badge
+  [mobile] › stage7-shared-badge-library.spec.ts:123:3 › Stage 7 shared badge library › two faculty share the same approved badge across sections and cannot govern it
+  [mobile] › stage7-shared-badge-library.spec.ts:154:3 › Stage 7 shared badge library › faculty can propose a badge but cannot approve it
+  [mobile] › stage7-shared-badge-library.spec.ts:178:3 › Stage 7 shared badge library › faculty cannot reach the approval queue or administrator catalog
+  [mobile] › stage8-departments.spec.ts:28:3 › Stage 8 department management › creates, searches, edits, archives, restores and deletes departments
+  [mobile] › stage8-departments.spec.ts:67:3 › Stage 8 department management › blocks faculty from department management
+  [mobile] › stage8-direct-issuance.spec.ts:24:1 › Faculty sees Direct Badge Issuance with search and multi-student selection
+  [mobile] › stage8-final-uat.spec.ts:218:3 › Stage 8 final authorization UAT › Administrator grants and revokes explicit account permissions
+  [mobile] › stage8-final-uat.spec.ts:270:3 › Stage 8 final authorization UAT › Chairperson suspends and reactivates only an explicitly authorized target
+  [mobile] › stage8-final-uat.spec.ts:318:3 › Stage 8 final authorization UAT › Program Coordinator explicit account grants authorize account actions
+  [mobile] › stage8-final-uat.spec.ts:432:3 › Stage 8 final authorization UAT › suspension revokes an authenticated session before a protected operation
+  [mobile] › stage8-final-uat.spec.ts:467:3 › Stage 8 final authorization UAT › background worker expires a due temporary suspension and preserves history
+  [mobile] › stage8-final-uat.spec.ts:540:3 › Stage 8 final authorization UAT › time-limited suspension denies login before expiry and restores it afterward
+  [mobile] › stage8-final-uat.spec.ts:593:3 › Stage 8 final authorization UAT › Administrator configures durable backup notification settings and visibility
+  [mobile] › stage8-monitoring.spec.ts:10:1 › Administrator opens Badge Issuance Monitoring with scoped cards and exports
+  [mobile] › stage8-rich-text.spec.ts:45:3 › Stage 8D rich text and draft lifecycle › Administrator creates formatted badge content and deletes an eligible draft
+  [mobile] › stage8-rich-text.spec.ts:111:1 › rich text toolbar supports the required formatting and preview
+  [mobile] › stage8-roles.spec.ts:31:3 › Stage 8 roles and permissions › administrator creates a delegated role and assigns it to faculty
+  [mobile] › stage8-roles.spec.ts:88:3 › Stage 8 roles and permissions › delegated faculty receives the review queue but not role administration
+  [mobile] › stage8-roles.spec.ts:107:3 › Stage 8 roles and permissions › administrator assigns a delegated role while creating a faculty account
+  [mobile] › stage8-student-login.spec.ts:17:3 › Stage 8 separate student login portal › students use the maroon portal while staff use the blue portal
+  [mobile] › stage8-student-login.spec.ts:40:3 › Stage 8 separate student login portal › server rejects each account type at the wrong portal
+  [mobile] › stage8j5-ui-accessibility.spec.ts:103:1 › administrator route, responsive and accessibility audit
+  [mobile] › stage8j5-ui-accessibility.spec.ts:145:1 › faculty route, responsive and accessibility audit
+  [mobile] › stage8j5-ui-accessibility.spec.ts:167:1 › student route, responsive and accessibility audit
+  [mobile] › stage8j5-ui-accessibility.spec.ts:183:1 › public routes and accessibility audit
+  [mobile] › student-import-evidence.spec.ts:85:1 › captures final Student Import evidence from the production build
+  [mobile] › student-import.spec.ts:110:3 › Student import acceptance › downloads templates, validates files, imports CSV, and refreshes the roster
+  [mobile] › student-import.spec.ts:238:3 › Student import acceptance › imports a valid XLSX file through drag-and-drop
+  [mobile] › student-import.spec.ts:277:3 › Student import acceptance › shows duplicate and invalid feedback, downloads the error report, and cancels before commit
+  [mobile] › student-import.spec.ts:334:3 › Student import acceptance › denies import access to Administrators, non-owners, and unauthenticated callers
+  [mobile] › student-management.spec.ts:31:3 › Student account management › creates, searches, edits, filters, paginates, and manages portal access
+  [mobile] › student-portal.spec.ts:40:3 › Student credential portal › shows the student dashboard, wallet, detail, and downloads
+  [mobile] › student-portal.spec.ts:84:3 › Student credential portal › shows notification history, profile identity, and help
+  [mobile] › student-portal.spec.ts:96:3 › Student credential portal › does not expose another student's credential or staff APIs
+  [mobile] › student-portal.spec.ts:117:3 › Student credential portal › activates an invited student account
+  [mobile] › student-portal.spec.ts:135:3 › Student credential portal › resets a student password through a recovery token
+  [mobile] › student-portal.spec.ts:152:3 › Student credential portal › lets an Administrator resend a SENT issuance notification
+Total: 124 tests in 22 files

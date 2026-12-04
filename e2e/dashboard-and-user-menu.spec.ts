@@ -135,7 +135,7 @@ test.describe.serial("Dashboard and global user menu", () => {
     });
 
     const trigger = page.getByRole("button", {
-      name: "Open user menu for E2E Administrator",
+      name: /E2E Administrator/,
     });
     await trigger.click();
     const menu = page.getByRole("menu", { name: "User menu" });
@@ -200,7 +200,7 @@ test.describe.serial("Dashboard and global user menu", () => {
       fullPage: true,
     });
 
-    await page.getByRole("button", { name: "Open user menu for E2E Faculty" }).click();
+    await page.getByRole("button", { name: /E2E Faculty/ }).click();
     await expect(page.getByRole("menu", { name: "User menu" })).toContainText("Faculty");
     await page.getByRole("menuitem", { name: "My Profile" }).click();
     await expect(page).toHaveURL(/\/profile$/);

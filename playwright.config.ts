@@ -5,13 +5,21 @@ const testDatabaseUrl = process.env.E2E_DATABASE_URL ?? process.env.TEST_DATABAS
 
 export default defineConfig({
   testDir: "./e2e",
+  // Production-only acceptance/smoke specs live under e2e/production and must
+  // only run through playwright.production.config.ts with explicit operator
+  // authorization. They are never selected by the local regression suite.
+  testIgnore: ["production/**"],
   globalSetup: "./e2e/global-setup.ts",
+  globalTeardown: "./e2e/global-teardown.ts",
   fullyParallel: false,
   // The public rate limiter is intentionally process-global. Keep projects
   // sequential so their shared disposable fixture remains deterministic.
   workers: 1,
+  retries: 0,
   timeout: 30_000,
   expect: { timeout: 8_000 },
+  reporter: [["list"], ["html", { outputFolder: "test-results/local-html", open: "never" }]],
+  outputDir: "test-results/local",
   use: {
     baseURL,
     trace: "retain-on-failure",

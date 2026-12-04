@@ -1,239 +1,551 @@
 {
-  "generatedAt": "2026-12-03T19:19:09.224Z",
+  "generatedAt": "2026-12-04T21:45:55.897Z",
   "axeResults": [
     {
       "role": "admin",
       "path": "/dashboard",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/faculty",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/roles-permissions",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/departments",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/students",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/classes",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/students",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/badges",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/issued",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/settings",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/catalog",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/library",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/issued",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/monitoring",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/backups",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/notifications",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/audit-logs",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/settings",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/account",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/issued/phase6-e2e-signed-original",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/faculty/phase6-e2e-faculty/delegation",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "admin",
       "path": "/faculty/phase6-e2e-faculty/suspension",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/dashboard",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/classes",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/students",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/badges",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/issued",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/settings",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/library",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/issued",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/monitoring",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/profile",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "faculty",
       "path": "/account",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "student",
       "path": "/student",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "student",
       "path": "/student/badges",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "student",
       "path": "/student/badges/phase6-e2e-signed-original",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "student",
       "path": "/student/notifications",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "student",
       "path": "/student/profile",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "student",
       "path": "/student/help",
       "status": "inspected",
-      "violations": []
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "targets": [[".user-menu-trigger"]]
+        }
+      ]
     },
     {
       "role": "public",

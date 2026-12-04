@@ -50,3 +50,13 @@ Status legend: **Planned** (not yet implemented), **In progress**, **Implemented
 Department, course, or class scope alone never grants these account-wide capabilities. Every grant and revocation is audited (FR-020).
 
 All checks are server-side and deny-by-default.
+
+## Stage 8 Task 06 — Playwright closure (D10, D11, D16)
+
+| Checklist item                          | Requirement mapping                       | Implementation                                                                                                                                                                                                             | Verification                                                                                                                      | Status |
+| --------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| D10 — Playwright test maintenance       | FR-S8-001/006/007/008/009/010/011, FR-020 | Corrected stale accessible names/roles, `.dashboard-record-meta`, multi-student issuance workflow, separate student portal login, share labels, and the mobile user-menu accessible name. Added scoped role/audit cleanup. | Local suite: 124 discovered, 122 passed, 2 justified skips, 0 failed, 0 flaky (16.7 min). Desktop 62/62; mobile 60/60 applicable. | Tested |
+| D11 — Production-only separation        | Release engineering                       | `playwright.config.ts` `testIgnore: ["production/**"]`; production config requires `PRODUCTION_E2E_AUTHORIZED=true` and rejects localhost by default. Dedicated npm scripts documented.                                    | Production inventory 18 tests / 3 files, not executed against local or production. Local discovery reduced from 142 to 124.       | Tested |
+| D16 — Complete applicable browser suite | FR-S8-001…011, FR-020                     | Disposable compiled backup agent wired into E2E; deterministic `globalTeardown`; 39-migration disposable database; rate-limit reset per test; one-worker sequencing.                                                       | 122/122 applicable tests passed; security browser regression passed; backup agent `Status: ready`; local `/api/health` HTTP 200.  | Tested |
+
+Evidence: `docs/STAGE-8-TASK-06-PLAYWRIGHT-CLOSURE.md` and `docs/evidence/stage-8j/task-06/`.

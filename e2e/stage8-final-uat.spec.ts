@@ -11,7 +11,10 @@ import { expect, test } from "./test-base";
 
 const fixture = JSON.parse(
   readFileSync(resolve(process.cwd(), ".playwright-e2e-fixture.json"), "utf8"),
-) as Record<"E2E_ADMIN_EMAIL" | "E2E_ADMIN_PASSWORD", string>;
+) as Record<
+  "E2E_ADMIN_EMAIL" | "E2E_ADMIN_PASSWORD" | "E2E_FACULTY_EMAIL" | "E2E_FACULTY_PASSWORD",
+  string
+>;
 const prisma = getE2ePrisma();
 const evidenceDir = resolve(process.cwd(), "docs/evidence/stage-8j/final-uat");
 const taskEvidenceDir = resolve(process.cwd(), "docs/evidence/stage-8j/task-01");
@@ -589,6 +592,7 @@ test.describe("Stage 8 final authorization UAT", () => {
   });
   test("Administrator configures durable backup notification settings and visibility", async ({
     page,
+    browser,
   }, testInfo) => {
     const startedAt = new Date();
     const administrator = await prisma.user.findUniqueOrThrow({
@@ -602,7 +606,19 @@ test.describe("Stage 8 final authorization UAT", () => {
     try {
       await login(page, fixture.E2E_ADMIN_EMAIL, fixture.E2E_ADMIN_PASSWORD);
       await page.goto("/backups");
+      await expect(page.getByRole("heading", { name: "Backup & Restore" })).toBeVisible();
+      await expect(page.getByText(/Reachable: yes · Status: ready/)).toBeVisible();
       await expect(page.getByRole("heading", { name: "Backup Notifications" })).toBeVisible();
+
+      const deniedContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
+      try {
+        const deniedPage = await deniedContext.newPage();
+        await login(deniedPage, fixture.E2E_FACULTY_EMAIL, fixture.E2E_FACULTY_PASSWORD);
+        await deniedPage.goto("/backups");
+        await expect(deniedPage).toHaveURL(/\/dashboard$/);
+      } finally {
+        await deniedContext.close();
+      }
 
       const enabled = page.getByRole("checkbox", { name: "Backup email notifications enabled" });
       if (!(await enabled.isChecked())) await enabled.check();

@@ -30,6 +30,13 @@ async function login(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Sign In Securely" }).click();
 }
 
+async function loginStudent(page: Page, email: string, password: string) {
+  await page.goto("/student/login");
+  await page.getByLabel("Institutional Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign In to Student Portal" }).click();
+}
+
 async function loginAdmin(page: Page) {
   await login(page, fixture.E2E_ADMIN_EMAIL, fixture.E2E_ADMIN_PASSWORD);
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 });
@@ -119,19 +126,19 @@ test.describe.serial("Dual-method student password reset", () => {
       baseURL: new URL(page.url()).origin,
     });
     const studentPage = await studentContext.newPage();
-    await login(studentPage, student.email, fixture.E2E_ADMIN_PASSWORD);
-    await expect(studentPage).toHaveURL(/\/login$/);
+    await loginStudent(studentPage, student.email, fixture.E2E_ADMIN_PASSWORD);
+    await expect(studentPage).toHaveURL(/\/student\/login$/);
     await expect(studentPage.locator(".auth-error")).toHaveText("Invalid email or password.");
 
-    await login(studentPage, student.email, temporaryPassword);
+    await loginStudent(studentPage, student.email, temporaryPassword);
     await expect(studentPage).toHaveURL(/\/student\/change-password$/);
     await studentPage.getByLabel("Current Password").fill(temporaryPassword);
     await studentPage.getByLabel("New Password", { exact: true }).fill(finalPassword);
     await studentPage.getByLabel("Confirm New Password", { exact: true }).fill(finalPassword);
     await studentPage.getByRole("button", { name: "Update Password" }).click();
-    await expect(studentPage).toHaveURL(/\/login\?notice=password-updated$/);
+    await expect(studentPage).toHaveURL(/\/student\/login\?notice=password-updated$/);
 
-    await login(studentPage, student.email, finalPassword);
+    await loginStudent(studentPage, student.email, finalPassword);
     await expect(studentPage).toHaveURL(/\/student$/, { timeout: 20_000 });
     await expect(studentPage.getByText("Phase 6 E2E Badge").first()).toBeVisible();
     await studentContext.close();
@@ -188,14 +195,14 @@ test.describe.serial("Dual-method student password reset", () => {
       baseURL: new URL(page.url()).origin,
     });
     const studentPage = await studentContext.newPage();
-    await login(studentPage, student.email, temporaryPassword);
+    await loginStudent(studentPage, student.email, temporaryPassword);
     await expect(studentPage).toHaveURL(/\/student\/change-password$/);
     await studentPage.getByLabel("Current Password").fill(temporaryPassword);
     await studentPage.getByLabel("New Password", { exact: true }).fill(finalPassword);
     await studentPage.getByLabel("Confirm New Password", { exact: true }).fill(finalPassword);
     await studentPage.getByRole("button", { name: "Update Password" }).click();
-    await expect(studentPage).toHaveURL(/\/login\?notice=password-updated$/);
-    await login(studentPage, student.email, finalPassword);
+    await expect(studentPage).toHaveURL(/\/student\/login\?notice=password-updated$/);
+    await loginStudent(studentPage, student.email, finalPassword);
     await expect(studentPage).toHaveURL(/\/student$/, { timeout: 20_000 });
     await expect(studentPage.getByText("Phase 6 E2E Badge").first()).toBeVisible();
     await studentContext.close();

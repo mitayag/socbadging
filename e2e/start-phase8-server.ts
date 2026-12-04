@@ -1,5 +1,6 @@
 import { execFile, spawn } from "node:child_process";
-import { mkdtemp, unlink, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { mkdir, mkdtemp, rm, unlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -87,6 +88,50 @@ async function main() {
     { mode: 0o600, flag: "wx" },
   );
 
+  // Start the compiled, disposable backup agent so the Backup & Restore
+  // interface is exercised with a genuinely ready agent. The compiled artifact
+  // is produced by `npm run build:backup-agent`.
+  const backupToken = "phase8-disposable-e2e-backup-agent-token";
+  const backupPassphrase = `phase8-e2e-backup-${randomUUID()}`;
+  const backupRoot = join(directory, "backup-artifacts");
+  const backupPassphrasePath = join(directory, "backup-passphrase");
+  await mkdir(backupRoot, { recursive: true, mode: 0o700 });
+  await writeFile(backupPassphrasePath, `${backupPassphrase}\n`, { mode: 0o600, flag: "wx" });
+  const backupAgent = spawn("node", [resolve("dist/backup-agent/backup-agent.js")], {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      BACKUP_ROOT: backupRoot,
+      BACKUP_PROJECT: "hau-phase8-e2e",
+      BACKUP_DRILL_PROJECT: "hau-phase8-e2e-drill",
+      BACKUP_PASSPHRASE_FILE: backupPassphrasePath,
+      BACKUP_AGENT_TOKEN: backupToken,
+      BACKUP_AGENT_HOST: "127.0.0.1",
+      BACKUP_AGENT_PORT: "3200",
+      BACKUP_MIN_FREE_BYTES: "1",
+      BACKUP_OFFSITE_DIR: "",
+    },
+  });
+  const agentExit = new Promise<void>((resolveExit) => {
+    backupAgent.once("exit", () => resolveExit());
+    backupAgent.once("error", () => resolveExit());
+  });
+  const waitForAgent = async () => {
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      try {
+        const response = await fetch("http://127.0.0.1:3200/v1/health", {
+          headers: { authorization: `Bearer ${backupToken}` },
+        });
+        if (response.ok) return;
+      } catch {
+        // Agent is still starting.
+      }
+      await new Promise((resolveWait) => setTimeout(resolveWait, 500));
+    }
+    throw new Error("Disposable backup agent did not become ready");
+  };
+  await waitForAgent();
+
   const databaseUrl = new URL(
     process.env.TEST_DATABASE_URL ?? "mysql://invalid:invalid@127.0.0.1/invalid",
   );
@@ -117,6 +162,12 @@ async function main() {
       `SIGNING_KEY_ID=${keyId}`,
       "-e",
       "SIGNING_CRYPTOSUITE=eddsa-rdfc-2022",
+      "-e",
+      "BACKUP_AGENT_URL=http://host.docker.internal:3200",
+      "-e",
+      `BACKUP_AGENT_TOKEN=${backupToken}`,
+      "-e",
+      "BACKUP_AGENT_HEALTH_TIMEOUT_MS=5000",
       "hau-phase8-e2e-app",
       "./node_modules/.bin/next",
       "dev",
@@ -130,11 +181,14 @@ async function main() {
 
   const close = async (signal: NodeJS.Signals) => {
     child.kill(signal);
+    backupAgent.kill(signal);
+    await agentExit.catch(() => undefined);
     await run("docker", ["rm", "-f", webContainer]).catch(() => undefined);
     if (signer.listening) await stopSigner();
     await new Promise<void>((resolveClose) => signerControl.close(() => resolveClose()));
     await unlink(signerMetadataPath).catch(() => undefined);
     await unlink(privateKeyPath).catch(() => undefined);
+    await rm(directory, { recursive: true, force: true }).catch(() => undefined);
     process.exit(0);
   };
   process.once("SIGINT", () => void close("SIGINT"));

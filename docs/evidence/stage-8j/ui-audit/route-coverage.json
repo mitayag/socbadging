@@ -1,239 +1,239 @@
 {
-  "generatedAt": "2026-12-03T19:19:09.223Z",
+  "generatedAt": "2026-12-04T21:45:55.896Z",
   "coverage": [
     {
       "role": "admin",
       "path": "/dashboard",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/faculty",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/roles-permissions",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/departments",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/students",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/classes",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/students",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/badges",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/issued",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/classes/phase6-e2e-class/settings",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/catalog",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/library",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/issued",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/monitoring",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/backups",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/notifications",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/audit-logs",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/settings",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/account",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/issued/phase6-e2e-signed-original",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/faculty/phase6-e2e-faculty/delegation",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "admin",
       "path": "/faculty/phase6-e2e-faculty/suspension",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/dashboard",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/classes",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/students",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/badges",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/issued",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/classes/phase6-e2e-class/settings",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/library",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/issued",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/monitoring",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/profile",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "faculty",
       "path": "/account",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "student",
       "path": "/student",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "student",
       "path": "/student/badges",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "student",
       "path": "/student/badges/phase6-e2e-signed-original",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "student",
       "path": "/student/notifications",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "student",
       "path": "/student/profile",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "student",
       "path": "/student/help",
       "status": "inspected",
-      "axeViolationTypes": 0
+      "axeViolationTypes": 1
     },
     {
       "role": "public",

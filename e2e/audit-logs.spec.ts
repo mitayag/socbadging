@@ -38,8 +38,8 @@ test.describe.serial("Audit logs management", () => {
       "Recorded",
     ]);
     await expect(table.locator("tbody tr")).toHaveCount(5);
-    await expect(page.locator(".faculty-result-meta")).toContainText(/\d+ audit records/);
-    await expect(page.locator(".faculty-result-meta")).toContainText("Page 1 of");
+    await expect(page.locator(".dashboard-record-meta")).toContainText(/\d+ audit records/);
+    await expect(page.locator(".dashboard-record-meta")).toContainText("Page 1 of");
     await expect(table).toHaveCSS("max-height", "550px");
     await expect(table).toHaveCSS("overflow", "auto");
     await expect(page.locator(".audit-table thead th").first()).toHaveCSS("position", "sticky");
@@ -50,20 +50,20 @@ test.describe.serial("Audit logs management", () => {
       .click();
     await expect(page).toHaveURL(/page=2/);
     await expect(table.locator("tbody tr").first()).toBeVisible();
-    await expect(page.locator(".faculty-result-meta")).toContainText("Page 2 of");
+    await expect(page.locator(".dashboard-record-meta")).toContainText("Page 2 of");
     await page
       .getByRole("navigation", { name: "Audit records pages" })
       .getByRole("link", { name: "Previous" })
       .click();
     await expect(page).not.toHaveURL(/page=2/);
 
-    const totalText = await page.locator(".faculty-result-meta").innerText();
+    const totalText = await page.locator(".dashboard-record-meta").innerText();
     const total = Number(totalText.match(/(\d+) audit records/)?.[1] ?? 0);
     await page.getByLabel("Rows per page").selectOption("10");
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page).toHaveURL(/pageSize=10/);
     await expect(table.locator("tbody tr")).toHaveCount(Math.min(total, 10));
-    await expect(page.locator(".faculty-result-meta")).toContainText("Page 1 of");
+    await expect(page.locator(".dashboard-record-meta")).toContainText("Page 1 of");
 
     await page.goto("/audit-logs");
     await page.getByLabel("Search audit logs").fill("Badge");
@@ -126,10 +126,10 @@ test.describe.serial("Audit logs management", () => {
     await page.getByLabel("To date").fill(future);
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page.getByText(/No audit records match these filters/i)).toBeVisible();
-    await expect(page.locator(".faculty-result-meta")).toContainText("0 audit records");
+    await expect(page.locator(".dashboard-record-meta")).toContainText("0 audit records");
 
     await page.goto("/audit-logs");
-    await expect(page.locator(".faculty-result-meta")).toContainText("Page 1 of");
+    await expect(page.locator(".dashboard-record-meta")).toContainText("Page 1 of");
     await page.getByLabel("Search audit logs").fill("nothing-matches-this");
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page.getByText(/No audit records match these filters/i)).toBeVisible();

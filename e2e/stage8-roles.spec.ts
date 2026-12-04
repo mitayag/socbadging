@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 import type { Page } from "@playwright/test";
 
+import { getE2ePrisma } from "./db";
 import { expect, test } from "./test-base";
 
 type Fixture = Record<
@@ -16,6 +17,7 @@ const fixture = JSON.parse(
 
 const suffix = `${Date.now()}`.slice(-7);
 const roleName = `Stage 8 Reviewer ${suffix}`;
+const suiteStartedAt = new Date();
 
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");
@@ -131,5 +133,33 @@ test.describe.serial("Stage 8 roles and permissions", () => {
     await page.getByLabel("View departments").check();
     await page.getByRole("button", { name: "Save Delegation" }).click();
     await expect(page.getByText("Delegation updated successfully.")).toBeVisible();
+  });
+
+  test.afterAll(async () => {
+    const prisma = getE2ePrisma();
+    await prisma.auditLog.deleteMany({ where: { createdAt: { gte: suiteStartedAt } } });
+    const role = await prisma.facultyRole.findUnique({
+      where: { slug: `stage8-reviewer-${suffix}` },
+      select: { id: true },
+    });
+    const createdFaculty = await prisma.user.findUnique({
+      where: { normalizedEmail: `stage8-created-${suffix}@example.test` },
+      select: { id: true },
+    });
+    const userIds = [createdFaculty?.id].filter((value): value is string => Boolean(value));
+    if (role) {
+      await prisma.facultyRoleAssignment.deleteMany({ where: { roleId: role.id } });
+      await prisma.facultyRolePermission.deleteMany({ where: { roleId: role.id } });
+      await prisma.facultyRole.deleteMany({ where: { id: role.id } });
+    }
+    if (userIds.length) {
+      await prisma.auditLog.deleteMany({
+        where: { OR: [{ actorUserId: { in: userIds } }, { entityId: { in: userIds } }] },
+      });
+      await prisma.session.deleteMany({ where: { userId: { in: userIds } } });
+      await prisma.facultyRoleAssignment.deleteMany({ where: { userId: { in: userIds } } });
+      await prisma.facultyProfile.deleteMany({ where: { userId: { in: userIds } } });
+      await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    }
   });
 });

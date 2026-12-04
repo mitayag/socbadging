@@ -1,0 +1,36 @@
+# Console warnings observed in the local Playwright run
+
+Run: 2026-12-04T21:34:36Z UTC
+Source log: local-suite-execution.log
+
+## Destination-stream diagnostics (7 occurrences)
+
+174:[WebServer] ⨯ Error: The destination stream errored while writing data.
+184:[WebServer] ⨯ Error: The destination stream errored while writing data.
+234:[WebServer] ⨯ Error: The destination stream errored while writing data.
+297:[WebServer] ⨯ Error: The destination stream errored while writing data.
+301:[WebServer] ⨯ Error: The destination stream errored while writing data.
+313:[WebServer] ⨯ Error: The destination stream errored while writing data.
+326:[WebServer] ⨯ Error: The destination stream errored while writing data.
+
+Interpretation: Next.js dev server logs this when the browser navigates away or closes a context while an RSC response is still streaming. Every occurrence sits between passing tests; no assertion failed and no user-facing error was produced.
+
+## React hydration diagnostic (1 occurrence)
+
+245:[WebServer] [browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+280:[WebServer] -                               style={{caret-color:"transparent"}}
+288:[WebServer] -                               style={{caret-color:"transparent"}}
+
+Interpretation: Playwright screenshot caret hiding injects inline style caret-color: transparent on input/textarea/contenteditable elements before a screenshot and restores it afterwards.
+Evidence from installed Playwright core (node_modules/playwright-core/lib/coreBundle.js:21121-21129):
+          value: element3.style.getPropertyValue("caret-color"),
+          priority: element3.style.getPropertyPriority("caret-color")
+        });
+        element3.style.setProperty("caret-color", "transparent", "important");
+      });
+    }
+    cleanupCallbacks.push(() => {
+      for (const [element3, value2] of elements)
+        element3.style.setProperty("caret-color", value2.value, value2.priority);
+
+Classification: test-infrastructure artifact. Not an application hydration defect.

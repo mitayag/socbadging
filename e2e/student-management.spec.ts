@@ -55,7 +55,7 @@ test.describe.serial("Student account management", () => {
 
     const table = page.getByRole("region", { name: "Student accounts table" });
     await expect(table.locator("tbody tr")).toHaveCount(5);
-    await expect(page.locator(".faculty-result-meta")).toContainText("Page 1 of");
+    await expect(page.locator(".dashboard-record-meta")).toContainText("Page 1 of");
     await expect(page.locator('select[name="pageSize"]')).toHaveValue("5");
 
     const addPanel = page.locator("details.panel").filter({ hasText: "Add Student" });

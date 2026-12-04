@@ -48,17 +48,17 @@ test.describe("Stage 6A public credential sharing", () => {
     expect(html).not.toContain("2026-00001");
 
     await expect(
-      page.getByRole("link", { name: "Add certification to LinkedIn profile" }),
+      page.getByRole("link", { name: "Add to LinkedIn Profile", exact: true }),
     ).toHaveAttribute("href", /linkedin\.com\/profile\/add/);
-    await expect(page.getByRole("link", { name: "Share on LinkedIn" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "LinkedIn", exact: true })).toHaveAttribute(
       "href",
       /linkedin\.com\/sharing/,
     );
-    await expect(page.getByRole("link", { name: "Share on Facebook" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Facebook", exact: true })).toHaveAttribute(
       "href",
       /facebook\.com\/sharer/,
     );
-    await expect(page.getByRole("link", { name: "Share on X" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "X", exact: true })).toHaveAttribute(
       "href",
       /x\.com\/intent/,
     );
@@ -74,7 +74,7 @@ test.describe("Stage 6A public credential sharing", () => {
     await page.goto(`/student/badges/${fixture.E2E_SIGNED_REPLACEMENT_ISSUANCE_ID}`);
 
     await expect(
-      page.getByRole("link", { name: "Add certification to LinkedIn profile" }),
+      page.getByRole("link", { name: "Add to LinkedIn Profile", exact: true }),
     ).toHaveAttribute("href", /linkedin\.com\/profile\/add/);
     await expect(page.getByRole("button", { name: /copy verification link/i })).toBeVisible();
     await expect(page.getByRole("link", { name: "Download Badge Image" })).toBeVisible();

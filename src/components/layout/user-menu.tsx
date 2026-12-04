@@ -84,6 +84,7 @@ export function UserMenu({ actor }: { actor: Actor }) {
         aria-controls="user-menu-panel"
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label={`${actor.name} ${roleLabel}, open user menu`}
         className="user-menu-trigger"
         onClick={() => setOpen((value) => !value)}
         onKeyDown={onButtonKeyDown}

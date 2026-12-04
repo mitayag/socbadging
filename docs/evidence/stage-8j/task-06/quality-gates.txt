@@ -1,0 +1,48 @@
+# Stage 8 Task 06 quality gates
+
+Date: 2026-12-04T21:34:46Z UTC
+
+## Prettier
+npm run format -> PASS (All matched files use Prettier code style!)
+
+## ESLint
+npm run lint -> PASS (0 warnings, 0 errors)
+
+## TypeScript
+npm run typecheck -> PASS (tsc --noEmit)
+
+## Unit tests
+ Test Files  132 passed (132)
+      Tests  957 passed (957)
+   Duration  19.66s (transform 3.00s, setup 15.56s, import 18.05s, tests 16.87s, environment 93.01s)
+
+## MariaDB integration tests
+TEST_DATABASE_URL=mysql://root:root@127.0.0.1:3311/badging_stage8_test
+ Test Files  38 passed | 4 skipped (42)
+      Tests  268 passed | 13 skipped (281)
+   Duration  33.35s (transform 669ms, setup 97ms, import 5.33s, tests 22.88s, environment 2ms)
+Gated opt-in suites (skipped intentionally): backup-agent-operational, backup-offsite-operational, backup-notification.mailpit, faculty-suspension-expiration.mailpit.
+
+## Production build
+DATABASE_URL=mysql://build:build@127.0.0.1:3306/build APP_URL=http://localhost:3000 npm run build -> PASS
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+## Local health
+GET http://127.0.0.1:3000/api/health -> HTTP 200
+{"status":"ok","service":"hau-soc-badging-system","readiness":"ready","database":{"status":"ready"},"notifications":{"status":"degraded","workerHeartbeat":"stale"},"signer":{"status":"ready","keyId":"http://127.0.0.1:3000/api/issuers/hau-soc/keys/key-local","cryptosuite":"eddsa-rdfc-2022"},"backupAgent":{"status":"unavailable","reachable":false}}
+
+## Migrations
+Primary local database (127.0.0.1:3307): 39 applied
+Disposable E2E database (127.0.0.1:3311/badging_stage8_e2e): 39 applied
+Disposable integration database (127.0.0.1:3311/badging_stage8_test): 39 applied
+Production migrations recorded elsewhere: 22 (not contacted in Task 06).
+
+## Post-run verification
+After the full browser run regenerated three JSON evidence files, `npx prettier --write` was applied to
+`docs/evidence/stage-8j/accessibility/axe-results.json`,
+`docs/evidence/stage-8j/ui-audit/overflow-results.json`, and
+`docs/evidence/stage-8j/ui-audit/route-coverage.json` (formatting only).
+Recheck: `npm run format` -> PASS; `npm run lint` -> PASS; `npm run typecheck` -> PASS.

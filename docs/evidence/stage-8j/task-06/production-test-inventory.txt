@@ -1,0 +1,20 @@
+Listing tests:
+  [desktop] › stage7-acceptance.spec.ts:129:3 › Stage 7 production acceptance › administrator creates and approves a shared badge from the migrated course
+  [desktop] › stage7-acceptance.spec.ts:142:3 › Stage 7 production acceptance › faculty assign the shared badge, cannot duplicate it, and cannot cross class boundaries
+  [desktop] › stage7-acceptance.spec.ts:206:3 › Stage 7 production acceptance › administrator approves the faculty proposal, verifies usage and creates a version
+  [desktop] › stage7-acceptance.spec.ts:249:3 › Stage 7 production acceptance › student portal access is role-scoped for both test students
+  [desktop] › stage7-evidence.spec.ts:39:3 › Stage 7 production evidence › captures catalog, library, class assignment, audit and student portal
+  [desktop] › stageh-acceptance.spec.ts:26:3 › Production public verification › health, issuer, signing key, and status list are ready
+  [desktop] › stageh-acceptance.spec.ts:77:3 › STAGEH authenticated production acceptance › Administrator login, dashboard, and management access
+  [desktop] › stageh-acceptance.spec.ts:97:3 › STAGEH authenticated production acceptance › Faculty login, assigned classes, and Administrator denial
+  [desktop] › stageh-acceptance.spec.ts:109:3 › STAGEH authenticated production acceptance › Student login, badge dashboard, ownership isolation, and staff denial
+  [mobile] › stage7-acceptance.spec.ts:129:3 › Stage 7 production acceptance › administrator creates and approves a shared badge from the migrated course
+  [mobile] › stage7-acceptance.spec.ts:142:3 › Stage 7 production acceptance › faculty assign the shared badge, cannot duplicate it, and cannot cross class boundaries
+  [mobile] › stage7-acceptance.spec.ts:206:3 › Stage 7 production acceptance › administrator approves the faculty proposal, verifies usage and creates a version
+  [mobile] › stage7-acceptance.spec.ts:249:3 › Stage 7 production acceptance › student portal access is role-scoped for both test students
+  [mobile] › stage7-evidence.spec.ts:39:3 › Stage 7 production evidence › captures catalog, library, class assignment, audit and student portal
+  [mobile] › stageh-acceptance.spec.ts:26:3 › Production public verification › health, issuer, signing key, and status list are ready
+  [mobile] › stageh-acceptance.spec.ts:77:3 › STAGEH authenticated production acceptance › Administrator login, dashboard, and management access
+  [mobile] › stageh-acceptance.spec.ts:97:3 › STAGEH authenticated production acceptance › Faculty login, assigned classes, and Administrator denial
+  [mobile] › stageh-acceptance.spec.ts:109:3 › STAGEH authenticated production acceptance › Student login, badge dashboard, ownership isolation, and staff denial
+Total: 18 tests in 3 files
