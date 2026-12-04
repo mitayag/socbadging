@@ -26,6 +26,7 @@ import { processMonitoringReminders } from "@/modules/monitoring/services/monito
 import { processFacultyNotifications } from "@/modules/faculty/services/faculty-notification-worker";
 import { processFacultySuspensionExpirations } from "@/modules/faculty/services/faculty-suspension-expiration-service";
 import { processBackupSchedule } from "@/modules/backup/services/backup-worker";
+import { processBackupNotifications } from "@/modules/backup/services/backup-notification-worker";
 import { calculateNextAttempt, classifySmtpFailure } from "./retry-policy";
 import type { SmtpTransport } from "./smtp-client";
 
@@ -441,13 +442,20 @@ export async function runDeliveryCycle(
   } catch {
     // Backup schedule failures are audited by the backup worker when possible.
   }
+  let backupProcessed = 0;
+  if (prisma.backupNotification) {
+    const backup = await processBackupNotifications(prisma, smtp, config);
+    backupProcessed = backup.processed;
+    if (backup.mailStatus === "degraded") mailStatus = "degraded";
+  }
   return {
     processed:
       claimed.length +
       enrollmentProcessed +
       reminderProcessed +
       expiredSuspensions +
-      facultyProcessed,
+      facultyProcessed +
+      backupProcessed,
     mailStatus,
   };
 }

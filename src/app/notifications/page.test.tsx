@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   actor: null as Actor | null,
   list: vi.fn(),
   suppressions: vi.fn(),
+  backupNotifications: vi.fn(),
 }));
 vi.mock("@/modules/identity/services/current-actor", () => ({
   getCurrentActor: vi.fn(async () => state.actor),
@@ -18,11 +19,19 @@ vi.mock("@/modules/notifications/services/notification-query-service", () => ({
 vi.mock("@/modules/notifications/services/recipient-suppression-service", () => ({
   listActiveSuppressions: state.suppressions,
 }));
+vi.mock("@/modules/backup/services/backup-notification-query-service", () => ({
+  listBackupNotifications: state.backupNotifications,
+}));
 vi.mock("@/components/layout/app-shell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
 vi.mock("@/components/notifications/notification-list", () => ({
   NotificationList: () => <p>Notification List</p>,
+}));
+vi.mock("@/components/notifications/backup-notification-list", () => ({
+  BackupNotificationList: ({ items }: { items: unknown[] }) => (
+    <p>Backup Notifications ({items.length})</p>
+  ),
 }));
 vi.mock("@/components/notifications/suppressed-recipient-list", () => ({
   SuppressedRecipientList: ({ items }: { items: unknown[] }) => (
@@ -49,12 +58,14 @@ describe("NotificationsPage", () => {
       role: "ADMIN",
     });
     state.suppressions.mockResolvedValue([]);
+    state.backupNotifications.mockResolvedValue([]);
   });
 
   it("renders the Administrator delivery dashboard", async () => {
     render(await NotificationsPage({ searchParams: Promise.resolve({ status: "FAILED" }) }));
     expect(screen.getByRole("heading", { name: "Email Notifications" })).toBeInTheDocument();
     expect(screen.getByText("Notification List")).toBeInTheDocument();
+    expect(screen.getByText("Backup Notifications (0)")).toBeInTheDocument();
     expect(state.list).toHaveBeenCalledWith(admin, expect.objectContaining({ status: "FAILED" }));
   });
 

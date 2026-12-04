@@ -1,0 +1,55 @@
+{
+  "task": "Stage 8J Task 03 - backup and restore notifications",
+  "date": "2026-12-04",
+  "unit": {
+    "files": 129,
+    "tests": 940,
+    "status": "passed"
+  },
+  "integration": {
+    "newSuite": {
+      "file": "src/modules/backup/services/backup-notification.integration.test.ts",
+      "tests": 22,
+      "status": "passed"
+    },
+    "targetedExisting": { "files": 2, "tests": 11, "status": "passed" }
+  },
+  "mailpit": {
+    "file": "src/modules/backup/services/backup-notification.mailpit.integration.test.ts",
+    "tests": 1,
+    "status": "passed",
+    "transport": "actual SMTP to disposable Mailpit container"
+  },
+  "browser": {
+    "file": "e2e/stage8-final-uat.spec.ts",
+    "desktop": "passed",
+    "mobile": "passed",
+    "screenshots": [
+      "backup-notification-settings-desktop.png",
+      "backup-notification-settings-mobile.png",
+      "backup-notification-visibility-desktop.png",
+      "backup-notification-visibility-mobile.png"
+    ]
+  },
+  "static": {
+    "prettier": "passed",
+    "eslint": "passed with zero warnings",
+    "typecheck": "passed",
+    "productionBuild": "passed"
+  },
+  "migrations": {
+    "localDevelopment": 39,
+    "integrationTest": 39,
+    "disposableE2E": 39,
+    "production": 22,
+    "productionAccessed": false
+  },
+  "health": {
+    "status": "ok",
+    "readiness": "ready",
+    "database": "ready",
+    "notifications": "ready",
+    "workerHeartbeat": "fresh",
+    "signer": "ready"
+  }
+}

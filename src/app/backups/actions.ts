@@ -13,6 +13,7 @@ import {
   updateBackupSchedule,
   verifyBackup,
 } from "@/modules/backup/services/backup-service";
+import { updateBackupNotificationSettings } from "@/modules/backup/services/backup-notification-settings-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 
 function message(error: unknown, fallback: string) {
@@ -128,4 +129,25 @@ export async function deleteBackupAction(formData: FormData) {
     error = message(cause, "Unable to delete backup.");
   }
   await finish("backup-deleted", error);
+}
+
+export async function notificationSettingsAction(formData: FormData) {
+  const actor = await getCurrentActor();
+  let error = "";
+  try {
+    if (!actor) throw new Error("You are not authorized.");
+    await updateBackupNotificationSettings(actor, {
+      enabled: formData.get("enabled") === "on",
+      notifyOnSuccess: formData.get("notifyOnSuccess") === "on",
+      notifyOnFailure: formData.get("notifyOnFailure") === "on",
+      notifyOnVerificationFailure: formData.get("notifyOnVerificationFailure") === "on",
+      notifyOnStorageWarning: formData.get("notifyOnStorageWarning") === "on",
+      notifyOnRestoreDrill: formData.get("notifyOnRestoreDrill") === "on",
+      cooldownMinutes: Number(formData.get("cooldownMinutes") ?? 60),
+      recipientUserIds: formData.getAll("recipientUserIds").map(String),
+    });
+  } catch (cause) {
+    error = message(cause, "Unable to update backup notification settings.");
+  }
+  await finish("notification-settings-updated", error);
 }

@@ -166,6 +166,23 @@ enum BackupDrillStatus {
   FAILED
 }
 
+enum BackupVerificationStatus {
+  NOT_VERIFIED
+  PASSED
+  FAILED
+}
+
+enum BackupNotificationEventType {
+  BACKUP_SUCCEEDED
+  BACKUP_FAILED
+  VERIFICATION_FAILED
+  OFFSITE_REPLICATION_FAILED
+  INSUFFICIENT_STORAGE
+  SCHEDULE_MISSED
+  RESTORE_DRILL_PASSED
+  RESTORE_DRILL_FAILED
+}
+
 enum FacultySuspensionAction {
   SUSPENDED
   REACTIVATED
@@ -309,6 +326,9 @@ model User {
   backupDrills                         BackupRestoreDrill[]          @relation("BackupDrillRequester")
   backupScheduleUpdates                BackupSchedule[]              @relation("BackupScheduleUpdater")
   backupDownloadGrants                 BackupDownloadGrant[]         @relation("BackupDownloadGrantUser")
+  backupNotifications                  BackupNotification[]          @relation("BackupNotificationRecipient")
+  backupNotificationsCreated           BackupNotification[]          @relation("BackupNotificationCreator")
+  backupNotificationSettingsUpdates    BackupNotificationSettings[]  @relation("BackupNotificationSettingsUpdater")
   facultyAccountAuthorizationsAsActor  FacultyAccountAuthorization[] @relation("FacultyAccountAuthorizationActor")
   facultyAccountAuthorizationsAsTarget FacultyAccountAuthorization[] @relation("FacultyAccountAuthorizationTarget")
   facultyAccountAuthorizationsGranted  FacultyAccountAuthorization[] @relation("FacultyAccountAuthorizationGrantor")
@@ -859,6 +879,7 @@ model NotificationDeliveryEvent {
   enrollmentNotificationId String?                     @map("enrollment_notification_id")
   monitoringReminderId     String?                     @map("monitoring_reminder_id")
   facultyNotificationId    String?                     @map("faculty_notification_id")
+  backupNotificationId     String?                     @map("backup_notification_id")
   providerEventId          String                      @unique @map("provider_event_id") @db.VarChar(191)
   source                   NotificationEventSource     @default(WEBHOOK)
   eventType                NotificationEventType       @map("event_type")
@@ -874,11 +895,13 @@ model NotificationDeliveryEvent {
   enrollmentNotification   EnrollmentNotification?     @relation(fields: [enrollmentNotificationId], references: [id], onDelete: SetNull)
   monitoringReminder       MonitoringReminder?         @relation(fields: [monitoringReminderId], references: [id], onDelete: SetNull)
   facultyNotification      FacultyNotification?        @relation(fields: [facultyNotificationId], references: [id], onDelete: SetNull)
+  backupNotification       BackupNotification?         @relation(fields: [backupNotificationId], references: [id], onDelete: SetNull)
 
   @@index([notificationDeliveryId, occurredAt])
   @@index([enrollmentNotificationId, occurredAt], map: "notification_delivery_events_delivery_occurred_idx")
   @@index([monitoringReminderId, occurredAt], map: "notification_delivery_events_monitoring_occurred_idx")
   @@index([facultyNotificationId, occurredAt], map: "notification_delivery_events_faculty_occurred_idx")
+  @@index([backupNotificationId, occurredAt], map: "notification_delivery_events_backup_occurred_idx")
   @@index([providerMessageId], map: "notification_delivery_events_provider_message_idx")
   @@index([eventType, occurredAt], map: "notification_delivery_events_type_occurred_idx")
   @@map("notification_delivery_events")
@@ -1094,22 +1117,24 @@ model FacultySuspensionHistory {
 }
 
 model BackupJob {
-  id                   String                @id @default(cuid())
-  type                 BackupJobType         @default(MANUAL)
-  status               BackupJobStatus       @default(QUEUED)
-  artifactName         String?               @map("artifact_name") @db.VarChar(255)
-  checksumSha256       String?               @map("checksum_sha256") @db.Char(64)
-  sizeBytes            BigInt?               @map("size_bytes")
-  encrypted            Boolean               @default(true)
-  requestedByUserId    String                @map("requested_by_user_id")
-  startedAt            DateTime?             @map("started_at")
-  finishedAt           DateTime?             @map("finished_at")
-  verifiedAt           DateTime?             @map("verified_at")
-  errorCode            String?               @map("error_code") @db.VarChar(100)
-  createdAt            DateTime              @default(now()) @map("created_at")
-  updatedAt            DateTime              @updatedAt @map("updated_at")
-  requestedBy          User                  @relation("BackupRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  id                   String                   @id @default(cuid())
+  type                 BackupJobType            @default(MANUAL)
+  status               BackupJobStatus          @default(QUEUED)
+  artifactName         String?                  @map("artifact_name") @db.VarChar(255)
+  checksumSha256       String?                  @map("checksum_sha256") @db.Char(64)
+  sizeBytes            BigInt?                  @map("size_bytes")
+  encrypted            Boolean                  @default(true)
+  requestedByUserId    String                   @map("requested_by_user_id")
+  startedAt            DateTime?                @map("started_at")
+  finishedAt           DateTime?                @map("finished_at")
+  verifiedAt           DateTime?                @map("verified_at")
+  verificationStatus   BackupVerificationStatus @default(NOT_VERIFIED) @map("verification_status")
+  errorCode            String?                  @map("error_code") @db.VarChar(100)
+  createdAt            DateTime                 @default(now()) @map("created_at")
+  updatedAt            DateTime                 @updatedAt @map("updated_at")
+  requestedBy          User                     @relation("BackupRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
   drills               BackupRestoreDrill[]
+  notifications        BackupNotification[]
   backupDownloadGrants BackupDownloadGrant[]
 
   @@index([status, createdAt])
@@ -1134,19 +1159,79 @@ model BackupSchedule {
 }
 
 model BackupRestoreDrill {
-  id                String            @id @default(cuid())
-  backupJobId       String            @map("backup_job_id")
-  status            BackupDrillStatus @default(QUEUED)
-  result            String?           @db.Text
-  requestedByUserId String            @map("requested_by_user_id")
-  startedAt         DateTime?         @map("started_at")
-  finishedAt        DateTime?         @map("finished_at")
-  createdAt         DateTime          @default(now()) @map("created_at")
-  backupJob         BackupJob         @relation(fields: [backupJobId], references: [id], onDelete: Cascade)
-  requestedBy       User              @relation("BackupDrillRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  id                String               @id @default(cuid())
+  backupJobId       String               @map("backup_job_id")
+  status            BackupDrillStatus    @default(QUEUED)
+  result            String?              @db.Text
+  requestedByUserId String               @map("requested_by_user_id")
+  startedAt         DateTime?            @map("started_at")
+  finishedAt        DateTime?            @map("finished_at")
+  createdAt         DateTime             @default(now()) @map("created_at")
+  backupJob         BackupJob            @relation(fields: [backupJobId], references: [id], onDelete: Cascade)
+  requestedBy       User                 @relation("BackupDrillRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  notifications     BackupNotification[]
 
   @@index([status, createdAt])
   @@map("backup_restore_drills")
+}
+
+model BackupNotificationSettings {
+  id                          String   @id @default("default") @db.VarChar(32)
+  enabled                     Boolean  @default(true)
+  notifyOnSuccess             Boolean  @default(true) @map("notify_on_success")
+  notifyOnFailure             Boolean  @default(true) @map("notify_on_failure")
+  notifyOnVerificationFailure Boolean  @default(true) @map("notify_on_verification_failure")
+  notifyOnStorageWarning      Boolean  @default(true) @map("notify_on_storage_warning")
+  notifyOnRestoreDrill        Boolean  @default(true) @map("notify_on_restore_drill")
+  cooldownMinutes             Int      @default(60) @map("cooldown_minutes")
+  recipientUserIds            Json     @map("recipient_user_ids")
+  updatedByUserId             String?  @map("updated_by_user_id")
+  createdAt                   DateTime @default(now()) @map("created_at")
+  updatedAt                   DateTime @updatedAt @map("updated_at")
+  updatedBy                   User?    @relation("BackupNotificationSettingsUpdater", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@map("backup_notification_settings")
+}
+
+model BackupNotification {
+  id                 String                      @id @default(cuid())
+  eventType          BackupNotificationEventType @map("event_type")
+  status             NotificationDeliveryStatus  @default(PENDING)
+  dedupeKey          String                      @unique @map("dedupe_key") @db.VarChar(191)
+  backupJobId        String?                     @map("backup_job_id")
+  backupDrillId      String?                     @map("backup_drill_id")
+  recipientUserId    String                      @map("recipient_user_id")
+  recipientEmail     String                      @map("recipient_email") @db.VarChar(191)
+  recipientName      String                      @map("recipient_name") @db.VarChar(191)
+  subject            String                      @db.VarChar(191)
+  payloadJson        Json                        @map("payload_json")
+  attemptCount       Int                         @default(0) @map("attempt_count")
+  nextAttemptAt      DateTime                    @default(now()) @map("next_attempt_at")
+  claimToken         String?                     @map("claim_token") @db.VarChar(191)
+  claimExpiresAt     DateTime?                   @map("claim_expires_at")
+  lastErrorCategory  String?                     @map("last_error_category") @db.VarChar(50)
+  safeDiagnosticCode String?                     @map("safe_diagnostic_code") @db.VarChar(100)
+  providerMessageId  String?                     @map("provider_message_id") @db.VarChar(191)
+  providerStatus     NotificationProviderStatus? @map("provider_status")
+  providerStatusAt   DateTime?                   @map("provider_status_at")
+  smtpAcceptedAt     DateTime?                   @map("smtp_accepted_at")
+  sentAt             DateTime?                   @map("sent_at")
+  createdByUserId    String?                     @map("created_by_user_id")
+  createdAt          DateTime                    @default(now()) @map("created_at")
+  updatedAt          DateTime                    @updatedAt @map("updated_at")
+  backupJob          BackupJob?                  @relation(fields: [backupJobId], references: [id], onDelete: SetNull)
+  backupDrill        BackupRestoreDrill?         @relation(fields: [backupDrillId], references: [id], onDelete: SetNull)
+  recipient          User                        @relation("BackupNotificationRecipient", fields: [recipientUserId], references: [id], onDelete: Restrict)
+  createdBy          User?                       @relation("BackupNotificationCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  deliveryEvents     NotificationDeliveryEvent[]
+
+  @@index([status, nextAttemptAt])
+  @@index([claimExpiresAt])
+  @@index([recipientUserId, createdAt])
+  @@index([eventType, createdAt])
+  @@index([backupJobId, createdAt])
+  @@index([backupDrillId, createdAt])
+  @@map("backup_notifications")
 }
 
 model FacultyAccountAuthorization {

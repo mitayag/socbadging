@@ -1,10 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { BackupNotificationList } from "@/components/notifications/backup-notification-list";
 import { NotificationList } from "@/components/notifications/notification-list";
 import { SuppressedRecipientList } from "@/components/notifications/suppressed-recipient-list";
 import { RecordPagination } from "@/components/ui/record-pagination";
 import { AuthorizationError } from "@/modules/identity/policies/authorization";
+import { listBackupNotifications } from "@/modules/backup/services/backup-notification-query-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import {
   listNotifications,
@@ -46,9 +48,13 @@ export default async function NotificationsPage({
     throw error;
   }
   let suppressions: Awaited<ReturnType<typeof listActiveSuppressions>> = [];
+  let backupNotifications: Awaited<ReturnType<typeof listBackupNotifications>> = [];
   if (actor.role === "ADMIN") {
     try {
-      suppressions = await listActiveSuppressions(actor);
+      [suppressions, backupNotifications] = await Promise.all([
+        listActiveSuppressions(actor),
+        listBackupNotifications(actor),
+      ]);
     } catch (error) {
       if (error instanceof AuthorizationError) notFound();
       throw error;
@@ -127,6 +133,17 @@ export default async function NotificationsPage({
           {deliveries.page} of {deliveries.totalPages}
         </p>
         <NotificationList items={deliveries.items} />
+        {actor.role === "ADMIN" ? (
+          <section className="panel">
+            <h2>Backup &amp; Restore Alerts</h2>
+            <p className="muted">
+              Durable Administrator alerts for backup completion, failure, verification, storage,
+              missed schedules and isolated restore drills. Retry only re-queues a failed or
+              scheduled alert.
+            </p>
+            <BackupNotificationList items={backupNotifications} />
+          </section>
+        ) : null}
         {actor.role === "ADMIN" ? <SuppressedRecipientList items={suppressions} /> : null}
         <RecordPagination
           label="Notification pages"

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { getBackupNotificationSettings } from "@/modules/backup/services/backup-notification-settings-service";
 import { getBackupSchedule, listBackups } from "@/modules/backup/services/backup-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 
@@ -9,6 +10,7 @@ import {
   deleteBackupAction,
   drillBackupAction,
   importBackupAction,
+  notificationSettingsAction,
   requestBackupDownloadAction,
   scheduleBackupAction,
   signingKeyBackupAction,
@@ -28,8 +30,13 @@ export default async function BackupsPage({
   const query = await searchParams;
   let backups;
   let schedule;
+  let notificationSettings;
   try {
-    [backups, schedule] = await Promise.all([listBackups(actor), getBackupSchedule(actor)]);
+    [backups, schedule, notificationSettings] = await Promise.all([
+      listBackups(actor),
+      getBackupSchedule(actor),
+      getBackupNotificationSettings(actor),
+    ]);
   } catch (error) {
     return (
       <AppShell actor={actor} title="Backup & Restore">
@@ -125,6 +132,95 @@ export default async function BackupsPage({
           <p className="muted">
             Automated backups are opt-in. Retention deletion and scheduled runs are handled by the
             worker; no production restore is exposed here.
+          </p>
+        </section>
+        <section className="panel">
+          <h2>Backup Notifications</h2>
+          <p className="muted">
+            Administrator email alerts cover backup completion, failures, verification, storage,
+            missed schedules and isolated restore drills. Notification delivery never changes the
+            recorded backup outcome.
+          </p>
+          <form action={notificationSettingsAction} className="form-grid">
+            <label className="check-field field full">
+              <input defaultChecked={notificationSettings.enabled} name="enabled" type="checkbox" />
+              Backup email notifications enabled
+            </label>
+            <label className="check-field">
+              <input
+                defaultChecked={notificationSettings.notifyOnSuccess}
+                name="notifyOnSuccess"
+                type="checkbox"
+              />
+              Successful backup completion
+            </label>
+            <label className="check-field">
+              <input
+                defaultChecked={notificationSettings.notifyOnFailure}
+                name="notifyOnFailure"
+                type="checkbox"
+              />
+              Backup failure, off-site failure and missed schedule
+            </label>
+            <label className="check-field">
+              <input
+                defaultChecked={notificationSettings.notifyOnVerificationFailure}
+                name="notifyOnVerificationFailure"
+                type="checkbox"
+              />
+              Verification failure
+            </label>
+            <label className="check-field">
+              <input
+                defaultChecked={notificationSettings.notifyOnStorageWarning}
+                name="notifyOnStorageWarning"
+                type="checkbox"
+              />
+              Insufficient storage warning
+            </label>
+            <label className="check-field">
+              <input
+                defaultChecked={notificationSettings.notifyOnRestoreDrill}
+                name="notifyOnRestoreDrill"
+                type="checkbox"
+              />
+              Isolated restore drill outcomes
+            </label>
+            <label className="field">
+              Repeated-alert cooldown (minutes)
+              <input
+                defaultValue={notificationSettings.cooldownMinutes}
+                max={1440}
+                min={5}
+                name="cooldownMinutes"
+                type="number"
+              />
+            </label>
+            <div className="field full">
+              <span>Authorized Administrator recipients</span>
+              <div className="check-list">
+                {notificationSettings.availableRecipients.map((administrator) => (
+                  <label className="check-field" key={administrator.id}>
+                    <input
+                      defaultChecked={notificationSettings.recipientUserIds.includes(
+                        administrator.id,
+                      )}
+                      name="recipientUserIds"
+                      type="checkbox"
+                      value={administrator.id}
+                    />
+                    <span>
+                      {administrator.name} <span className="muted">{administrator.email}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <button className="primary-button form-submit">Save Notification Settings</button>
+          </form>
+          <p className="muted">
+            Only active Administrator accounts can be selected. Changes are audited and revalidated
+            again when the worker sends a queued alert.
           </p>
         </section>
         <section className="panel">

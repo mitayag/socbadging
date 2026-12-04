@@ -3744,3 +3744,8 @@ body {
   min-height: 32px;
   width: 9rem;
 }
+.check-list {
+  display: grid;
+  gap: 10px;
+  font-weight: 400;
+}

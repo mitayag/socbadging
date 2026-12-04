@@ -8,6 +8,12 @@ import { prismaAuthenticationRepository } from "@/modules/identity/repositories/
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
+import {
+  classifyBackupFailure,
+  queueBackupNotification,
+  type QueueBackupNotificationInput,
+} from "./backup-notification-queue";
+
 function agentConfig() {
   const token = process.env.BACKUP_AGENT_TOKEN;
   if (!token) throw new Error("Backup agent is not configured.");
@@ -34,6 +40,31 @@ async function agent(path: string, init: RequestInit = {}) {
   return response;
 }
 
+async function queueBackupNotificationsSafely(
+  actorUserId: string,
+  inputs: QueueBackupNotificationInput[],
+) {
+  if (!inputs.length) return;
+  try {
+    await prisma.$transaction(async (tx) => {
+      for (const input of inputs) {
+        await queueBackupNotification(tx, { ...input, createdByUserId: actorUserId });
+      }
+    });
+  } catch {
+    await prisma.auditLog
+      .create({
+        data: {
+          actorUserId,
+          action: "backup.notification_queue_failed",
+          entityType: "BackupNotification",
+          contextJson: { eventTypes: inputs.map((input) => input.eventType) },
+        },
+      })
+      .catch(() => undefined);
+  }
+}
+
 export async function listBackups(actor: Actor) {
   await requirePermission(actor, "backup.view");
   return prisma.backupJob.findMany({
@@ -53,30 +84,55 @@ export async function createBackup(actor: Actor, type: "MANUAL" | "PRE_UPGRADE" 
       artifactName: string;
       checksumSha256: string;
       sizeBytes: number;
+      offsiteReplicationFailed?: boolean;
     };
-    await prisma.auditLog.create({
-      data: {
-        actorUserId: actor.id,
-        action: "backup.created",
-        entityType: "BackupJob",
-        entityId: job.id,
-        contextJson: { type, artifactName: result.artifactName, checksum: result.checksumSha256 },
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          action: "backup.created",
+          entityType: "BackupJob",
+          entityId: job.id,
+          contextJson: { type, artifactName: result.artifactName, checksum: result.checksumSha256 },
+        },
+      });
+      if (result.offsiteReplicationFailed) {
+        await tx.auditLog.create({
+          data: {
+            actorUserId: actor.id,
+            action: "backup.offsite_replication_failed",
+            entityType: "BackupJob",
+            entityId: job.id,
+          },
+        });
+      }
+      return tx.backupJob.update({
+        where: { id: job.id },
+        data: {
+          status: "SUCCEEDED",
+          artifactName: result.artifactName,
+          checksumSha256: result.checksumSha256,
+          sizeBytes: BigInt(result.sizeBytes),
+          finishedAt: new Date(),
+        },
+      });
     });
-    return prisma.backupJob.update({
-      where: { id: job.id },
-      data: {
-        status: "SUCCEEDED",
-        artifactName: result.artifactName,
-        checksumSha256: result.checksumSha256,
-        sizeBytes: BigInt(result.sizeBytes),
-        finishedAt: new Date(),
-      },
-    });
+    await queueBackupNotificationsSafely(actor.id, [
+      { eventType: "BACKUP_SUCCEEDED", backupJobId: job.id },
+      ...(result.offsiteReplicationFailed
+        ? [{ eventType: "OFFSITE_REPLICATION_FAILED" as const, backupJobId: job.id }]
+        : []),
+    ]);
+    return updated;
   } catch (error) {
+    const classification = classifyBackupFailure(error);
     await prisma.backupJob.update({
       where: { id: job.id },
-      data: { status: "FAILED", finishedAt: new Date(), errorCode: "BACKUP_FAILED" },
+      data: {
+        status: "FAILED",
+        finishedAt: new Date(),
+        errorCode: classification.errorCode,
+      },
     });
     await prisma.auditLog.create({
       data: {
@@ -84,9 +140,17 @@ export async function createBackup(actor: Actor, type: "MANUAL" | "PRE_UPGRADE" 
         action: "backup.failed",
         entityType: "BackupJob",
         entityId: job.id,
-        contextJson: { type },
+        contextJson: { type, safeDiagnosticCode: classification.errorCode },
       },
     });
+    await queueBackupNotificationsSafely(actor.id, [
+      {
+        eventType: classification.eventType,
+        backupJobId: job.id,
+        failureReason: classification.failureReason,
+        recommendedAction: classification.recommendedAction,
+      },
+    ]);
     throw error;
   }
 }
@@ -95,22 +159,52 @@ export async function verifyBackup(actor: Actor, jobId: string) {
   await requirePermission(actor, "backup.manage");
   const job = await prisma.backupJob.findUniqueOrThrow({ where: { id: jobId } });
   if (!job.artifactName) throw new Error("Backup artifact is unavailable.");
-  await agent("/v1/verify", {
-    method: "POST",
-    body: JSON.stringify({ artifactName: job.artifactName }),
+  try {
+    await agent("/v1/verify", {
+      method: "POST",
+      body: JSON.stringify({ artifactName: job.artifactName }),
+    });
+  } catch (error) {
+    await prisma.$transaction(async (tx) => {
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          action: "backup.verification_failed",
+          entityType: "BackupJob",
+          entityId: job.id,
+        },
+      });
+      await tx.backupJob.update({
+        where: { id: job.id },
+        data: { verificationStatus: "FAILED" },
+      });
+    });
+    await queueBackupNotificationsSafely(actor.id, [
+      {
+        eventType: "VERIFICATION_FAILED",
+        backupJobId: job.id,
+        failureReason: "The encrypted backup could not be verified.",
+        recommendedAction:
+          "Create a new backup. If verification continues to fail, contact the platform administrator.",
+      },
+    ]);
+    throw error;
+  }
+  const updated = await prisma.$transaction(async (tx) => {
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "backup.verified",
+        entityType: "BackupJob",
+        entityId: job.id,
+      },
+    });
+    return tx.backupJob.update({
+      where: { id: job.id },
+      data: { status: "VERIFIED", verificationStatus: "PASSED", verifiedAt: new Date() },
+    });
   });
-  await prisma.auditLog.create({
-    data: {
-      actorUserId: actor.id,
-      action: "backup.verified",
-      entityType: "BackupJob",
-      entityId: job.id,
-    },
-  });
-  return prisma.backupJob.update({
-    where: { id: job.id },
-    data: { status: "VERIFIED", verifiedAt: new Date() },
-  });
+  return updated;
 }
 
 export async function runRestoreDrill(actor: Actor, jobId: string) {
@@ -130,35 +224,54 @@ export async function runRestoreDrill(actor: Actor, jobId: string) {
       method: "POST",
       body: JSON.stringify({ artifactName: job.artifactName }),
     });
-    await prisma.auditLog.create({
-      data: {
-        actorUserId: actor.id,
-        action: "backup.restore_drill_passed",
-        entityType: "BackupRestoreDrill",
-        entityId: drill.id,
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          action: "backup.restore_drill_passed",
+          entityType: "BackupRestoreDrill",
+          entityId: drill.id,
+        },
+      });
+      return tx.backupRestoreDrill.update({
+        where: { id: drill.id },
+        data: {
+          status: "PASSED",
+          finishedAt: new Date(),
+          result: "Isolated restore drill passed.",
+        },
+      });
     });
-    return prisma.backupRestoreDrill.update({
-      where: { id: drill.id },
-      data: { status: "PASSED", finishedAt: new Date(), result: "Isolated restore drill passed." },
-    });
+    await queueBackupNotificationsSafely(actor.id, [
+      { eventType: "RESTORE_DRILL_PASSED", backupDrillId: drill.id },
+    ]);
+    return updated;
   } catch (error) {
-    await prisma.backupRestoreDrill.update({
-      where: { id: drill.id },
-      data: {
-        status: "FAILED",
-        finishedAt: new Date(),
-        result: error instanceof Error ? error.message.slice(0, 2000) : "Restore drill failed.",
-      },
+    const failureResult =
+      "Isolated restoration drill failed. Review the drill reference and backup agent logs.";
+    await prisma.$transaction(async (tx) => {
+      await tx.backupRestoreDrill.update({
+        where: { id: drill.id },
+        data: { status: "FAILED", finishedAt: new Date(), result: failureResult },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          action: "backup.restore_drill_failed",
+          entityType: "BackupRestoreDrill",
+          entityId: drill.id,
+        },
+      });
     });
-    await prisma.auditLog.create({
-      data: {
-        actorUserId: actor.id,
-        action: "backup.restore_drill_failed",
-        entityType: "BackupRestoreDrill",
-        entityId: drill.id,
+    await queueBackupNotificationsSafely(actor.id, [
+      {
+        eventType: "RESTORE_DRILL_FAILED",
+        backupDrillId: drill.id,
+        failureReason: failureResult,
+        recommendedAction:
+          "Review the drill result and agent logs, then repeat the drill with a verified backup artifact.",
       },
-    });
+    ]);
     throw error;
   }
 }
@@ -291,6 +404,7 @@ export async function importBackup(actor: Actor, file: File) {
       where: { id: job.id },
       data: {
         status: "VERIFIED",
+        verificationStatus: "PASSED",
         artifactName: result.artifactName,
         checksumSha256: result.checksumSha256,
         sizeBytes: BigInt(result.sizeBytes),

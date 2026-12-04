@@ -70,6 +70,16 @@ export const sensitiveAuditActions = [
   "badge.revoked",
   "settings.updated",
   "notification.retry_requested",
+  "backup.notification_settings_updated",
+  "backup.notification_queued",
+  "backup.notification_queue_failed",
+  "backup.notification_sent",
+  "backup.notification_failed",
+  "backup.notification_retry_scheduled",
+  "backup.notification_retry_requested",
+  "backup.verification_failed",
+  "backup.schedule_missed",
+  "backup.offsite_replication_failed",
 ] as const;
 
 export const auditLogPageSizes = [5, 10, 25, 50] as const;

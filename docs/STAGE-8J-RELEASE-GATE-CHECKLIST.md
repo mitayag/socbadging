@@ -23,5 +23,6 @@
 | D12 — Program Coordinator desktop and mobile UAT                                | PASS — 10/10 targeted Playwright checks                |
 | A15 — Automatic temporary suspension expiration                                 | PASS — Task 02 integration, Mailpit, and worker UAT    |
 | C12 — Expiration notification, audit, and session security                      | PASS — system audit, provenance, and concurrency tests |
+| B11 — Backup/restore notifications, settings, authorization, retry              | PASS — Task 03 integration, Mailpit, UAT               |
 
-**Classification: RELEASE BLOCKED** — Task 01 closes A12/A13/A14/D12 locally (`STAGE-8-TASK-01-FACULTY-AUTHORIZATION-CLOSURE.md`). Task 02 closes A15/C12 locally (`STAGE-8-TASK-02-FACULTY-SUSPENSION-EXPIRATION-CLOSURE.md`). This does not close unrelated release, security, privacy, accessibility, performance, backup, or production gates.
+**Classification: RELEASE BLOCKED** — Task 01 closes A12/A13/A14/D12 locally (`STAGE-8-TASK-01-FACULTY-AUTHORIZATION-CLOSURE.md`). Task 02 closes A15/C12 locally (`STAGE-8-TASK-02-FACULTY-SUSPENSION-EXPIRATION-CLOSURE.md`). Task 03 closes B11 locally (`STAGE-8-TASK-03-BACKUP-NOTIFICATION-CLOSURE.md`). This does not close unrelated release, security, privacy, accessibility, performance, backup, or production gates.

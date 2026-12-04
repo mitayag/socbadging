@@ -98,10 +98,20 @@ async function manualBackup() {
     await writeFile(artifact, await encryptFile(await readFile(archive)), { mode: 0o600 });
     const info = await stat(artifact);
     const hash = await checksum(artifact);
+    let offsiteReplicationFailed = false;
     if (process.env.BACKUP_OFFSITE_DIR) {
-      await copyFile(artifact, join(process.env.BACKUP_OFFSITE_DIR, `backup-${id}.enc`));
+      try {
+        await copyFile(artifact, join(process.env.BACKUP_OFFSITE_DIR, `backup-${id}.enc`));
+      } catch {
+        offsiteReplicationFailed = true;
+      }
     }
-    return { artifactName: `backup-${id}.enc`, checksumSha256: hash, sizeBytes: info.size };
+    return {
+      artifactName: `backup-${id}.enc`,
+      checksumSha256: hash,
+      sizeBytes: info.size,
+      offsiteReplicationFailed,
+    };
   } finally {
     backupRunning = false;
     await rm(dir, { recursive: true, force: true });

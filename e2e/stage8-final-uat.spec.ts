@@ -16,6 +16,7 @@ const prisma = getE2ePrisma();
 const evidenceDir = resolve(process.cwd(), "docs/evidence/stage-8j/final-uat");
 const taskEvidenceDir = resolve(process.cwd(), "docs/evidence/stage-8j/task-01");
 const task02EvidenceDir = resolve(process.cwd(), "docs/evidence/stage-8j/task-02");
+const task03EvidenceDir = resolve(process.cwd(), "docs/evidence/stage-8j/task-03");
 
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");
@@ -584,6 +585,86 @@ test.describe("Stage 8 final authorization UAT", () => {
     } finally {
       await Promise.all(contexts.map((context) => context.close()));
       await records.cleanup();
+    }
+  });
+  test("Administrator configures durable backup notification settings and visibility", async ({
+    page,
+  }, testInfo) => {
+    const startedAt = new Date();
+    const administrator = await prisma.user.findUniqueOrThrow({
+      where: { email: fixture.E2E_ADMIN_EMAIL },
+      select: { id: true, name: true },
+    });
+    const previous = await prisma.backupNotificationSettings.findUnique({
+      where: { id: "default" },
+    });
+    mkdirSync(task03EvidenceDir, { recursive: true });
+    try {
+      await login(page, fixture.E2E_ADMIN_EMAIL, fixture.E2E_ADMIN_PASSWORD);
+      await page.goto("/backups");
+      await expect(page.getByRole("heading", { name: "Backup Notifications" })).toBeVisible();
+
+      const enabled = page.getByRole("checkbox", { name: "Backup email notifications enabled" });
+      if (!(await enabled.isChecked())) await enabled.check();
+      const successToggle = page.getByRole("checkbox", { name: "Successful backup completion" });
+      const desiredSuccess = !(await successToggle.isChecked());
+      if (desiredSuccess) await successToggle.check();
+      else await successToggle.uncheck();
+      await page.locator(`input[name="recipientUserIds"][value="${administrator.id}"]`).check();
+      await page.getByRole("button", { name: "Save Notification Settings" }).click();
+      await expect(
+        page.locator(".notice").filter({ hasText: "notification settings updated" }),
+      ).toBeVisible();
+
+      const persisted = await prisma.backupNotificationSettings.findUniqueOrThrow({
+        where: { id: "default" },
+      });
+      expect(persisted.notifyOnSuccess).toBe(desiredSuccess);
+      expect(persisted.recipientUserIds).toContain(administrator.id);
+      await page.screenshot({
+        path: resolve(
+          task03EvidenceDir,
+          `backup-notification-settings-${testInfo.project.name}.png`,
+        ),
+        fullPage: true,
+      });
+
+      await page.goto("/notifications");
+      await expect(page.getByRole("heading", { name: "Backup & Restore Alerts" })).toBeVisible();
+      await expect(page.getByText("No backup notification alerts found.")).toBeVisible();
+      await page.screenshot({
+        path: resolve(
+          task03EvidenceDir,
+          `backup-notification-visibility-${testInfo.project.name}.png`,
+        ),
+        fullPage: true,
+      });
+    } finally {
+      if (previous) {
+        await prisma.backupNotificationSettings.update({
+          where: { id: "default" },
+          data: {
+            enabled: previous.enabled,
+            notifyOnSuccess: previous.notifyOnSuccess,
+            notifyOnFailure: previous.notifyOnFailure,
+            notifyOnVerificationFailure: previous.notifyOnVerificationFailure,
+            notifyOnStorageWarning: previous.notifyOnStorageWarning,
+            notifyOnRestoreDrill: previous.notifyOnRestoreDrill,
+            cooldownMinutes: previous.cooldownMinutes,
+            recipientUserIds: previous.recipientUserIds as never,
+            updatedByUserId: previous.updatedByUserId,
+          },
+        });
+      } else {
+        await prisma.backupNotificationSettings.deleteMany({ where: { id: "default" } });
+      }
+      await prisma.auditLog.deleteMany({
+        where: {
+          actorUserId: administrator.id,
+          action: "backup.notification_settings_updated",
+          createdAt: { gte: startedAt },
+        },
+      });
     }
   });
 });
