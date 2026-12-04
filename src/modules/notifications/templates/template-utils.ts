@@ -50,12 +50,12 @@ export function escapeHtml(value: string): string {
   });
 }
 
-export function formatDate(value: Date): string {
+export function formatDate(value: Date, timeZone = "UTC"): string {
   return new Intl.DateTimeFormat("en", {
     year: "numeric",
     month: "long",
     day: "numeric",
-    timeZone: "UTC",
+    timeZone,
   }).format(value);
 }
 

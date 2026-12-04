@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { authenticateWithPassword } from "@/modules/identity/services/authenticate";
 import { prismaAuthenticationRepository } from "@/modules/identity/repositories/prisma-authentication-repository";
+import { expireFacultySuspensionForUser } from "@/modules/faculty/services/faculty-suspension-expiration-service";
 import {
   createSessionToken,
   hashSessionToken,
@@ -50,14 +51,7 @@ export async function POST(request: Request) {
       select: { id: true, status: true },
     });
     if (candidate?.status === "SUSPENDED") {
-      const latest = await prisma.facultySuspensionHistory.findFirst({
-        where: { userId: candidate.id, action: "SUSPENDED" },
-        orderBy: { createdAt: "desc" },
-        select: { expiresAt: true },
-      });
-      if (latest?.expiresAt && latest.expiresAt <= new Date()) {
-        await prisma.user.update({ where: { id: candidate.id }, data: { status: "ACTIVE" } });
-      }
+      await expireFacultySuspensionForUser(prisma, candidate.id);
     }
   } catch {
     // Optional expiry check; authentication remains authoritative.

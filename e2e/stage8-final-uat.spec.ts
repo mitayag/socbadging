@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -14,13 +15,14 @@ const fixture = JSON.parse(
 const prisma = getE2ePrisma();
 const evidenceDir = resolve(process.cwd(), "docs/evidence/stage-8j/final-uat");
 const taskEvidenceDir = resolve(process.cwd(), "docs/evidence/stage-8j/task-01");
+const task02EvidenceDir = resolve(process.cwd(), "docs/evidence/stage-8j/task-02");
 
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("Institutional Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign In Securely" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 });
 }
 
 async function createFacultyFixture() {
@@ -454,6 +456,79 @@ test.describe("Stage 8 final authorization UAT", () => {
       });
     } finally {
       await Promise.all(contexts.map((context) => context.close()));
+      await records.cleanup();
+    }
+  });
+
+  test("background worker expires a due temporary suspension and preserves history", async ({
+    page,
+  }, testInfo) => {
+    const records = await createFacultyFixture();
+    mkdirSync(task02EvidenceDir, { recursive: true });
+    let worker: ReturnType<typeof spawn> | undefined;
+    try {
+      await login(page, fixture.E2E_ADMIN_EMAIL, fixture.E2E_ADMIN_PASSWORD);
+      await page.goto(`/faculty/${records.targetId}/suspension`);
+      await page
+        .getByLabel("Administrative Reason")
+        .fill("Automatic expiration browser UAT suspension");
+      await page
+        .getByLabel("Suspension Expiration (optional)")
+        .fill(localDateTimeInput(new Date(Date.now() + 60 * 60 * 1000)));
+      await page.getByRole("button", { name: "Suspend Account" }).click();
+      await expect(page.locator(".notice").filter({ hasText: "suspended" })).toBeVisible();
+      const suspension = await prisma.facultySuspensionHistory.findFirstOrThrow({
+        where: { userId: records.targetId, action: "SUSPENDED" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      });
+      await prisma.facultySuspensionHistory.update({
+        where: { id: suspension.id },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+      const databaseUrl = process.env.E2E_DATABASE_URL ?? process.env.TEST_DATABASE_URL;
+      worker = spawn(resolve(process.cwd(), "node_modules/.bin/tsx"), ["src/worker.ts"], {
+        cwd: process.cwd(),
+        env: {
+          ...process.env,
+          DATABASE_URL: databaseUrl!,
+          APP_URL: testInfo.project.use.baseURL ?? "http://127.0.0.1:3100",
+          INSTITUTIONAL_TIMEZONE: "Asia/Manila",
+          NOTIFICATION_POLL_INTERVAL_MS: "250",
+          NOTIFICATION_CYCLE_TIMEOUT_MS: "10000",
+          SMTP_HOST: "127.0.0.1",
+          SMTP_PORT: "1",
+          EMAIL_DELIVERY_MODE: "mailpit",
+        },
+        stdio: "ignore",
+      });
+      const deadline = Date.now() + 25_000;
+      let status = "SUSPENDED";
+      while (Date.now() < deadline) {
+        status = (await prisma.user.findUniqueOrThrow({ where: { id: records.targetId } })).status;
+        if (status === "ACTIVE") break;
+        await new Promise((resolveWait) => setTimeout(resolveWait, 250));
+      }
+      expect(status).toBe("ACTIVE");
+      await page.reload();
+      await expect(page.locator(".status")).toHaveText("ACTIVE");
+      const expiredRow = page.getByRole("row").filter({ hasText: "EXPIRED" });
+      await expect(expiredRow).toHaveCount(1);
+      await expect(expiredRow).toContainText("Temporary suspension expired automatically.");
+      await expect(
+        page.getByRole("row").filter({ hasText: "Automatic expiration browser UAT suspension" }),
+      ).toHaveCount(1);
+      await page.screenshot({
+        path: resolve(task02EvidenceDir, `automatic-expiration-${testInfo.project.name}.png`),
+        fullPage: true,
+      });
+    } finally {
+      if (worker && worker.exitCode === null) {
+        worker.kill("SIGTERM");
+        await new Promise<void>((resolveExit) => {
+          worker!.once("exit", () => resolveExit());
+          setTimeout(resolveExit, 5_000);
+        });
+      }
       await records.cleanup();
     }
   });

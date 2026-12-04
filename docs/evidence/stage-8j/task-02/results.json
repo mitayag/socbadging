@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-04",
+  "baseCommit": "4b84dc97c4b242f60f3226172503fe7a762d4b5c",
+  "scope": "TASK 02 automatic faculty suspension expiration",
+  "schema": {
+    "newMigration": "20261204100000_stage8j_task02_suspension_expiration",
+    "applicationMigrationCount": 38,
+    "productionMigrationCount": 22,
+    "productionAccessed": false,
+    "additiveEnumValues": ["FacultyNotificationType.EXPIRED", "FacultySuspensionAction.EXPIRED"]
+  },
+  "integration": {
+    "result": "PASS",
+    "newExpirationTests": 22,
+    "targetedFiles": 6,
+    "targetedTests": 59,
+    "durationSeconds": 7.22,
+    "filesExecuted": [
+      "src/modules/faculty/services/faculty-suspension-expiration.integration.test.ts",
+      "src/modules/faculty/services/faculty-lifecycle.integration.test.ts",
+      "src/modules/faculty/services/faculty-account-authorization.integration.test.ts",
+      "src/modules/badge-library/services/delegated-approval.integration.test.ts",
+      "src/modules/badge-library/services/badge-lifecycle.integration.test.ts",
+      "src/modules/rosters/services/import-service.integration.test.ts"
+    ]
+  },
+  "mailpit": {
+    "result": "PASS",
+    "tests": 1,
+    "durationSeconds": 1.7,
+    "network": "Compose mailpit service",
+    "assertedSubject": "HAU SOC Digital Badging System – Account Access Restored",
+    "confidentialReasonAbsent": true,
+    "providerStatus": "ACCEPTED"
+  },
+  "unit": {
+    "result": "PASS",
+    "files": 128,
+    "tests": 936,
+    "durationSeconds": 24.26,
+    "newExpirationTemplateTests": 2
+  },
+  "playwright": {
+    "result": "PASS",
+    "total": 2,
+    "desktop": 1,
+    "mobile": 1,
+    "durationSeconds": 50.2,
+    "spec": "e2e/stage8-final-uat.spec.ts",
+    "test": "background worker expires a due temporary suspension and preserves history",
+    "evidence": [
+      "docs/evidence/stage-8j/task-02/automatic-expiration-desktop.png",
+      "docs/evidence/stage-8j/task-02/automatic-expiration-mobile.png"
+    ]
+  },
+  "regression": {
+    "format": "PASS",
+    "eslint": "PASS",
+    "typescript": "PASS",
+    "productionBuild": "PASS",
+    "completeStage8SuiteRepeated": false
+  },
+  "localHealth": {
+    "result": "PASS",
+    "url": "http://127.0.0.1:3000/api/health",
+    "readiness": "ready",
+    "database": "ready",
+    "signer": "ready",
+    "notifications": "ready",
+    "workerHeartbeat": "fresh"
+  },
+  "checklist": {
+    "A15": "PASS",
+    "C12": "PASS"
+  }
+}

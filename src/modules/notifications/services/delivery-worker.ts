@@ -24,6 +24,7 @@ import { isRecipientSuppressed } from "./recipient-suppression-core";
 import { processEnrollmentNotifications } from "./enrollment-notification-service";
 import { processMonitoringReminders } from "@/modules/monitoring/services/monitoring-reminder-worker";
 import { processFacultyNotifications } from "@/modules/faculty/services/faculty-notification-worker";
+import { processFacultySuspensionExpirations } from "@/modules/faculty/services/faculty-suspension-expiration-service";
 import { processBackupSchedule } from "@/modules/backup/services/backup-worker";
 import { calculateNextAttempt, classifySmtpFailure } from "./retry-policy";
 import type { SmtpTransport } from "./smtp-client";
@@ -424,6 +425,11 @@ export async function runDeliveryCycle(
     reminderProcessed = reminders.processed;
     if (reminders.mailStatus === "degraded") mailStatus = "degraded";
   }
+  let expiredSuspensions = 0;
+  if (prisma.facultySuspensionHistory) {
+    const expiration = await processFacultySuspensionExpirations(prisma);
+    expiredSuspensions = expiration.processed;
+  }
   let facultyProcessed = 0;
   if (prisma.facultyNotification) {
     const faculty = await processFacultyNotifications(prisma, smtp, config);
@@ -436,7 +442,12 @@ export async function runDeliveryCycle(
     // Backup schedule failures are audited by the backup worker when possible.
   }
   return {
-    processed: claimed.length + enrollmentProcessed + reminderProcessed + facultyProcessed,
+    processed:
+      claimed.length +
+      enrollmentProcessed +
+      reminderProcessed +
+      expiredSuspensions +
+      facultyProcessed,
     mailStatus,
   };
 }

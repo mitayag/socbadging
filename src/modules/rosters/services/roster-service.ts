@@ -9,6 +9,7 @@ import {
 } from "@/modules/notifications/services/enrollment-notification-service";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
+import { lockActiveActor } from "@/platform/db/actor-lock";
 
 const studentSchema = z.object({
   studentNumber: z.string().trim().min(1).max(100),
@@ -16,8 +17,10 @@ const studentSchema = z.object({
   lastName: z.string().trim().min(1).max(191),
   email: z.email().transform((v) => v.trim().toLowerCase()),
 });
-async function owned(actor: Actor, classId: string) {
-  const item = await prisma.class.findUniqueOrThrow({
+type RosterDb = Prisma.TransactionClient;
+
+async function owned(actor: Actor, classId: string, db: RosterDb = prisma) {
+  const item = await db.class.findUniqueOrThrow({
     where: { id: classId },
     select: { ownerUserId: true },
   });
@@ -108,21 +111,25 @@ export async function listRoster(
     hasPrevious: currentPage > 1,
   };
 }
-export async function addStudent(actor: Actor, classId: string, raw: unknown) {
+export async function addStudent(
+  actor: Actor,
+  classId: string,
+  raw: unknown,
+  hooks?: { beforeActorLock?: () => Promise<void> },
+) {
   await owned(actor, classId);
   const input = studentSchema.parse(raw);
-  const existingStudent = await prisma.student.findUnique({
-    where: { studentNumber: input.studentNumber },
-    select: { id: true },
-  });
-  const existingMembership = existingStudent
-    ? await prisma.classStudent.findUnique({
-        where: { classId_studentId: { classId, studentId: existingStudent.id } },
-        select: { enrollmentStatus: true },
-      })
-    : null;
   return prisma.$transaction(async (tx) => {
+    if (hooks?.beforeActorLock) await hooks.beforeActorLock();
+    await lockActiveActor(tx, actor);
+    await owned(actor, classId, tx);
     const existing = await tx.student.findUnique({ where: { studentNumber: input.studentNumber } });
+    const existingMembership = existing
+      ? await tx.classStudent.findUnique({
+          where: { classId_studentId: { classId, studentId: existing.id } },
+          select: { enrollmentStatus: true },
+        })
+      : null;
     if (
       existing &&
       (existing.firstName !== input.firstName ||
@@ -163,15 +170,17 @@ export async function addStudent(actor: Actor, classId: string, raw: unknown) {
 export async function editStudent(actor: Actor, classId: string, studentId: string, raw: unknown) {
   await owned(actor, classId);
   const input = studentSchema.parse(raw);
-  const membership = await prisma.classStudent.findUnique({
-    where: { classId_studentId: { classId, studentId } },
-  });
-  if (!membership) throw new Error("Student is not enrolled in this class");
-  const shared = await prisma.classStudent.count({
-    where: { studentId, class: { ownerUserId: { not: actor.id } } },
-  });
-  if (shared) throw new Error("Shared student identity must be updated by an administrator");
   return prisma.$transaction(async (tx) => {
+    await lockActiveActor(tx, actor);
+    await owned(actor, classId, tx);
+    const membership = await tx.classStudent.findUnique({
+      where: { classId_studentId: { classId, studentId } },
+    });
+    if (!membership) throw new Error("Student is not enrolled in this class");
+    const shared = await tx.classStudent.count({
+      where: { studentId, class: { ownerUserId: { not: actor.id } } },
+    });
+    if (shared) throw new Error("Shared student identity must be updated by an administrator");
     const student = await tx.student.update({ where: { id: studentId }, data: input });
     await tx.auditLog.create({
       data: {
@@ -192,11 +201,13 @@ export async function setEnrollmentStatus(
   status: "ACTIVE" | "REMOVED",
 ) {
   await owned(actor, classId);
-  const existing = await prisma.classStudent.findUniqueOrThrow({
-    where: { classId_studentId: { classId, studentId } },
-    select: { enrollmentStatus: true },
-  });
   return prisma.$transaction(async (tx) => {
+    await lockActiveActor(tx, actor);
+    await owned(actor, classId, tx);
+    const existing = await tx.classStudent.findUniqueOrThrow({
+      where: { classId_studentId: { classId, studentId } },
+      select: { enrollmentStatus: true },
+    });
     const item = await tx.classStudent.update({
       where: { classId_studentId: { classId, studentId } },
       data: { enrollmentStatus: status },

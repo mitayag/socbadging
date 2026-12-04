@@ -19,6 +19,22 @@ const serverSchema = z
   .object({
     DATABASE_URL: z.string().min(1),
     APP_URL: z.url().default("http://localhost:3000"),
+    INSTITUTIONAL_TIMEZONE: z
+      .string()
+      .trim()
+      .min(1)
+      .default("Asia/Manila")
+      .refine(
+        (timeZone) => {
+          try {
+            new Intl.DateTimeFormat("en", { timeZone });
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        { message: "INSTITUTIONAL_TIMEZONE must be a valid IANA time zone" },
+      ),
     ISSUER_NAME: z.string().trim().min(1).default("Holy Angel University — School of Computing"),
     ISSUER_URL: z.preprocess((value) => (value === "" ? undefined : value), z.url().optional()),
     ISSUER_LOGO_PATH: z

@@ -10,6 +10,7 @@ import { getPermissionScope } from "@/modules/access/services/faculty-permission
 import { requireRole } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
+import { lockActiveActorAndFacultyTarget } from "@/platform/db/actor-lock";
 
 import { queueFacultyNotification } from "./faculty-notification-service";
 
@@ -34,8 +35,21 @@ function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-async function targetFaculty(userId: string) {
-  const user = await prisma.user.findUnique({
+type FacultyLifecycleDb = Prisma.TransactionClient;
+
+async function lockLifecycleUsers(tx: Prisma.TransactionClient, actor: Actor, userId: string) {
+  try {
+    return await lockActiveActorAndFacultyTarget(tx, actor, userId);
+  } catch (error) {
+    if (error instanceof FacultyLifecycleError) throw error;
+    throw new FacultyLifecycleError(
+      error instanceof Error ? error.message : "Faculty account not found.",
+    );
+  }
+}
+
+async function targetFaculty(userId: string, db: FacultyLifecycleDb = prisma) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       id: true,
@@ -51,15 +65,20 @@ async function targetFaculty(userId: string) {
   return user;
 }
 
-async function assertScope(actor: Actor, permission: string, userId: string) {
+async function assertScope(
+  actor: Actor,
+  permission: string,
+  userId: string,
+  db: FacultyLifecycleDb = prisma,
+) {
   if (actor.role === "ADMIN") return;
-  const target = await targetFaculty(userId);
+  const target = await targetFaculty(userId, db);
   if (target.id === actor.id) throw new FacultyLifecycleError("You cannot modify your own access.");
   const permissionScope = await getPermissionScope(actor, permission);
   if (!permissionScope.any) {
     throw new FacultyLifecycleError("You do not have permission for this account action.");
   }
-  const authorization = await prisma.facultyAccountAuthorization.findUnique({
+  const authorization = await db.facultyAccountAuthorization.findUnique({
     where: {
       actorUserId_targetUserId_permission: {
         actorUserId: actor.id,
@@ -208,12 +227,14 @@ export async function suspendFaculty(
   if (expiresAt && Number.isNaN(expiresAt.valueOf())) {
     throw new FacultyLifecycleError("Invalid suspension expiration.");
   }
-  const target = await targetFaculty(userId);
-  if (target.status === "SUSPENDED")
-    throw new FacultyLifecycleError("Account is already suspended.");
-  if (target.status === "DELETED") throw new FacultyLifecycleError("Account is deleted.");
   const now = new Date();
   return prisma.$transaction(async (tx) => {
+    const lockedTarget = await lockLifecycleUsers(tx, actor, userId);
+    await assertScope(actor, "faculty.suspend", userId, tx);
+    if (lockedTarget.status === "SUSPENDED")
+      throw new FacultyLifecycleError("Account is already suspended.");
+    if (lockedTarget.status === "DELETED") throw new FacultyLifecycleError("Account is deleted.");
+    const target = await targetFaculty(userId, tx);
     await tx.user.update({
       where: { id: userId },
       data: { status: "SUSPENDED", sessionVersion: { increment: 1 } },
@@ -267,21 +288,24 @@ export async function reactivateFaculty(
   await assertScope(actor, "faculty.reactivate", userId);
   const reason = raw.reason.trim();
   if (reason.length < 5) throw new FacultyLifecycleError("A reactivation reason is required.");
-  const target = await targetFaculty(userId);
-  if (target.status !== "SUSPENDED") throw new FacultyLifecycleError("Account is not suspended.");
-  if (actor.role !== "ADMIN") {
-    const latest = await prisma.facultySuspensionHistory.findFirst({
-      where: { userId, action: "SUSPENDED" },
-      orderBy: { createdAt: "desc" },
-      include: { actor: { select: { role: true } } },
-    });
-    if (latest?.actor.role === "ADMIN") {
-      throw new FacultyLifecycleError(
-        "Administrator-imposed suspensions require Administrator reactivation.",
-      );
-    }
-  }
   return prisma.$transaction(async (tx) => {
+    const lockedTarget = await lockLifecycleUsers(tx, actor, userId);
+    await assertScope(actor, "faculty.reactivate", userId, tx);
+    if (lockedTarget.status !== "SUSPENDED")
+      throw new FacultyLifecycleError("Account is not suspended.");
+    if (actor.role !== "ADMIN") {
+      const latest = await tx.facultySuspensionHistory.findFirst({
+        where: { userId, action: "SUSPENDED" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        include: { actor: { select: { role: true } } },
+      });
+      if (latest?.actor.role === "ADMIN") {
+        throw new FacultyLifecycleError(
+          "Administrator-imposed suspensions require Administrator reactivation.",
+        );
+      }
+    }
+    const target = await targetFaculty(userId, tx);
     await tx.user.update({
       where: { id: userId },
       data: { status: "ACTIVE", sessionVersion: { increment: 1 } },
@@ -323,10 +347,12 @@ export async function reactivateFaculty(
 
 export async function resendFacultyActivation(actor: Actor, userId: string) {
   await assertScope(actor, "faculty.suspend", userId);
-  const target = await targetFaculty(userId);
-  if (target.status !== "ACTIVE")
-    throw new FacultyLifecycleError("Only active faculty can be invited.");
   return prisma.$transaction(async (tx) => {
+    const lockedTarget = await lockLifecycleUsers(tx, actor, userId);
+    await assertScope(actor, "faculty.suspend", userId, tx);
+    if (lockedTarget.status !== "ACTIVE")
+      throw new FacultyLifecycleError("Only active faculty can be invited.");
+    const target = await targetFaculty(userId, tx);
     const roles = await tx.facultyRoleAssignment.findMany({
       where: { userId },
       include: { role: { select: { name: true } } },

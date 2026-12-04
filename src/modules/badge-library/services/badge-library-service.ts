@@ -12,6 +12,7 @@ import { requireRole, requireStaff } from "@/modules/identity/policies/authoriza
 import type { Actor } from "@/modules/identity/types";
 import { validateRichTextField, richTextToPlainText } from "@/modules/badge-library/rich-text";
 import { prisma } from "@/platform/db/prisma";
+import { lockActiveActor } from "@/platform/db/actor-lock";
 import { validateBadgeImage } from "@/platform/storage/image-validation";
 import { putBadgeImage } from "@/platform/storage/local-storage";
 
@@ -563,6 +564,7 @@ export async function reviewBadgeDefinition(
   versionId: string,
   rawDecision: unknown,
   note?: string,
+  hooks?: { beforeActorLock?: () => Promise<void> },
 ) {
   const staff = requireStaff(actor);
   const decision = decisionSchema.parse(rawDecision);
@@ -607,6 +609,21 @@ export async function reviewBadgeDefinition(
     throw new Error("A rejection reason is required.");
   }
   return prisma.$transaction(async (tx) => {
+    if (hooks?.beforeActorLock) await hooks.beforeActorLock();
+    await lockActiveActor(tx, staff);
+    const [lockedVersion] = await tx.$queryRaw<Array<{ status: string }>>(Prisma.sql`
+      SELECT status
+      FROM badge_definition_versions
+      WHERE id = ${versionId}
+      FOR UPDATE
+    `);
+    if (!lockedVersion) throw new Error("Badge version not found.");
+    if (decision === "APPROVED" && lockedVersion.status !== "PENDING_APPROVAL") {
+      throw new Error("Only submitted versions can be approved.");
+    }
+    if (decision === "REJECTED" && lockedVersion.status === "ARCHIVED") {
+      throw new Error("Archived badges cannot be reviewed.");
+    }
     const updated = await tx.badgeDefinitionVersion.update({
       where: { id: versionId },
       data:
@@ -639,7 +656,11 @@ export async function reviewBadgeDefinition(
         },
       });
     }
-    const nextVersions = version.badgeDefinition.versions.map((item) => ({
+    const currentVersions = await tx.badgeDefinitionVersion.findMany({
+      where: { badgeDefinitionId: version.badgeDefinitionId },
+      select: { id: true, status: true },
+    });
+    const nextVersions = currentVersions.map((item) => ({
       status: item.id === versionId ? updated.status : item.status,
     }));
     await tx.badgeDefinition.update({

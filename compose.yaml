@@ -40,6 +40,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       APP_URL: ${APP_URL}
+      INSTITUTIONAL_TIMEZONE: ${INSTITUTIONAL_TIMEZONE:-Asia/Manila}
       TRUST_PROXY: ${TRUST_PROXY:-false}
       ISSUER_NAME: ${ISSUER_NAME:-Holy Angel University — School of Computing}
       ISSUER_URL: ${ISSUER_URL:-}
@@ -123,6 +124,8 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL}
+      APP_URL: ${APP_URL}
+      INSTITUTIONAL_TIMEZONE: ${INSTITUTIONAL_TIMEZONE:-Asia/Manila}
       BACKUP_AGENT_URL: ${BACKUP_AGENT_URL:-http://host.docker.internal:3200}
       BACKUP_AGENT_TOKEN: ${BACKUP_AGENT_TOKEN:-}
       SMTP_HOST: ${SMTP_HOST:-mailpit}

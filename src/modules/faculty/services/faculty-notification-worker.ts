@@ -171,7 +171,9 @@ export async function processFacultyNotifications(
           ? "SUSPENDED"
           : row.type === "REACTIVATED"
             ? "REACTIVATED"
-            : "WELCOME",
+            : row.type === "EXPIRED"
+              ? "EXPIRED"
+              : "WELCOME",
       facultyName: row.recipientName,
       email: row.recipientEmail,
       departmentName: row.departmentName ?? "—",
@@ -180,6 +182,7 @@ export async function processFacultyNotifications(
       ...(activationUrl ? { activationUrl } : {}),
       ...(activationExpiresAt ? { activationExpiresAt } : {}),
       effectiveAt,
+      timeZone: getServerEnv().INSTITUTIONAL_TIMEZONE,
     });
     try {
       const result = await smtp.send({ to: row.recipientEmail, email });

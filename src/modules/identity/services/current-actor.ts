@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { prisma } from "@/platform/db/prisma";
 import type { Actor } from "../types";
+import { expireFacultySuspensionForUser } from "@/modules/faculty/services/faculty-suspension-expiration-service";
 import { hashSessionToken, SESSION_COOKIE } from "./session";
 
 export async function getCurrentActor(): Promise<Actor | null> {
@@ -27,14 +28,10 @@ export async function getCurrentActor(): Promise<Actor | null> {
   const user = session.user;
   if (!user) return null;
   if (user.status === "SUSPENDED") {
-    const latest = await prisma.facultySuspensionHistory.findFirst({
-      where: { userId: user.id, action: "SUSPENDED" },
-      orderBy: { createdAt: "desc" },
-      select: { expiresAt: true },
-    });
-    if (latest?.expiresAt && latest.expiresAt <= new Date()) {
-      await prisma.user.update({ where: { id: user.id }, data: { status: "ACTIVE" } });
-    } else {
+    try {
+      const expiration = await expireFacultySuspensionForUser(prisma, user.id);
+      if (!expiration.expired) return null;
+    } catch {
       return null;
     }
   }

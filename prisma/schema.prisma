@@ -133,6 +133,7 @@ enum FacultyNotificationType {
   ACTIVATION_RESEND
   SUSPENDED
   REACTIVATED
+  EXPIRED
 }
 
 enum FacultyNotificationStatus {
@@ -168,6 +169,7 @@ enum BackupDrillStatus {
 enum FacultySuspensionAction {
   SUSPENDED
   REACTIVATED
+  EXPIRED
 }
 
 enum StudentLoginStatus {

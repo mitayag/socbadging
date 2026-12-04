@@ -3,17 +3,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   cookies: vi.fn(),
   findUnique: vi.fn(),
-  findLatestSuspension: vi.fn(),
-  updateUser: vi.fn(),
+  expireSuspension: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("@/platform/db/prisma", () => ({
   prisma: {
     session: { findUnique: mocks.findUnique },
-    facultySuspensionHistory: { findFirst: mocks.findLatestSuspension },
-    user: { update: mocks.updateUser },
   },
+}));
+vi.mock("@/modules/faculty/services/faculty-suspension-expiration-service", () => ({
+  expireFacultySuspensionForUser: mocks.expireSuspension,
 }));
 
 import { getCurrentActor } from "./current-actor";
@@ -70,10 +70,9 @@ describe("getCurrentActor", () => {
         status: "SUSPENDED",
       },
     });
-    mocks.findLatestSuspension.mockResolvedValue({ expiresAt: new Date(Date.now() + 60_000) });
+    mocks.expireSuspension.mockResolvedValue({ expired: false });
 
     await expect(getCurrentActor()).resolves.toBeNull();
-    expect(mocks.updateUser).not.toHaveBeenCalled();
   });
 
   it("restores an expired suspension when a valid protected-request session resolves", async () => {
@@ -87,7 +86,7 @@ describe("getCurrentActor", () => {
         status: "SUSPENDED",
       },
     });
-    mocks.findLatestSuspension.mockResolvedValue({ expiresAt: new Date(Date.now() - 1000) });
+    mocks.expireSuspension.mockResolvedValue({ expired: true });
 
     await expect(getCurrentActor()).resolves.toEqual({
       id: "faculty-1",
@@ -95,9 +94,6 @@ describe("getCurrentActor", () => {
       email: "restored@hau.edu.ph",
       role: "FACULTY",
     });
-    expect(mocks.updateUser).toHaveBeenCalledWith({
-      where: { id: "faculty-1" },
-      data: { status: "ACTIVE" },
-    });
+    expect(mocks.expireSuspension).toHaveBeenCalledWith(expect.anything(), "faculty-1");
   });
 });
