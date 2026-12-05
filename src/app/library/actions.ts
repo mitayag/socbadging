@@ -11,6 +11,7 @@ import {
   reviewBadgeDefinition,
   reviseBadgeDefinition,
   submitBadgeDefinition,
+  updateBadgeDefinitionDraft,
 } from "@/modules/badge-library/services/badge-library-service";
 import { assignBadgeToClass } from "@/modules/badge-library/services/class-badge-assignment-service";
 import { requireStaff } from "@/modules/identity/policies/authorization";
@@ -184,5 +185,30 @@ export async function assignBadgeAction(formData: FormData) {
     error
       ? `/library/${definitionId}?error=${encodeURIComponent(error)}`
       : `/library/${definitionId}?notice=assigned`,
+  );
+}
+
+export async function updateBadgeDraftAction(formData: FormData) {
+  const actor = await staff();
+  const definitionId = String(formData.get("definitionId") ?? "");
+  const versionId = String(formData.get("versionId") ?? "");
+  let error = "";
+  try {
+    await updateBadgeDefinitionDraft(
+      actor,
+      definitionId,
+      versionId,
+      versionFields(formData),
+      imageFile(formData),
+    );
+  } catch (cause) {
+    error = message(cause, "Unable to update the badge draft.");
+  }
+  revalidatePath(`/library/${definitionId}`);
+  revalidatePath("/library");
+  redirect(
+    error
+      ? `/library/${definitionId}?error=${encodeURIComponent(error)}`
+      : `/library/${definitionId}?notice=version-updated`,
   );
 }

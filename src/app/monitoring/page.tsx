@@ -70,17 +70,19 @@ export default async function MonitoringPage({
   if (actor.role === "STUDENT") redirect("/student");
   const query = await searchParams;
   const filters = parseFilters(query);
+  const admin = actor.role === "ADMIN";
+  const pageTitle = admin ? "Badge Issuance Monitoring" : "My Badge Issuance Monitoring";
   let report: Awaited<ReturnType<typeof getMonitoringReport>>;
   try {
     report = await getMonitoringReport(actor, filters);
   } catch (error) {
     return (
-      <AppShell actor={actor} title="Badge Issuance Monitoring">
+      <AppShell actor={actor} title={pageTitle}>
         <section className="workspace-page">
           <div className="page-heading">
             <div>
               <span className="eyebrow">Compliance</span>
-              <h1>Badge Issuance Monitoring</h1>
+              <h1>{pageTitle}</h1>
             </div>
           </div>
           <p className="notice error" role="alert">
@@ -93,7 +95,6 @@ export default async function MonitoringPage({
       </AppShell>
     );
   }
-  const admin = actor.role === "ADMIN";
   const canRemind = admin || (await hasPermission(actor, "monitoring.remind"));
   const [courses, badges, mappings] = admin
     ? await Promise.all([
@@ -242,30 +243,69 @@ export default async function MonitoringPage({
         ) : null}
 
         <section className="stat-grid monitoring-cards" aria-label="Monitoring summary">
-          <article className="stat-card">
-            <span>Monitored Classes</span>
-            <strong>{report.dashboard.monitoredClasses}</strong>
-          </article>
-          <article className="stat-card">
-            <span>Zero-issuance Classes</span>
-            <strong>{report.dashboard.zeroIssuanceClasses}</strong>
-          </article>
-          <article className="stat-card">
-            <span>Outstanding</span>
-            <strong>{report.dashboard.outstandingClasses}</strong>
-          </article>
-          <article className="stat-card">
-            <span>Overdue</span>
-            <strong>{report.dashboard.overdueClasses}</strong>
-          </article>
-          <article className="stat-card">
-            <span>Badge Not Assigned</span>
-            <strong>{report.dashboard.unassignedBadges}</strong>
-          </article>
-          <article className="stat-card">
-            <span>Coverage</span>
-            <strong>{report.dashboard.coverage}%</strong>
-          </article>
+          {admin ? (
+            <>
+              <article className="stat-card">
+                <span>Monitored Classes</span>
+                <strong>{report.dashboard.monitoredClasses}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Zero-issuance Classes</span>
+                <strong>{report.dashboard.zeroIssuanceClasses}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Outstanding</span>
+                <strong>{report.dashboard.outstandingClasses}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Overdue</span>
+                <strong>{report.dashboard.overdueClasses}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Badge Not Assigned</span>
+                <strong>{report.dashboard.unassignedBadges}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Coverage</span>
+                <strong>{report.dashboard.coverage}%</strong>
+              </article>
+            </>
+          ) : (
+            <>
+              <article className="stat-card">
+                <span>My Classes</span>
+                <strong>{report.dashboard.monitoredClasses}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Active Enrolled Students</span>
+                <strong>{report.dashboard.activeEnrolledStudents}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Assigned Badges</span>
+                <strong>{report.dashboard.assignedBadges}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Issued Credentials</span>
+                <strong>{report.dashboard.issuedCredentials}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Students Without Issued Badges</span>
+                <strong>{report.dashboard.studentsWithoutIssued}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Classes Without Badge Issuance</span>
+                <strong>{report.dashboard.classesWithoutIssuance}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Classes Without Assigned Badges</span>
+                <strong>{report.dashboard.classesWithoutAssignedBadges}</strong>
+              </article>
+              <article className="stat-card">
+                <span>Badge Coverage</span>
+                <strong>{report.dashboard.coverage}%</strong>
+              </article>
+            </>
+          )}
         </section>
 
         <form className="filters monitoring-filters" method="get">

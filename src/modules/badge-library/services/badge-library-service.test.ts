@@ -74,11 +74,11 @@ describe("badge library lifecycle rules", () => {
     );
   });
 
-  it("blocks faculty from revising an approved shared definition", async () => {
+  it("blocks faculty from revising another faculty member's approved definition", async () => {
     mocks.findDefinition.mockResolvedValue({
       id: "definition-1",
       courseId: "course-1",
-      createdByUserId: faculty.id,
+      createdByUserId: "faculty-2",
       status: "APPROVED",
       versions: [{ id: "version-1", version: 1, status: "APPROVED" }],
     });
@@ -91,7 +91,7 @@ describe("badge library lifecycle rules", () => {
         assessmentCriteria: "Assessment criteria long enough",
         issuingInstitution: "HAU SOC",
       }),
-    ).rejects.toThrow("Only administrators can revise");
+    ).rejects.toThrow("Only badge owners or administrators");
   });
 
   it("blocks faculty from submitting another faculty member's proposal", async () => {

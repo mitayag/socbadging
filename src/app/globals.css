@@ -3347,6 +3347,40 @@ textarea:disabled {
 .roster-table {
   min-width: 900px;
 }
+.roster-bulk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: white;
+}
+.roster-bulk-toolbar .inline-actions {
+  flex-wrap: wrap;
+}
+.roster-selection-summary {
+  font-size: 0.9rem;
+}
+.roster-select-cell {
+  width: 42px;
+  text-align: center;
+}
+.roster-selected-list {
+  max-height: 180px;
+  overflow: auto;
+  margin: 8px 0;
+  padding-left: 20px;
+  font-size: 0.9rem;
+}
+@media (max-width: 820px) {
+  .roster-bulk-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 
 /* Student password reset dialog */
 .reset-option {

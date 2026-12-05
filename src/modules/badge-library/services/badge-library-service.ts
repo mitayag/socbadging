@@ -440,10 +440,9 @@ export async function reviseBadgeDefinition(
     where: { id: definitionId },
     include: { versions: { orderBy: { version: "desc" } } },
   });
-  const hasApproved = definition.versions.some((version) => version.status === "APPROVED");
   const isOwner = definition.createdByUserId === staff.id;
-  if (staff.role !== "ADMIN" && (!isOwner || hasApproved)) {
-    throw new Error("Only administrators can revise an approved shared badge definition.");
+  if (staff.role !== "ADMIN" && !isOwner) {
+    throw new Error("Only badge owners or administrators can create a new badge version.");
   }
   if (definition.status === "ARCHIVED") throw new Error("Archived badges cannot be revised.");
   const input = normalizeVersionContent(versionInputSchema.parse(raw));
@@ -877,4 +876,73 @@ export async function listApprovedVersionsForCourse(actor: Actor, courseId: stri
     course: definition.course,
     version: definition.versions[0],
   }));
+}
+
+export async function updateBadgeDefinitionDraft(
+  actor: Actor,
+  definitionId: string,
+  versionId: string,
+  raw: unknown,
+  file?: File | null,
+) {
+  const staff = requireStaff(actor);
+  const definition = await prisma.badgeDefinition.findUniqueOrThrow({
+    where: { id: definitionId },
+    include: { versions: { orderBy: { version: "desc" } } },
+  });
+  if (definition.status === "ARCHIVED") throw new Error("Archived badges cannot be edited.");
+  const version = definition.versions.find((item) => item.id === versionId);
+  if (!version) throw new Error("Badge version not found.");
+  const isOwner = definition.createdByUserId === staff.id;
+  if (staff.role !== "ADMIN" && !isOwner) {
+    throw new Error("You can only edit badge definitions you own.");
+  }
+  if (version.status !== "DRAFT" && version.status !== "REJECTED") {
+    throw new Error(
+      "Approved versions are immutable. Create a new version instead of editing this badge.",
+    );
+  }
+  const input = normalizeVersionContent(versionInputSchema.parse(raw));
+  if (input.courseId !== definition.courseId) {
+    throw new Error("A badge version must remain associated with its original course.");
+  }
+  let imagePath = version.imagePath;
+  if (file?.size) {
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const image = await validateBadgeImage(buffer, file.name);
+    imagePath = await putBadgeImage(buffer, image.extension);
+  }
+  return prisma.$transaction(async (tx) => {
+    await lockActiveActor(tx, staff);
+    const updated = await tx.badgeDefinitionVersion.update({
+      where: { id: version.id },
+      data: {
+        name: input.name,
+        description: input.description,
+        competencies: input.competencies,
+        assessmentCriteria: input.assessmentCriteria,
+        gradingPeriod: input.gradingPeriod || null,
+        issuingInstitution: input.issuingInstitution,
+        validityDays: input.validityDays === "" ? null : (input.validityDays ?? null),
+        imagePath,
+        criteria: input.criteria,
+        metadataJson: metadataFor(input.skills),
+        status: "DRAFT",
+        rejectionReason: null,
+      },
+    });
+    if (definition.status === "REJECTED") {
+      await tx.badgeDefinition.update({ where: { id: definitionId }, data: { status: "DRAFT" } });
+    }
+    await tx.auditLog.create({
+      data: {
+        actorUserId: staff.id,
+        action: "badge.version_updated",
+        entityType: "BadgeDefinitionVersion",
+        entityId: updated.id,
+        contextJson: { badgeDefinitionId: definitionId, version: updated.version },
+      },
+    });
+    return updated;
+  });
 }

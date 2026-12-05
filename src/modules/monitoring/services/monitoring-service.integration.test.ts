@@ -225,7 +225,9 @@ describe("Stage 8G monitoring", () => {
     const report = await getMonitoringReport(admin, { gradingPeriod: "Prelim" });
     expect(report.rows[0]?.issued).toBe(0);
     expect(report.rows[0]?.notIssued).toBe(2);
-    await expect(getMonitoringReport(faculty, {})).rejects.toThrow(/permission/i);
+    const facultyReport = await getMonitoringReport(faculty, {});
+    expect(facultyReport.rows.some((row) => row.classId === classId)).toBe(true);
+    expect(facultyReport.rows.every((row) => row.facultyId === faculty.id)).toBe(true);
   });
 });
 

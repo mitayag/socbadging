@@ -128,7 +128,7 @@ export function richTextToPlainText(value: string) {
 }
 
 export function plainTextToHtml(value: string) {
-  const trimmed = value.trim();
+  const trimmed = decodeEntities(value.trim());
   if (!trimmed) return "<p></p>";
   return trimmed
     .split(/\n{2,}/)

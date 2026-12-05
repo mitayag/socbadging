@@ -74,7 +74,7 @@ export function renderEnrollmentEmail(input: {
       )}</strong>. Your account, earned badges, credentials and public verification links are not deleted.</p><p><a href="${escapeHtml(
         portalUrl,
       )}">Open Student Portal</a></p>`;
-  const text = `Hello ${input.firstName},\n\n${
+  const text = `Hello ${input.firstName},\n\nStudent number: ${input.studentNumber}\n\n${
     welcome
       ? `You are enrolled in ${course} for ${input.term}, ${input.academicYear}. Faculty: ${faculty}.`
       : `You were removed from ${course} for ${input.term}, ${input.academicYear}. Effective ${formatDate(
@@ -87,7 +87,7 @@ export function renderEnrollmentEmail(input: {
     html: emailShell(
       `<h1 style="font-size:24px">${escapeHtml(heading)}</h1><p>Hello ${escapeHtml(
         input.firstName,
-      )},</p><p>${
+      )},</p><p>Student number: <strong>${escapeHtml(input.studentNumber)}</strong></p><p>${
         welcome
           ? `You are enrolled in <strong>${escapeHtml(course)}</strong> for ${escapeHtml(
               input.term,

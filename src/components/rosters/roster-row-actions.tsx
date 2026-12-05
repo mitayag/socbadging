@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, UserMinus, UserPlus, X } from "lucide-react";
+import { Mail, Pencil, UserMinus, UserPlus, X } from "lucide-react";
 
 import { StudentPasswordResetDialog } from "@/components/student/student-password-reset-dialog";
 import { useRef, useState, type MouseEvent } from "react";
@@ -33,10 +33,12 @@ export function RosterRowActions({
     status: RosterAction;
     resetPassword: RosterAction;
     sendResetLink: RosterAction;
+    resendWelcome?: RosterAction;
   };
 }) {
   const editDialog = useRef<HTMLDialogElement>(null);
   const statusDialog = useRef<HTMLDialogElement>(null);
+  const resendDialog = useRef<HTMLDialogElement>(null);
   const [nextStatus, setNextStatus] = useState<"ACTIVE" | "REMOVED" | null>(null);
   const removing = nextStatus === "REMOVED";
   const currentRemoving = enrollmentStatus === "ACTIVE";
@@ -86,6 +88,61 @@ export function RosterRowActions({
           <UserPlus aria-hidden="true" size={16} />
         )}
       </button>
+
+      {actions.resendWelcome && enrollmentStatus === "ACTIVE" ? (
+        <button
+          aria-label={`Resend welcome email to ${title}`}
+          className="icon-button"
+          onClick={() => resendDialog.current?.showModal()}
+          title="Resend welcome email"
+          type="button"
+        >
+          <Mail aria-hidden="true" size={16} />
+        </button>
+      ) : null}
+
+      {actions.resendWelcome ? (
+        <dialog
+          aria-labelledby={`resend-welcome-${student.id}`}
+          className="faculty-dialog"
+          onClick={(event) => closeOnBackdrop(event, () => resendDialog.current?.close())}
+          ref={resendDialog}
+        >
+          <form action={actions.resendWelcome} className="faculty-dialog-form">
+            <div className="dialog-heading">
+              <div>
+                <span className="eyebrow">Welcome Email</span>
+                <h2 id={`resend-welcome-${student.id}`}>Resend welcome to {title}?</h2>
+              </div>
+              <button
+                aria-label="Close welcome email dialog"
+                className="icon-button"
+                onClick={() => resendDialog.current?.close()}
+                type="button"
+              >
+                <X aria-hidden="true" size={16} />
+              </button>
+            </div>
+            <input name="classId" type="hidden" value={classId} />
+            <input name="studentId" type="hidden" value={student.id} />
+            <p className="muted">
+              A fresh welcome email is queued for this class only. Students who never activated
+              receive a new single-use activation link; students who already signed in keep their
+              existing password and receive Student Portal instructions.
+            </p>
+            <div className="dialog-actions">
+              <button
+                className="secondary-button"
+                onClick={() => resendDialog.current?.close()}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button className="primary-button">Queue Welcome Email</button>
+            </div>
+          </form>
+        </dialog>
+      ) : null}
 
       <StudentPasswordResetDialog
         actions={{ direct: actions.resetPassword, email: actions.sendResetLink }}

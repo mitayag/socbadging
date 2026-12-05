@@ -96,6 +96,13 @@ export type MonitoringReport = {
     enrolledStudents: number;
     issuedStudents: number;
     coverage: number;
+    activeEnrolledStudents: number;
+    assignedBadges: number;
+    issuedCredentials: number;
+    studentsWithoutIssued: number;
+    classesWithoutIssuance: number;
+    classesWithoutAssignedBadges: number;
+    studentBadgeOpportunities: number;
   };
   page: number;
   pageSize: number;
@@ -120,10 +127,19 @@ const reasonSchema = z.object({
 });
 
 async function scopeFor(actor: Actor) {
-  await requirePermission(actor, "monitoring.view");
+  requireRole(actor, ["ADMIN", "FACULTY"]);
+  if (actor.role === "ADMIN") {
+    return {
+      school: true,
+      departmentIds: [] as string[],
+      courseIds: [] as string[],
+      classIds: [] as string[],
+      own: true,
+      any: true,
+    };
+  }
   const scope = await getPermissionScope(actor, "monitoring.view");
-  if (!scope.any) throw new Error("You do not have monitoring access.");
-  return scope;
+  return { ...scope, own: true, any: true };
 }
 
 function scopedClassWhere(scope: Awaited<ReturnType<typeof getPermissionScope>>, actorId: string) {
@@ -273,6 +289,7 @@ export async function getMonitoringReport(
   const scope = await scopeFor(actor);
   const page = Math.max(1, rawFilters.page ?? 1);
   const pageSize = Math.min(5000, Math.max(1, rawFilters.pageSize ?? 25));
+  const now = new Date();
   const mappings = await prisma.requiredBadgeMapping.findMany({
     where: {
       active: true,
@@ -281,59 +298,20 @@ export async function getMonitoringReport(
       ...(rawFilters.gradingPeriod ? { gradingPeriod: rawFilters.gradingPeriod } : {}),
     },
     include: {
-      course: { select: { code: true, title: true } },
-      badgeDefinition: {
-        select: {
-          id: true,
-          name: true,
-          versions: { where: { status: "APPROVED" }, orderBy: { version: "desc" }, take: 1 },
-        },
-      },
+      badgeDefinition: { select: { id: true, name: true } },
     },
+    orderBy: [{ gradingPeriod: "asc" }, { id: "asc" }],
   });
-  const courseIds = [...new Set(mappings.map((mapping) => mapping.courseId))];
-  if (!courseIds.length) {
-    return {
-      rows: [],
-      students: [],
-      studentsWithNoBadges: [],
-      dashboard: {
-        monitoredClasses: 0,
-        zeroIssuanceClasses: 0,
-        outstandingClasses: 0,
-        overdueClasses: 0,
-        unassignedBadges: 0,
-        zeroIssuanceFaculty: 0,
-        enrolledStudents: 0,
-        issuedStudents: 0,
-        coverage: 0,
-      },
-      page: 1,
-      pageSize,
-      total: 0,
-      totalPages: 1,
-    };
-  }
   const classes = await prisma.class.findMany({
     where: {
       status: "ACTIVE",
-      courseId: { in: courseIds },
       ...(rawFilters.classId ? { id: rawFilters.classId } : {}),
+      ...(rawFilters.courseId ? { courseId: rawFilters.courseId } : {}),
       ...(rawFilters.academicYear ? { academicYear: rawFilters.academicYear } : {}),
       ...(rawFilters.term ? { term: rawFilters.term } : {}),
       ...(rawFilters.facultyId ? { ownerUserId: rawFilters.facultyId } : {}),
       ...(rawFilters.departmentId
         ? { owner: { facultyProfile: { departmentId: rawFilters.departmentId } } }
-        : {}),
-      ...(rawFilters.query
-        ? {
-            OR: [
-              { courseCode: { contains: rawFilters.query } },
-              { title: { contains: rawFilters.query } },
-              { section: { contains: rawFilters.query } },
-              { owner: { name: { contains: rawFilters.query } } },
-            ],
-          }
         : {}),
       ...scopedClassWhere(scope, actor.id),
     },
@@ -355,101 +333,167 @@ export async function getMonitoringReport(
     },
     orderBy: [{ courseCode: "asc" }, { section: "asc" }, { id: "asc" }],
   });
-  const now = new Date();
-  const rows: MonitoringRow[] = [];
-  const students: MonitoringStudent[] = [];
-  for (const mapping of mappings) {
-    const matching = classes.filter(
-      (item) => item.courseId === mapping.courseId && (!mapping.term || item.term === mapping.term),
-    );
-    if (!matching.length) continue;
-    const ids = matching.map((item) => item.id);
-    const [assignments, enrollments, reasons] = await Promise.all([
-      prisma.classBadgeAssignment.findMany({
+  const classIds = classes.map((item) => item.id);
+  const [assignments, enrollments, reasons] = await Promise.all([
+    classIds.length
+      ? prisma.classBadgeAssignment.findMany({
+          where: {
+            classId: { in: classIds },
+            status: "ACTIVE",
+            ...(rawFilters.badgeDefinitionId
+              ? { badgeDefinitionId: rawFilters.badgeDefinitionId }
+              : {}),
+          },
+          select: {
+            id: true,
+            classId: true,
+            badgeDefinitionId: true,
+            badgeTemplateId: true,
+            badgeDefinition: { select: { id: true, name: true } },
+            badgeDefinitionVersion: { select: { version: true } },
+          },
+        })
+      : Promise.resolve([]),
+    classIds.length
+      ? prisma.classStudent.findMany({
+          where: { classId: { in: classIds }, enrollmentStatus: "ACTIVE" },
+          select: {
+            classId: true,
+            student: { select: { id: true, studentNumber: true, firstName: true, lastName: true } },
+          },
+          orderBy: [{ student: { lastName: "asc" } }, { student: { firstName: "asc" } }],
+        })
+      : Promise.resolve([]),
+    classIds.length
+      ? prisma.monitoringNonIssuanceReason.findMany({
+          where: {
+            classId: { in: classIds },
+            ...(rawFilters.badgeDefinitionId
+              ? { badgeDefinitionId: rawFilters.badgeDefinitionId }
+              : {}),
+          },
+          select: {
+            classId: true,
+            studentId: true,
+            badgeDefinitionId: true,
+            category: true,
+            note: true,
+          },
+        })
+      : Promise.resolve([]),
+  ]);
+  const templateIds = assignments
+    .map((item) => item.badgeTemplateId)
+    .filter((value): value is string => Boolean(value));
+  const issuances = templateIds.length
+    ? await prisma.badgeIssuance.findMany({
         where: {
-          classId: { in: ids },
-          badgeDefinitionId: mapping.badgeDefinitionId,
+          classId: { in: classIds },
+          badgeTemplateId: { in: templateIds },
           status: "ACTIVE",
         },
-        select: {
-          id: true,
-          classId: true,
-          badgeTemplateId: true,
-          badgeDefinitionVersion: { select: { version: true } },
-        },
-      }),
-      prisma.classStudent.findMany({
-        where: { classId: { in: ids }, enrollmentStatus: "ACTIVE" },
-        select: {
-          classId: true,
-          student: { select: { id: true, studentNumber: true, firstName: true, lastName: true } },
-        },
-        orderBy: [{ student: { lastName: "asc" } }, { student: { firstName: "asc" } }],
-      }),
-      prisma.monitoringNonIssuanceReason.findMany({
-        where: { classId: { in: ids }, badgeDefinitionId: mapping.badgeDefinitionId },
-        select: { classId: true, studentId: true, category: true, note: true },
-      }),
-    ]);
-    const assignmentByClass = new Map(assignments.map((item) => [item.classId, item]));
-    const templateIds = assignments
-      .map((item) => item.badgeTemplateId)
-      .filter((value): value is string => Boolean(value));
-    const issuances = templateIds.length
-      ? await prisma.badgeIssuance.findMany({
-          where: {
-            classId: { in: ids },
-            badgeTemplateId: { in: templateIds },
-            status: "ACTIVE",
-          },
-          select: { classId: true, studentId: true },
-        })
-      : [];
-    const reasonsByStudent = new Map(
-      reasons
-        .filter((item) => item.studentId)
-        .map((item) => [`${item.classId}:${item.studentId}`, item]),
+        select: { classId: true, studentId: true, badgeTemplateId: true },
+      })
+    : [];
+  const assignmentsByClass = new Map<string, typeof assignments>();
+  for (const assignment of assignments) {
+    const list = assignmentsByClass.get(assignment.classId) ?? [];
+    list.push(assignment);
+    assignmentsByClass.set(assignment.classId, list);
+  }
+  const enrollmentsByClass = new Map<string, typeof enrollments>();
+  for (const enrollment of enrollments) {
+    const list = enrollmentsByClass.get(enrollment.classId) ?? [];
+    list.push(enrollment);
+    enrollmentsByClass.set(enrollment.classId, list);
+  }
+  const issuedKeys = new Set(
+    issuances.map((item) => `${item.classId}:${item.badgeTemplateId}:${item.studentId}`),
+  );
+  const reasonsByStudent = new Map(
+    reasons
+      .filter((item) => item.studentId)
+      .map((item) => [`${item.classId}:${item.badgeDefinitionId}:${item.studentId}`, item]),
+  );
+  const classReasons = new Map(
+    reasons
+      .filter((item) => !item.studentId)
+      .map((item) => [`${item.classId}:${item.badgeDefinitionId}`, item]),
+  );
+  const mappingFor = (classRecord: (typeof classes)[number], badgeDefinitionId: string) =>
+    mappings.find(
+      (mapping) =>
+        mapping.courseId === classRecord.courseId &&
+        mapping.badgeDefinitionId === badgeDefinitionId &&
+        (!mapping.term || mapping.term === classRecord.term),
+    ) ?? null;
+
+  const rows: MonitoringRow[] = [];
+  const students: MonitoringStudent[] = [];
+  const opportunityKeys = new Set<string>();
+  let opportunityEnrollments = 0;
+  let issuedOpportunities = 0;
+  let missingStudents = 0;
+
+  const baseRow = (classRecord: (typeof classes)[number]) => ({
+    classId: classRecord.id,
+    facultyId: classRecord.owner.id,
+    facultyName: classRecord.owner.name,
+    departmentName: classRecord.owner.facultyProfile?.department?.name ?? "—",
+    courseCode: classRecord.courseCode,
+    courseTitle: classRecord.title,
+    section: classRecord.section,
+    academicYear: classRecord.academicYear,
+    term: classRecord.term,
+  });
+
+  for (const classRecord of classes) {
+    const enrolled = enrollmentsByClass.get(classRecord.id) ?? [];
+    const classAssignments = assignmentsByClass.get(classRecord.id) ?? [];
+    const assignedBadgeIds = new Set(
+      classAssignments.map((assignment) => assignment.badgeDefinitionId),
     );
-    const classReasons = new Map(
-      reasons.filter((item) => !item.studentId).map((item) => [item.classId, item]),
+    const applicableMappings = mappings.filter(
+      (mapping) =>
+        mapping.courseId === classRecord.courseId &&
+        (!mapping.term || mapping.term === classRecord.term),
     );
-    for (const classRecord of matching) {
-      const assignment = assignmentByClass.get(classRecord.id);
-      const enrolled = enrollments.filter((item) => item.classId === classRecord.id);
+    for (const assignment of classAssignments) {
+      const mapping = mappingFor(classRecord, assignment.badgeDefinitionId);
+      const assigned = Boolean(assignment);
       const issued = new Set(
-        issuances.filter((item) => item.classId === classRecord.id).map((item) => item.studentId),
+        enrolled
+          .filter((item) =>
+            issuedKeys.has(`${classRecord.id}:${assignment.badgeTemplateId}:${item.student.id}`),
+          )
+          .map((item) => item.student.id),
       );
       const missing = enrolled.filter((item) => !issued.has(item.student.id));
-      const classReason = classReasons.get(classRecord.id);
+      const classReason = classReasons.get(`${classRecord.id}:${assignment.badgeDefinitionId}`);
       const exempt = missing.every((item) => {
-        const reason = reasonsByStudent.get(`${classRecord.id}:${item.student.id}`) ?? classReason;
+        const reason =
+          reasonsByStudent.get(
+            `${classRecord.id}:${assignment.badgeDefinitionId}:${item.student.id}`,
+          ) ?? classReason;
         return reason?.category === "EXEMPT" || reason?.category === "NOT_ELIGIBLE";
       });
       const status = statusFor({
-        assigned: Boolean(assignment),
+        assigned,
         enrolled: enrolled.length,
         issued: issued.size,
-        deadlineAt: mapping.deadlineAt,
+        deadlineAt: mapping?.deadlineAt ?? null,
         exempt,
         now,
       });
       const row: MonitoringRow = {
-        mappingId: mapping.id,
-        classId: classRecord.id,
-        facultyId: classRecord.owner.id,
-        facultyName: classRecord.owner.name,
-        departmentName: classRecord.owner.facultyProfile?.department?.name ?? "—",
-        courseCode: classRecord.courseCode,
-        courseTitle: classRecord.title,
-        section: classRecord.section,
-        academicYear: classRecord.academicYear,
-        term: classRecord.term,
-        gradingPeriod: mapping.gradingPeriod,
-        badgeDefinitionId: mapping.badgeDefinitionId,
-        badgeName: mapping.badgeDefinition.name,
-        badgeVersion: assignment?.badgeDefinitionVersion.version ?? null,
-        assignmentId: assignment?.id ?? null,
-        deadlineAt: mapping.deadlineAt?.toISOString() ?? null,
+        ...baseRow(classRecord),
+        mappingId: mapping?.id ?? "",
+        gradingPeriod: mapping?.gradingPeriod ?? "—",
+        badgeDefinitionId: assignment.badgeDefinitionId,
+        badgeName: assignment.badgeDefinition.name,
+        badgeVersion: assignment.badgeDefinitionVersion.version ?? null,
+        assignmentId: assignment.id,
+        deadlineAt: mapping?.deadlineAt?.toISOString() ?? null,
         enrolled: enrolled.length,
         issued: issued.size,
         notIssued: missing.length,
@@ -473,11 +517,18 @@ export async function getMonitoringReport(
         continue;
       }
       rows.push(row);
+      opportunityKeys.add(`${classRecord.id}:${assignment.badgeDefinitionId}`);
+      opportunityEnrollments += enrolled.length;
+      issuedOpportunities += issued.size;
+      if (issued.size < enrolled.length) missingStudents += 1;
       for (const item of missing) {
-        const reason = reasonsByStudent.get(`${classRecord.id}:${item.student.id}`) ?? classReason;
+        const reason =
+          reasonsByStudent.get(
+            `${classRecord.id}:${assignment.badgeDefinitionId}:${item.student.id}`,
+          ) ?? classReason;
         students.push({
           classId: classRecord.id,
-          badgeDefinitionId: mapping.badgeDefinitionId,
+          badgeDefinitionId: assignment.badgeDefinitionId,
           studentId: item.student.id,
           studentNumber: item.student.studentNumber,
           studentName: `${item.student.firstName} ${item.student.lastName}`,
@@ -489,8 +540,8 @@ export async function getMonitoringReport(
           section: classRecord.section,
           term: classRecord.term,
           academicYear: classRecord.academicYear,
-          gradingPeriod: mapping.gradingPeriod,
-          badgeName: mapping.badgeDefinition.name,
+          gradingPeriod: mapping?.gradingPeriod ?? "—",
+          badgeName: assignment.badgeDefinition.name,
           issuanceStatus: "NOT_ISSUED",
           issuedAt: null,
           reason: reason?.category ?? null,
@@ -498,10 +549,47 @@ export async function getMonitoringReport(
         });
       }
     }
+    for (const mapping of applicableMappings) {
+      if (assignedBadgeIds.has(mapping.badgeDefinitionId)) continue;
+      rows.push({
+        ...baseRow(classRecord),
+        mappingId: mapping.id,
+        gradingPeriod: mapping.gradingPeriod,
+        badgeDefinitionId: mapping.badgeDefinitionId,
+        badgeName: mapping.badgeDefinition.name,
+        badgeVersion: null,
+        assignmentId: null,
+        deadlineAt: mapping.deadlineAt?.toISOString() ?? null,
+        enrolled: enrolled.length,
+        issued: 0,
+        notIssued: enrolled.length,
+        coverage: 0,
+        eligibility: "UNKNOWN",
+        status: "BADGE_NOT_ASSIGNED",
+      });
+    }
+    if (!classAssignments.length && !applicableMappings.length) {
+      rows.push({
+        ...baseRow(classRecord),
+        mappingId: "",
+        gradingPeriod: "—",
+        badgeDefinitionId: "",
+        badgeName: "No badge assigned",
+        badgeVersion: null,
+        assignmentId: null,
+        deadlineAt: null,
+        enrolled: enrolled.length,
+        issued: 0,
+        notIssued: enrolled.length,
+        coverage: 0,
+        eligibility: "UNKNOWN",
+        status: "BADGE_NOT_ASSIGNED",
+      });
+    }
   }
   rows.sort((left, right) =>
-    `${left.facultyName} ${left.courseCode} ${left.section}`.localeCompare(
-      `${right.facultyName} ${right.courseCode} ${right.section}`,
+    `${left.facultyName} ${left.courseCode} ${left.section} ${left.badgeName}`.localeCompare(
+      `${right.facultyName} ${right.courseCode} ${right.section} ${right.badgeName}`,
     ),
   );
   const total = rows.length;
@@ -509,17 +597,25 @@ export async function getMonitoringReport(
   const currentPage = Math.min(page, totalPages);
   const enrolledStudents = rows.reduce((sum, row) => sum + row.enrolled, 0);
   const issuedStudents = rows.reduce((sum, row) => sum + row.issued, 0);
+  const classIdsWithAssignment = new Set(
+    rows.filter((row) => row.status !== "BADGE_NOT_ASSIGNED").map((row) => row.classId),
+  );
+  const classIdsWithIssuance = new Set(
+    rows.filter((row) => row.issued > 0).map((row) => row.classId),
+  );
   let studentsWithNoBadges: MonitoringStudent[] = [];
   if (rawFilters.mode === "never") {
-    const issued = await prisma.badgeIssuance.findMany({
-      where: { class: { courseId: { in: courseIds } }, status: "ACTIVE" },
-      select: { studentId: true },
-      distinct: ["studentId"],
-    });
+    const issued = classIds.length
+      ? await prisma.badgeIssuance.findMany({
+          where: { classId: { in: classIds }, status: "ACTIVE" },
+          select: { studentId: true },
+          distinct: ["studentId"],
+        })
+      : [];
     const issuedIds = new Set(issued.map((item) => item.studentId));
-    const noBadge = students.filter((item) => !issuedIds.has(item.studentId));
     const seen = new Set<string>();
-    studentsWithNoBadges = noBadge
+    studentsWithNoBadges = students
+      .filter((item) => !issuedIds.has(item.studentId))
       .filter((item) => {
         if (seen.has(item.studentId)) return false;
         seen.add(item.studentId);
@@ -532,8 +628,10 @@ export async function getMonitoringReport(
     students,
     studentsWithNoBadges,
     dashboard: {
-      monitoredClasses: new Set(rows.map((row) => row.classId)).size,
-      zeroIssuanceClasses: rows.filter((row) => row.issued === 0).length,
+      monitoredClasses: classes.length,
+      zeroIssuanceClasses: rows.filter(
+        (row) => row.status !== "BADGE_NOT_ASSIGNED" && row.issued === 0,
+      ).length,
       outstandingClasses: rows.filter(
         (row) => row.status === "OUTSTANDING" || row.status === "NOT_YET_DUE",
       ).length,
@@ -544,7 +642,19 @@ export async function getMonitoringReport(
       ).size,
       enrolledStudents,
       issuedStudents,
-      coverage: enrolledStudents ? Math.round((issuedStudents / enrolledStudents) * 100) : 0,
+      coverage:
+        opportunityEnrollments > 0
+          ? Math.round((issuedOpportunities / opportunityEnrollments) * 100)
+          : 0,
+      activeEnrolledStudents: enrollments.length,
+      assignedBadges: new Set(assignments.map((item) => item.badgeDefinitionId)).size,
+      issuedCredentials: new Set(
+        issuances.map((item) => `${item.classId}:${item.badgeTemplateId}:${item.studentId}`),
+      ).size,
+      studentsWithoutIssued: missingStudents,
+      classesWithoutIssuance: classIdsWithAssignment.size - classIdsWithIssuance.size,
+      classesWithoutAssignedBadges: classes.length - classIdsWithAssignment.size,
+      studentBadgeOpportunities: opportunityKeys.size,
     },
     page: currentPage,
     pageSize,

@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { getClassTabs } from "@/components/layout/navigation";
 import { ImportWizard } from "@/components/rosters/import-wizard";
-import { RosterRowActions } from "@/components/rosters/roster-row-actions";
-import { DataTable } from "@/components/ui/data-table";
+import { RosterTable } from "@/components/rosters/roster-table";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import {
   getClassWorkspace,
@@ -16,9 +15,11 @@ import {
 } from "@/modules/rosters/services/roster-service";
 import {
   addStudentAction,
+  bulkEnrollmentAction,
   commitImportAction,
   editStudentAction,
   enrollmentAction,
+  resendWelcomeAction,
 } from "./actions";
 import {
   directStudentPasswordResetAction,
@@ -80,9 +81,22 @@ export default async function StudentsPage({
       "Reset link created, but email delivery is unavailable. Try resending later.",
     "rate-limited": "Too many reset requests. Try again later.",
   };
-  const notice = query.notice
-    ? (noticeMessages[query.notice] ?? `Roster ${query.notice} successfully.`)
+  const bulkSummary = ["removed", "restored", "resent", "skipped", "failed"].some(
+    (key) => query[key] !== undefined,
+  )
+    ? {
+        removed: Number(query.removed) || 0,
+        restored: Number(query.restored) || 0,
+        resent: Number(query.resent) || 0,
+        skipped: Number(query.skipped) || 0,
+        failed: Number(query.failed) || 0,
+      }
     : null;
+  const isBulkNotice = query.notice?.startsWith("bulk-") ?? false;
+  const notice =
+    query.notice && !isBulkNotice
+      ? (noticeMessages[query.notice] ?? `Roster ${query.notice} successfully.`)
+      : null;
   const pageHref = (nextPage: number) => {
     const next = new URLSearchParams();
     if (query.q) next.set("q", query.q);
@@ -156,64 +170,54 @@ export default async function StudentsPage({
           </>
         ) : null}
 
-        <DataTable
-          caption="Class roster"
-          id="class-roster"
-          columns={[
-            { key: "number", header: "Student Number", render: (row) => row.student.studentNumber },
-            {
-              key: "name",
-              header: "Full Name",
-              render: (row) => (
-                <span className="faculty-name">
-                  {row.student.lastName}, {row.student.firstName}
-                </span>
-              ),
-            },
-            {
-              key: "email",
-              header: "Email",
-              render: (row) => <span className="faculty-email">{row.student.email}</span>,
-            },
-            {
-              key: "status",
-              header: "Enrollment Status",
-              render: (row) => (
-                <span className={`status ${row.enrollmentStatus.toLowerCase()}`}>
-                  {row.enrollmentStatus}
-                </span>
-              ),
-            },
-            {
-              key: "actions",
-              header: "Actions",
-              className: "faculty-actions-cell",
-              render: (row) => (
-                <RosterRowActions
-                  actions={{
-                    edit: editStudentAction,
-                    status: enrollmentAction,
-                    resetPassword: directStudentPasswordResetAction,
-                    sendResetLink: sendStudentPasswordResetLinkAction,
-                  }}
-                  canManage={canManage}
-                  canResetPassword={row.student.account?.user.status === "ACTIVE"}
-                  classId={classId}
-                  enrollmentStatus={row.enrollmentStatus}
-                  query={actionQuery}
-                  student={{
-                    id: row.student.id,
-                    studentNumber: row.student.studentNumber,
-                    firstName: row.student.firstName,
-                    lastName: row.student.lastName,
-                    email: row.student.email,
-                  }}
-                />
-              ),
-            },
-          ]}
-          emptyMessage="No students match these filters."
-          label="Class roster"
+        <form className="filters faculty-toolbar" role="search">
+          <input
+            aria-label="Search roster"
+            defaultValue={query.q}
+            name="q"
+            placeholder="Search student number, name, or email"
+          />
+          <select aria-label="Enrollment status" defaultValue={status ?? ""} name="status">
+            <option value="">All Enrollments</option>
+            <option value="ACTIVE">Active</option>
+            <option value="REMOVED">Removed</option>
+          </select>
+          <select aria-label="Sort by" defaultValue={sort} name="sort">
+            <option value="name">Name</option>
+            <option value="studentNumber">Student Number</option>
+            <option value="status">Status</option>
+          </select>
+          <select aria-label="Rows per page" defaultValue={String(pageSize)} name="pageSize">
+            {rosterPageSizes.map((size) => (
+              <option key={size} value={size}>
+                {size} per page
+              </option>
+            ))}
+          </select>
+          <button className="secondary-button">Apply</button>
+          <a
+            className="secondary-button export-link"
+            href={`/api/classes/${classId}/roster/export`}
+          >
+            Export CSV
+          </a>
+          {hasFilters ? (
+            <a className="text-button" href={`/classes/${classId}/students`}>
+              Reset
+            </a>
+          ) : null}
+        </form>
+        <RosterTable
+          actions={{
+            edit: editStudentAction,
+            status: enrollmentAction,
+            resetPassword: directStudentPasswordResetAction,
+            sendResetLink: sendStudentPasswordResetLinkAction,
+            resendWelcome: resendWelcomeAction,
+          }}
+          bulkAction={bulkEnrollmentAction}
+          canManage={canManage}
+          classId={classId}
           nextHref={roster.hasNext ? pageHref(roster.page + 1) : undefined}
           pagination={{
             page: roster.page,
@@ -224,49 +228,21 @@ export default async function StudentsPage({
             hasPrevious: roster.hasPrevious,
           }}
           previousHref={roster.hasPrevious ? pageHref(roster.page - 1) : undefined}
-          recordLabel="student"
-          rows={roster.items}
-          rowKey={(row) => row.student.id}
-          tableClassName="roster-table"
-          toolbar={
-            <form className="filters faculty-toolbar" role="search">
-              <input
-                aria-label="Search roster"
-                defaultValue={query.q}
-                name="q"
-                placeholder="Search student number, name, or email"
-              />
-              <select aria-label="Enrollment status" defaultValue={status ?? ""} name="status">
-                <option value="">All Enrollments</option>
-                <option value="ACTIVE">Active</option>
-                <option value="REMOVED">Removed</option>
-              </select>
-              <select aria-label="Sort by" defaultValue={sort} name="sort">
-                <option value="name">Name</option>
-                <option value="studentNumber">Student Number</option>
-                <option value="status">Status</option>
-              </select>
-              <select aria-label="Rows per page" defaultValue={String(pageSize)} name="pageSize">
-                {rosterPageSizes.map((size) => (
-                  <option key={size} value={size}>
-                    {size} per page
-                  </option>
-                ))}
-              </select>
-              <button className="secondary-button">Apply</button>
-              <a
-                className="secondary-button export-link"
-                href={`/api/classes/${classId}/roster/export`}
-              >
-                Export CSV
-              </a>
-              {hasFilters ? (
-                <a className="text-button" href={`/classes/${classId}/students`}>
-                  Reset
-                </a>
-              ) : null}
-            </form>
-          }
+          query={{
+            ...actionQuery,
+            courseLabel: `${item.courseCode} · ${item.title}`,
+            section: item.section,
+          }}
+          rows={roster.items.map((row) => ({
+            id: row.student.id,
+            studentNumber: row.student.studentNumber,
+            firstName: row.student.firstName,
+            lastName: row.student.lastName,
+            email: row.student.email,
+            enrollmentStatus: row.enrollmentStatus,
+            canResetPassword: row.student.account?.user.status === "ACTIVE",
+          }))}
+          summary={bulkSummary}
         />
       </section>
     </AppShell>

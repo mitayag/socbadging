@@ -24,6 +24,7 @@ async function owned(actor: Actor, classId: string, db: RosterDb = prisma) {
     where: { id: classId },
     select: { ownerUserId: true },
   });
+  if (actor.role === "ADMIN") return requireStaff(actor);
   return requireClassOwner(actor, item.ownerUserId);
 }
 
@@ -240,4 +241,226 @@ export async function setEnrollmentStatus(
     });
     return item;
   });
+}
+
+export type BulkEnrollmentSummary = {
+  removed: number;
+  restored: number;
+  resent: number;
+  skipped: number;
+  failed: number;
+};
+
+const MAX_BULK_STUDENTS = 1000;
+
+export async function resolveRosterStudentIds(
+  actor: Actor,
+  classId: string,
+  input: {
+    studentIds?: string[];
+    scope?: "selected" | "all";
+    query?: string;
+    status?: "ACTIVE" | "REMOVED";
+  },
+) {
+  await getClassWorkspace(actor, classId);
+  if (input.scope === "all") {
+    const rows = await prisma.classStudent.findMany({
+      where: {
+        classId,
+        ...(input.status ? { enrollmentStatus: input.status } : {}),
+        ...(input.query
+          ? {
+              student: {
+                OR: [
+                  { studentNumber: { contains: input.query } },
+                  { firstName: { contains: input.query } },
+                  { lastName: { contains: input.query } },
+                  { email: { contains: input.query } },
+                ],
+              },
+            }
+          : {}),
+      },
+      select: { studentId: true },
+    });
+    return rows.map((row) => row.studentId).slice(0, MAX_BULK_STUDENTS);
+  }
+  const ids = [...new Set((input.studentIds ?? []).map((id) => id.trim()).filter(Boolean))];
+  if (!ids.length) return [];
+  if (ids.length > MAX_BULK_STUDENTS) throw new Error("Select fewer students at a time.");
+  const rows = await prisma.classStudent.findMany({
+    where: { classId, studentId: { in: ids } },
+    select: { studentId: true },
+  });
+  return rows.map((row) => row.studentId);
+}
+
+export async function bulkRemoveEnrollments(
+  actor: Actor,
+  classId: string,
+  studentIds: string[],
+): Promise<BulkEnrollmentSummary> {
+  await getClassWorkspace(actor, classId);
+  const summary: BulkEnrollmentSummary = {
+    removed: 0,
+    restored: 0,
+    resent: 0,
+    skipped: 0,
+    failed: 0,
+  };
+  for (const studentId of [...new Set(studentIds)].slice(0, MAX_BULK_STUDENTS)) {
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        await lockActiveActor(tx, actor);
+        const [membership] = await tx.$queryRaw<Array<{ enrollmentStatus: string }>>(Prisma.sql`
+          SELECT enrollment_status AS enrollmentStatus
+          FROM class_students
+          WHERE class_id = ${classId} AND student_id = ${studentId}
+          FOR UPDATE
+        `);
+        if (!membership) return "skipped" as const;
+        if (membership.enrollmentStatus !== "ACTIVE") return "skipped" as const;
+        const changed = await tx.classStudent.updateMany({
+          where: { classId, studentId, enrollmentStatus: "ACTIVE" },
+          data: { enrollmentStatus: "REMOVED" },
+        });
+        if (changed.count !== 1) return "skipped" as const;
+        await queueEnrollmentRemoval(tx, {
+          studentId,
+          classId,
+          eventAt: new Date(),
+          actorUserId: actor.id,
+        });
+        await tx.auditLog.create({
+          data: {
+            actorUserId: actor.id,
+            action: "roster.student_removed",
+            entityType: "Student",
+            entityId: studentId,
+            contextJson: { classId, bulk: true },
+          },
+        });
+        return "removed" as const;
+      });
+      summary[result] += 1;
+    } catch {
+      summary.failed += 1;
+    }
+  }
+  return summary;
+}
+
+export async function bulkRestoreEnrollments(
+  actor: Actor,
+  classId: string,
+  studentIds: string[],
+): Promise<BulkEnrollmentSummary> {
+  await getClassWorkspace(actor, classId);
+  const summary: BulkEnrollmentSummary = {
+    removed: 0,
+    restored: 0,
+    resent: 0,
+    skipped: 0,
+    failed: 0,
+  };
+  for (const studentId of [...new Set(studentIds)].slice(0, MAX_BULK_STUDENTS)) {
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        await lockActiveActor(tx, actor);
+        const [membership] = await tx.$queryRaw<Array<{ enrollmentStatus: string }>>(Prisma.sql`
+          SELECT enrollment_status AS enrollmentStatus
+          FROM class_students
+          WHERE class_id = ${classId} AND student_id = ${studentId}
+          FOR UPDATE
+        `);
+        if (!membership) return "skipped" as const;
+        if (membership.enrollmentStatus === "ACTIVE") return "skipped" as const;
+        const changed = await tx.classStudent.updateMany({
+          where: { classId, studentId, enrollmentStatus: "REMOVED" },
+          data: { enrollmentStatus: "ACTIVE" },
+        });
+        if (changed.count !== 1) return "skipped" as const;
+        await queueEnrollmentWelcome(tx, {
+          studentId,
+          classId,
+          eventAt: new Date(),
+          actorUserId: actor.id,
+        });
+        await tx.auditLog.create({
+          data: {
+            actorUserId: actor.id,
+            action: "roster.student_restored",
+            entityType: "Student",
+            entityId: studentId,
+            contextJson: { classId, bulk: true },
+          },
+        });
+        return "restored" as const;
+      });
+      summary[result] += 1;
+    } catch {
+      summary.failed += 1;
+    }
+  }
+  return summary;
+}
+
+export async function bulkResendWelcome(
+  actor: Actor,
+  classId: string,
+  studentIds: string[],
+): Promise<BulkEnrollmentSummary> {
+  await getClassWorkspace(actor, classId);
+  const summary: BulkEnrollmentSummary = {
+    removed: 0,
+    restored: 0,
+    resent: 0,
+    skipped: 0,
+    failed: 0,
+  };
+  for (const studentId of [...new Set(studentIds)].slice(0, MAX_BULK_STUDENTS)) {
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        await lockActiveActor(tx, actor);
+        const membership = await tx.classStudent.findUnique({
+          where: { classId_studentId: { classId, studentId } },
+          select: { enrollmentStatus: true },
+        });
+        if (!membership || membership.enrollmentStatus !== "ACTIVE") return "skipped" as const;
+        const recent = await tx.enrollmentNotification.findFirst({
+          where: {
+            classId,
+            studentId,
+            type: "STUDENT_WELCOME",
+            status: { in: ["PENDING", "PROCESSING", "RETRY_SCHEDULED"] },
+            createdAt: { gte: new Date(Date.now() - 2 * 60 * 1000) },
+          },
+          select: { id: true },
+        });
+        if (recent) return "skipped" as const;
+        const queued = await queueEnrollmentWelcome(tx, {
+          studentId,
+          classId,
+          eventAt: new Date(),
+          actorUserId: actor.id,
+        });
+        if (!queued) return "skipped" as const;
+        await tx.auditLog.create({
+          data: {
+            actorUserId: actor.id,
+            action: "roster.welcome_resent",
+            entityType: "Student",
+            entityId: studentId,
+            contextJson: { classId, notificationId: queued.id, bulk: true },
+          },
+        });
+        return "resent" as const;
+      });
+      summary[result] += 1;
+    } catch {
+      summary.failed += 1;
+    }
+  }
+  return summary;
 }

@@ -22,6 +22,7 @@ import {
   reviewBadgeDefinitionAction,
   reviseBadgeDefinitionAction,
   submitBadgeDefinitionAction,
+  updateBadgeDraftAction,
 } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,8 @@ const noticeMessages: Record<string, string> = {
   archived: "Badge definition and active assignments archived.",
   "version-created": "A new version was created. Existing credentials are unchanged.",
   "version-deleted": "Draft version deleted. Historical credentials were not changed.",
+  "version-updated":
+    "Badge draft updated. Approved versions and issued credentials were not changed.",
   "draft-deleted": "Draft badge definition deleted.",
   assigned: "Badge assigned to the class section.",
 };
@@ -97,7 +100,7 @@ export default async function BadgeDefinitionPage({
     latest &&
     (latest.status === "DRAFT" || latest.status === "REJECTED") &&
     definition.status !== "ARCHIVED";
-  const canRevise = isAdmin || (isOwner && !approved);
+  const canRevise = isAdmin || isOwner;
   const canAssign =
     definition.status === "APPROVED" && Boolean(approved) && activeClasses.length > 0;
   const canDeleteDefinition =
@@ -105,6 +108,11 @@ export default async function BadgeDefinitionPage({
     (definition.status === "DRAFT" || definition.status === "REJECTED") &&
     !definition.versions.some(
       (version) => version.status === "APPROVED" || version.status === "PENDING_APPROVAL",
+    );
+  const editableVersion =
+    (isAdmin || isOwner) &&
+    definition.versions.find(
+      (version) => version.status === "DRAFT" || version.status === "REJECTED",
     );
 
   return (
@@ -341,6 +349,34 @@ export default async function BadgeDefinitionPage({
               ))}
             </ul>
           </section>
+        ) : null}
+
+        {editableVersion ? (
+          <details className="panel" open>
+            <summary className="panel-summary">Edit Badge</summary>
+            <p className="muted">
+              Editing a draft changes only this draft version. Approved versions and previously
+              issued credentials keep their original signed content. Legacy plain-text content is
+              converted to the rich-text editor without rewriting the stored record until you save.
+            </p>
+            <form action={updateBadgeDraftAction} className="form-grid">
+              <input name="definitionId" type="hidden" value={definition.id} />
+              <input name="versionId" type="hidden" value={editableVersion.id} />
+              <BadgeVersionFields
+                courses={courses}
+                item={{
+                  ...editableVersion,
+                  courseId: definition.courseId,
+                  description: editableVersion.description || editableVersion.criteria,
+                  competencies: editableVersion.competencies || "Competency",
+                  assessmentCriteria:
+                    editableVersion.assessmentCriteria || editableVersion.criteria,
+                }}
+                requireImage={false}
+              />
+              <button className="primary-button form-submit">Save Badge Draft</button>
+            </form>
+          </details>
         ) : null}
 
         <section className="panel">
