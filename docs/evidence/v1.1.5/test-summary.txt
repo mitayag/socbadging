@@ -1,0 +1,25 @@
+v1.1.5 targeted validation
+Date: 2026-12-05
+
+Fallback/rendering unit tests: 5 passed
+  - student activation, student recovery, student welcome resend
+  - faculty activation
+  - staff password reset
+  - HTML + plain text fallback, canonical URL, route/token preserved, no anchor in fallback block
+
+Template unit tests: 20 passed in affected template set
+Recovery action tests: 4 passed
+  - non-enumerating response
+  - no token/URL in structured logs
+  - fixed local redirects only; no external redirect
+
+Mailpit integration: 9 passed
+  - student welcome, resend, removal, recovery, activation
+  - faculty activation
+  - staff reset
+  - direct links completed activation/reset and sign-in succeeded
+  - expired/reused/superseded tokens rejected
+  - old passwords rejected only after successful reset
+
+Delivery/retry/outbox: 26 passed
+Format, ESLint, TypeScript, production build: passed

@@ -1,0 +1,16 @@
+Production deployment
+Project: hau_soc_badging_stage2
+Source commit: 579c6ca
+Web: hau-soc-badging-web:v1.1.5-579c6ca (linux/amd64)
+Worker: hau-soc-badging-worker:v1.1.5-579c6ca (linux/amd64)
+Unchanged: db, mailpit, signer, migrate
+Recreated: web, worker only
+Rollback retained: web/worker v1.1.4-1b113da
+Migrations: 39 (unchanged)
+Signing keys and credentials unchanged
+
+Deployed worker template check (diagnostic token):
+student htmlFallback=true textFallback=true canonical=true
+welcome htmlFallback=true textFallback=true canonical=true
+faculty htmlFallback=true textFallback=true canonical=true
+staff htmlFallback=true textFallback=true canonical=true

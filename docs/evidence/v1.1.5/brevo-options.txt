@@ -1,0 +1,9 @@
+Brevo supported controls reviewed (official help/developer/community material):
+- Anonymous tracking: anonymizes contact identity; redirect links remain.
+- Per-contact tracking consent: anonymizes events; does not remove URL rewriting.
+- Open tracking pixel removal: Enterprise-only; click tracking unchanged.
+- Click tracking / URL rewriting: no supported per-message SMTP/API switch.
+  Disabling requires an Enterprise/support arrangement.
+- No undocumented SMTP headers used. No upgrade or provider change.
+
+Primary button is therefore expected to remain rewritten while Brevo click tracking is active.

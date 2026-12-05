@@ -1,0 +1,19 @@
+Safe diagnostics (no authentication tokens)
+
+Owner-side desktop:
+  DNS r.badges.hausoc.org -> badges-hausoc-org.r.brand.brevosend.com -> r.mailin.fr -> r1.mailin.fr -> 172.246.243.65
+  http://r.badges.hausoc.org/  -> 404, connect 0.25s
+  https://r.badges.hausoc.org/ -> timeout after 8s
+  https://socbadging.hausoc.org/api/health -> 200
+  TCP 443 to 172.246.243.65 -> succeeded
+
+Production host:
+  DNS chain resolves to 172.246.243.65
+  http://r.badges.hausoc.org/  -> 404
+  https://r.badges.hausoc.org/ -> 404
+  https://badges-hausoc-org.r.brand.brevosend.com/ -> expired TLS certificate
+  https://socbadging.hausoc.org/api/health -> 200
+  TCP 443 to 172.246.243.65 -> reachable
+
+Advisory: observed IP may change. No DNS/firewall/ISP/Brevo settings changed.
+Underlying network/provider routing is not claimed resolved.
