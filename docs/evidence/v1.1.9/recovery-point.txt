@@ -1,0 +1,5 @@
+Production recovery point (encrypted backup agent)
+Artifact: backup-2026-12-05T20-59-28-691Z-7df6e97c.enc
+SHA-256: f122d858760a6ebcb4839e8a351b04dffbc377a83ff9640714ffbaa68605eadc
+Size: 6488324 bytes
+Off-site replication: not_configured
