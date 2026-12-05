@@ -121,12 +121,12 @@ export default async function MonitoringPage({
   const exportBase = `/api/monitoring/export?${exportQuery.toString()}`;
 
   return (
-    <AppShell actor={actor} title="Badge Issuance Monitoring">
+    <AppShell actor={actor} title={pageTitle}>
       <section className="workspace-page monitoring-page">
         <div className="page-heading">
           <div>
             <span className="eyebrow">Compliance</span>
-            <h1>Badge Issuance Monitoring</h1>
+            <h1>{pageTitle}</h1>
             <p>
               Required badge coverage, outstanding students, deadlines and scoped reports.
               Eligibility is reported as unknown where the institution has not recorded it.

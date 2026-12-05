@@ -39,7 +39,9 @@ async function clearMailpit() {
 }
 
 async function messagesFor(recipient: string) {
-  const response = await fetch(`${apiUrl}/api/v1/messages?query=${encodeURIComponent(`to:${recipient}`)}`);
+  const response = await fetch(
+    `${apiUrl}/api/v1/messages?query=${encodeURIComponent(`to:${recipient}`)}`,
+  );
   if (!response.ok) throw new Error("Mailpit message list unavailable.");
   const body = (await response.json()) as { messages?: Array<{ ID: string; Subject: string }> };
   return body.messages ?? [];
