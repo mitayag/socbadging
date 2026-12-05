@@ -1,0 +1,15 @@
+# Phase 2 migration safety scan
+
+## Destructive statements (DROP TABLE / DROP COLUMN / TRUNCATE / DELETE FROM / ALTER TABLE ... DROP)
+No matches.
+
+## Top-level UPDATE statements (actual data writes)
+docs/evidence/stage-8j/accelerated-phase-02/migration-sql/20261202180000_stage8j5a_faculty_lifecycle.sql:5:UPDATE `users` u
+docs/evidence/stage-8j/accelerated-phase-02/migration-sql/20261202130000_stage8f_login_status.sql:7:UPDATE `student_accounts` sa
+
+## Credential-table UPDATE/DELETE check
+No credential-table UPDATE/DELETE statements found.
+
+## Interpretation
+The only top-level UPDATE statements are additive backfills for users and student_accounts.
+No migration drops or truncates tables/columns and no migration rewrites issued credential rows.

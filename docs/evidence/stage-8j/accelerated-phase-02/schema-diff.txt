@@ -1,0 +1,99 @@
+Loaded Prisma config from prisma.config.ts.
+
+
+[*] Changed the `backup_download_grants` table
+  [-] Removed foreign key on columns (backup_job_id)
+  [-] Removed foreign key on columns (user_id)
+  [+] Added foreign key on columns (user_id)
+  [+] Added foreign key on columns (backup_job_id)
+  [*] Redefined index `backup_download_grants_user_job_expires_idx`
+
+[*] Changed the `backup_jobs` table
+  [-] Removed foreign key on columns (requested_by_user_id)
+  [+] Added foreign key on columns (requested_by_user_id)
+  [*] Redefined index `backup_jobs_status_created_idx`
+  [*] Redefined index `backup_jobs_type_created_idx`
+
+[*] Changed the `backup_restore_drills` table
+  [-] Removed foreign key on columns (backup_job_id)
+  [-] Removed foreign key on columns (requested_by_user_id)
+  [+] Added foreign key on columns (backup_job_id)
+  [+] Added foreign key on columns (requested_by_user_id)
+  [*] Redefined index `backup_restore_drills_status_created_idx`
+
+[*] Changed the `backup_schedules` table
+  [-] Removed foreign key on columns (updated_by_user_id)
+  [*] Altered column `id` (default changed from `None` to `Some(Value(String("default")))`)
+  [+] Added foreign key on columns (updated_by_user_id)
+
+[*] Changed the `enrollment_notifications` table
+  [*] Redefined index `enrollment_notifications_claim_expires_idx`
+  [*] Redefined index `enrollment_notifications_class_created_idx`
+  [*] Redefined index `enrollment_notifications_status_next_attempt_idx`
+  [*] Redefined index `enrollment_notifications_student_created_idx`
+
+[*] Changed the `faculty_account_authorizations` table
+  [-] Removed foreign key on columns (actor_user_id)
+  [-] Removed foreign key on columns (granted_by_user_id)
+  [-] Removed foreign key on columns (target_user_id)
+  [+] Added foreign key on columns (actor_user_id)
+  [+] Added foreign key on columns (target_user_id)
+  [+] Added foreign key on columns (granted_by_user_id)
+  [*] Redefined index `faculty_account_authorizations_actor_target_perm_key`
+  [*] Redefined index `faculty_account_authorizations_target_idx`
+
+[*] Changed the `faculty_activation_tokens` table
+  [-] Removed foreign key on columns (user_id)
+  [+] Added foreign key on columns (user_id)
+  [*] Redefined index `faculty_activation_tokens_user_expires_idx`
+
+[*] Changed the `faculty_notifications` table
+  [-] Removed foreign key on columns (created_by_user_id)
+  [-] Removed foreign key on columns (user_id)
+  [+] Added foreign key on columns (user_id)
+  [+] Added foreign key on columns (created_by_user_id)
+  [*] Redefined index `faculty_notifications_claim_expires_idx`
+  [*] Redefined index `faculty_notifications_status_next_idx`
+  [*] Redefined index `faculty_notifications_user_created_idx`
+
+[*] Changed the `faculty_suspension_history` table
+  [*] Redefined index `faculty_suspension_history_actor_idx`
+  [*] Redefined index `faculty_suspension_history_user_created_idx`
+
+[*] Changed the `monitoring_non_issuance_reasons` table
+  [-] Removed foreign key on columns (badge_definition_id)
+  [-] Removed foreign key on columns (class_id)
+  [-] Removed foreign key on columns (created_by_user_id)
+  [-] Removed foreign key on columns (student_id)
+  [+] Added foreign key on columns (class_id)
+  [+] Added foreign key on columns (student_id)
+  [+] Added foreign key on columns (badge_definition_id)
+  [+] Added foreign key on columns (created_by_user_id)
+  [*] Redefined index `monitoring_reasons_class_badge_idx`
+  [*] Redefined index `monitoring_reasons_class_student_badge_key`
+  [*] Redefined index `monitoring_reasons_student_idx`
+
+[*] Changed the `monitoring_reminders` table
+  [-] Removed foreign key on columns (created_by_user_id)
+  [-] Removed foreign key on columns (recipient_user_id)
+  [+] Added foreign key on columns (recipient_user_id)
+  [+] Added foreign key on columns (created_by_user_id)
+  [*] Redefined index `monitoring_reminders_claim_expires_idx`
+  [*] Redefined index `monitoring_reminders_recipient_created_idx`
+  [*] Redefined index `monitoring_reminders_status_next_idx`
+
+[*] Changed the `notification_delivery_events` table
+  [*] Redefined index `notification_delivery_events_delivery_occurred_idx`
+  [*] Redefined index `notification_delivery_events_enrollment_occurred_idx`
+
+[*] Changed the `required_badge_mappings` table
+  [-] Removed foreign key on columns (badge_definition_id)
+  [-] Removed foreign key on columns (course_id)
+  [-] Removed foreign key on columns (created_by_user_id)
+  [+] Added foreign key on columns (course_id)
+  [+] Added foreign key on columns (badge_definition_id)
+  [+] Added foreign key on columns (created_by_user_id)
+  [*] Redefined index `required_badge_mappings_badge_idx`
+  [*] Redefined index `required_badge_mappings_course_active_idx`
+  [*] Redefined index `required_badge_mappings_course_term_period_badge_key`
+

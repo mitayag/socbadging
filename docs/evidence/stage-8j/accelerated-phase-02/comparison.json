@@ -1,0 +1,342 @@
+{
+  "generatedAt": "2026-12-04T23:31:12.167908+00:00",
+  "migrations": {
+    "pre": 22,
+    "post": 39,
+    "added": 17,
+    "addedNames": [
+      "20261202090000_stage8_departments",
+      "20261202100000_stage8_roles_permissions",
+      "20261202101000_stage8_roles_seed",
+      "20261202110000_stage8c1_resource_scopes",
+      "20261202120000_stage8f_enrollment_notifications",
+      "20261202130000_stage8f_login_status",
+      "20261202140000_stage8c2_course_scope",
+      "20261202150000_stage8f_enrollment_webhooks",
+      "20261202160000_stage8g_monitoring",
+      "20261202170000_stage8j4_monitoring_reminders",
+      "20261202180000_stage8j5a_faculty_lifecycle",
+      "20261202190000_stage8j5a_reminder_webhooks",
+      "20261202200000_stage8fr011_backup",
+      "20261202210000_stage8j8_faculty_webhooks",
+      "20261202220000_stage8_final_blockers",
+      "20261204100000_stage8j_task02_suspension_expiration",
+      "20261204120000_stage8j_task03_backup_notifications"
+    ]
+  },
+  "counts": {
+    "users": {
+      "pre": 2,
+      "post": 2,
+      "preserved": true
+    },
+    "students": {
+      "pre": 3,
+      "post": 3,
+      "preserved": true
+    },
+    "departments": {
+      "pre": 1,
+      "post": 1,
+      "preserved": true
+    },
+    "courses": {
+      "pre": 1,
+      "post": 1,
+      "preserved": true
+    },
+    "classes": {
+      "pre": 1,
+      "post": 1,
+      "preserved": true
+    },
+    "enrollments": {
+      "pre": 3,
+      "post": 3,
+      "preserved": true
+    },
+    "badgeDefinitions": {
+      "pre": 1,
+      "post": 1,
+      "preserved": true
+    },
+    "badgeVersions": {
+      "pre": 1,
+      "post": 1,
+      "preserved": true
+    },
+    "badgeAssignments": {
+      "pre": 1,
+      "post": 1,
+      "preserved": true
+    },
+    "issuances": {
+      "pre": 3,
+      "post": 3,
+      "preserved": true
+    },
+    "notifications": {
+      "pre": 3,
+      "post": 3,
+      "preserved": true
+    },
+    "auditLogs": {
+      "pre": 15,
+      "post": 15,
+      "preserved": true
+    }
+  },
+  "allCountsPreserved": true,
+  "passwordHashes": [
+    {
+      "id": "cmx65jyaa0000nxvd5l47dujw",
+      "email": "s8j-admin@example.test",
+      "unchanged": true
+    },
+    {
+      "id": "cmx65jyan0001nxvd166znv7q",
+      "email": "s8j-faculty@example.test",
+      "unchanged": true
+    }
+  ],
+  "allPasswordHashesPreserved": true,
+  "knownPasswordChecksPre": {
+    "admin": true,
+    "faculty": true
+  },
+  "knownPasswordChecksPost": {
+    "admin": true,
+    "faculty": true
+  },
+  "credentials": [
+    {
+      "publicId": "7F9Ftm8-KueVc7A5sqIZc__DVJgFqLB6",
+      "status": "EXPIRED",
+      "signatureValidPre": true,
+      "signatureValidPost": true,
+      "fields": {
+        "status": {
+          "pre": "EXPIRED",
+          "post": "EXPIRED",
+          "unchanged": true
+        },
+        "signingKeyId": {
+          "pre": "cmx65jyca000fnxvdgvesbxsh",
+          "post": "cmx65jyca000fnxvdgvesbxsh",
+          "unchanged": true
+        },
+        "signingKeyVerificationUrl": {
+          "pre": "http://127.0.0.1:3400/api/issuers/hau-soc/keys/s8j",
+          "post": "http://127.0.0.1:3400/api/issuers/hau-soc/keys/s8j",
+          "unchanged": true
+        },
+        "credentialCanonicalHash": {
+          "pre": "d865540fd8829c1e4f223253c6f0b8fe047ebfc2afc93cf18276d57947071977",
+          "post": "d865540fd8829c1e4f223253c6f0b8fe047ebfc2afc93cf18276d57947071977",
+          "unchanged": true
+        },
+        "credentialJsonHash": {
+          "pre": "3d26ac2643c613f7c4c76aaa4cb0e7a028eaf4673886d30b2b5c27df58cda289",
+          "post": "3d26ac2643c613f7c4c76aaa4cb0e7a028eaf4673886d30b2b5c27df58cda289",
+          "unchanged": true
+        },
+        "signedCredentialHash": {
+          "pre": "d865540fd8829c1e4f223253c6f0b8fe047ebfc2afc93cf18276d57947071977",
+          "post": "d865540fd8829c1e4f223253c6f0b8fe047ebfc2afc93cf18276d57947071977",
+          "unchanged": true
+        },
+        "achievementHash": {
+          "pre": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+          "post": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+          "unchanged": true
+        },
+        "recipientHash": {
+          "pre": "d40b97f7f057be3737d35ea69aad92296ce5a80b57344aade64434e8018c73d9",
+          "post": "d40b97f7f057be3737d35ea69aad92296ce5a80b57344aade64434e8018c73d9",
+          "unchanged": true
+        },
+        "issuerHash": {
+          "pre": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+          "post": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+          "unchanged": true
+        },
+        "imagePath": {
+          "pre": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+          "post": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+          "unchanged": true
+        },
+        "imageSha256": {
+          "pre": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02",
+          "post": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02",
+          "unchanged": true
+        }
+      }
+    },
+    {
+      "publicId": "RY3giNGyKGO_SR0zdHpwvKbDp9NCwrgE",
+      "status": "ACTIVE",
+      "signatureValidPre": true,
+      "signatureValidPost": true,
+      "fields": {
+        "status": {
+          "pre": "ACTIVE",
+          "post": "ACTIVE",
+          "unchanged": true
+        },
+        "signingKeyId": {
+          "pre": "cmx65jyca000fnxvdgvesbxsh",
+          "post": "cmx65jyca000fnxvdgvesbxsh",
+          "unchanged": true
+        },
+        "signingKeyVerificationUrl": {
+          "pre": "http://127.0.0.1:3400/api/issuers/hau-soc/keys/s8j",
+          "post": "http://127.0.0.1:3400/api/issuers/hau-soc/keys/s8j",
+          "unchanged": true
+        },
+        "credentialCanonicalHash": {
+          "pre": "25cb23ffc8226019a156e3ff36ac2c37dc1b9fe48548b0066cd30b2fc7666f94",
+          "post": "25cb23ffc8226019a156e3ff36ac2c37dc1b9fe48548b0066cd30b2fc7666f94",
+          "unchanged": true
+        },
+        "credentialJsonHash": {
+          "pre": "dad7ec27ad4ee0e26662ad7f68c5173a92b51199f69b675edbe540b80ce421c6",
+          "post": "dad7ec27ad4ee0e26662ad7f68c5173a92b51199f69b675edbe540b80ce421c6",
+          "unchanged": true
+        },
+        "signedCredentialHash": {
+          "pre": "25cb23ffc8226019a156e3ff36ac2c37dc1b9fe48548b0066cd30b2fc7666f94",
+          "post": "25cb23ffc8226019a156e3ff36ac2c37dc1b9fe48548b0066cd30b2fc7666f94",
+          "unchanged": true
+        },
+        "achievementHash": {
+          "pre": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+          "post": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+          "unchanged": true
+        },
+        "recipientHash": {
+          "pre": "5c1381c5309ba01772000eca64ed96c8a598c7d4adbfb326833e610809e3f18e",
+          "post": "5c1381c5309ba01772000eca64ed96c8a598c7d4adbfb326833e610809e3f18e",
+          "unchanged": true
+        },
+        "issuerHash": {
+          "pre": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+          "post": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+          "unchanged": true
+        },
+        "imagePath": {
+          "pre": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+          "post": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+          "unchanged": true
+        },
+        "imageSha256": {
+          "pre": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02",
+          "post": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02",
+          "unchanged": true
+        }
+      }
+    },
+    {
+      "publicId": "d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB",
+      "status": "REVOKED",
+      "signatureValidPre": true,
+      "signatureValidPost": true,
+      "fields": {
+        "status": {
+          "pre": "REVOKED",
+          "post": "REVOKED",
+          "unchanged": true
+        },
+        "signingKeyId": {
+          "pre": "cmx65jyca000fnxvdgvesbxsh",
+          "post": "cmx65jyca000fnxvdgvesbxsh",
+          "unchanged": true
+        },
+        "signingKeyVerificationUrl": {
+          "pre": "http://127.0.0.1:3400/api/issuers/hau-soc/keys/s8j",
+          "post": "http://127.0.0.1:3400/api/issuers/hau-soc/keys/s8j",
+          "unchanged": true
+        },
+        "credentialCanonicalHash": {
+          "pre": "576a951e4dc0d85198de49b6047fbf49b01d2f06335643cff2a5a64084541e50",
+          "post": "576a951e4dc0d85198de49b6047fbf49b01d2f06335643cff2a5a64084541e50",
+          "unchanged": true
+        },
+        "credentialJsonHash": {
+          "pre": "21588c91a792bebc30635208d2e8fac25e08c72248bd3e45a7a8781c00cfeefb",
+          "post": "21588c91a792bebc30635208d2e8fac25e08c72248bd3e45a7a8781c00cfeefb",
+          "unchanged": true
+        },
+        "signedCredentialHash": {
+          "pre": "576a951e4dc0d85198de49b6047fbf49b01d2f06335643cff2a5a64084541e50",
+          "post": "576a951e4dc0d85198de49b6047fbf49b01d2f06335643cff2a5a64084541e50",
+          "unchanged": true
+        },
+        "achievementHash": {
+          "pre": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+          "post": "3b1f4f273686e1da1f86867402ff49b3805d7b2434a72933c5457c56200d8d23",
+          "unchanged": true
+        },
+        "recipientHash": {
+          "pre": "42c93db9a66a97572bd4b8ea2ffcb0c49b47bf44e04bb260e78ef8cde1f655b3",
+          "post": "42c93db9a66a97572bd4b8ea2ffcb0c49b47bf44e04bb260e78ef8cde1f655b3",
+          "unchanged": true
+        },
+        "issuerHash": {
+          "pre": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+          "post": "b6879b62edc9d7910b88cf4a1d1cf5e1f47ed034e77d64736e566e6f03ad6543",
+          "unchanged": true
+        },
+        "imagePath": {
+          "pre": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+          "post": "badges/415497cd-7a06-4539-a476-5bb2dc0aa4b7.png",
+          "unchanged": true
+        },
+        "imageSha256": {
+          "pre": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02",
+          "post": "b9aa51a7d98ebb224316ba1ec41f808221ea75a7b90e0361036accc126958d02",
+          "unchanged": true
+        }
+      }
+    }
+  ],
+  "allCredentialFieldsPreserved": true,
+  "allSignaturesValid": true,
+  "mediaEqual": true,
+  "mediaFiles": 2,
+  "notifications": {
+    "idsEqual": true,
+    "createdAtEqual": true,
+    "historicalReplayDetected": false
+  },
+  "auditLogs": {
+    "idsEqual": true,
+    "createdAtEqual": true
+  },
+  "idsEqual": {
+    "users": true,
+    "students": true,
+    "departments": true,
+    "courses": true,
+    "classes": true,
+    "badgeDefinitions": true,
+    "badgeVersions": true,
+    "badgeAssignments": true,
+    "notifications": true,
+    "auditLogs": true,
+    "enrollments": true,
+    "credentials": true
+  },
+  "relationshipsPre": {
+    "classCourse": true,
+    "badgeVersionDefinition": true,
+    "badgeAssignmentClass": true,
+    "enrollmentClassStudent": true
+  },
+  "relationshipsPost": {
+    "classCourse": true,
+    "badgeVersionDefinition": true,
+    "badgeAssignmentClass": true,
+    "enrollmentClassStudent": true
+  },
+  "allRelationshipsValid": true
+}

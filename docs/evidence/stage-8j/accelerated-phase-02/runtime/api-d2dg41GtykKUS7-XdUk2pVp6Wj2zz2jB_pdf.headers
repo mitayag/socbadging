@@ -1,0 +1,15 @@
+HTTP/1.1 200 OK
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+cache-control: private, no-store
+content-disposition: attachment; filename="credential-d2dg41GtykKUS7-XdUk2pVp6Wj2zz2jB.pdf"
+content-security-policy: default-src 'none'; frame-ancestors 'none'
+content-type: application/pdf
+Date: Fri, 04 Dec 2026 23:32:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+

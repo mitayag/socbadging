@@ -1,12 +1,15 @@
 # STAGE 8 CONTAINER RISK DECISION REGISTER
 
 **Release:** v1.1.0 candidate  
-**Last updated:** 5 December 2026 (Accelerated Phase 1)
+**Last updated:** 5 December 2026 (Accelerated Phase 2)
 **Current source scan:** `docs/evidence/stage-8j/accelerated-phase-01/final-summary.json`, `final-trivy-web.json`, `final-trivy-worker.json`, `final-trivy-signer.json`, `final-trivy-migrate.json`
 **Scanner:** Trivy 0.76.2  
-**Classification:** PHASE 1 PASSED WITH ADVISORIES — OWNER DECISIONS PENDING
+**Classification:** PHASE 1 PASSED WITH ADVISORIES — PHASE 2 MATRIX READY — OWNER DECISIONS PENDING
+**Phase 2 decision matrix:** `docs/STAGE-8-ACCELERATED-PHASE-02-SECURITY-DECISION-MATRIX.md`
 
 ## Current Phase 1 result
+
+Phase 2 added runtime-exposure analysis and compensating controls for every row below. The matrix is decision-ready; it does not approve any row. The Critical zlib row still requires security confirmation.
 
 The Phase 1 remediation (`apt-get upgrade`, removal of bundled npm/npx from runtime images, and a dedicated `runtime-tools` stage) reduced the four-image result from **2 Critical / 52 High per image (54 unique Critical+High)** to **1 Critical / 16 High per image (17 unique Critical+High)**. Every remaining row is a Debian 12 base-image package with no fixed version available to the scanner. Production dependency audit is independently clean: `npm audit --omit=dev` returned **0 vulnerabilities**.
 
