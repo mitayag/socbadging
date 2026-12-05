@@ -537,29 +537,23 @@ export async function listAssignableClasses(actor: Actor) {
   });
 }
 
-export async function getPermissionScope(actor: Actor, permission: string) {
-  const staff = requireStaff(actor);
-  if (staff.role === "ADMIN") {
-    return {
-      school: true,
-      departmentIds: [] as string[],
-      courseIds: [] as string[],
-      classIds: [] as string[],
-      own: true,
-      any: true,
-    };
-  }
-  const [assignments, grants] = await Promise.all([
-    prisma.facultyRoleAssignment.findMany({
-      where: { userId: staff.id, role: { permissions: { some: { permission } } } },
-      select: { scope: true, departmentId: true, courseId: true, classId: true },
-    }),
-    prisma.facultyPermissionGrant.findMany({
-      where: { userId: staff.id, permission },
-      select: { scope: true, departmentId: true, courseId: true, classId: true },
-    }),
-  ]);
-  const entries = [...assignments, ...grants];
+export type PermissionScope = {
+  school: boolean;
+  departmentIds: string[];
+  courseIds: string[];
+  classIds: string[];
+  own: boolean;
+  any: boolean;
+};
+
+type PermissionScopeEntry = {
+  scope: "OWN" | "DEPARTMENT" | "COURSE" | "CLASS" | "SCHOOL";
+  departmentId: string | null;
+  courseId: string | null;
+  classId: string | null;
+};
+
+function scopeFromEntries(entries: PermissionScopeEntry[]): PermissionScope {
   return {
     school: entries.some((entry) => entry.scope === "SCHOOL"),
     departmentIds: [
@@ -582,4 +576,74 @@ export async function getPermissionScope(actor: Actor, permission: string) {
     own: entries.some((entry) => entry.scope === "OWN"),
     any: entries.length > 0,
   };
+}
+
+export async function getPermissionScopes(
+  actor: Actor,
+  permissions: string[],
+): Promise<Record<string, PermissionScope>> {
+  const staff = requireStaff(actor);
+  const keys = [...new Set(permissions)];
+  if (staff.role === "ADMIN") {
+    const scope = {
+      school: true,
+      departmentIds: [] as string[],
+      courseIds: [] as string[],
+      classIds: [] as string[],
+      own: true,
+      any: true,
+    };
+    return Object.fromEntries(keys.map((key) => [key, { ...scope }]));
+  }
+  const [assignments, grants] = await Promise.all([
+    prisma.facultyRoleAssignment.findMany({
+      where: {
+        userId: staff.id,
+        role: { permissions: { some: { permission: { in: keys } } } },
+      },
+      select: {
+        scope: true,
+        departmentId: true,
+        courseId: true,
+        classId: true,
+        role: { select: { permissions: { select: { permission: true } } } },
+      },
+    }),
+    prisma.facultyPermissionGrant.findMany({
+      where: { userId: staff.id, permission: { in: keys } },
+      select: {
+        permission: true,
+        scope: true,
+        departmentId: true,
+        courseId: true,
+        classId: true,
+      },
+    }),
+  ]);
+  const entries = new Map<string, PermissionScopeEntry[]>(keys.map((key) => [key, []]));
+  for (const assignment of assignments) {
+    for (const permission of assignment.role.permissions) {
+      if (!entries.has(permission.permission)) continue;
+      entries.get(permission.permission)!.push({
+        scope: assignment.scope,
+        departmentId: assignment.departmentId,
+        courseId: assignment.courseId,
+        classId: assignment.classId,
+      });
+    }
+  }
+  for (const grant of grants) {
+    entries.get(grant.permission)?.push({
+      scope: grant.scope,
+      departmentId: grant.departmentId,
+      courseId: grant.courseId,
+      classId: grant.classId,
+    });
+  }
+  return Object.fromEntries(keys.map((key) => [key, scopeFromEntries(entries.get(key) ?? [])]));
+}
+
+export async function getPermissionScope(actor: Actor, permission: string) {
+  const scopes = await getPermissionScopes(actor, [permission]);
+  return scopes[permission]!;
 }

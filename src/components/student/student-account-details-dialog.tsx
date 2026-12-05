@@ -3,19 +3,11 @@
 import { Info, X } from "lucide-react";
 import { useRef, type MouseEvent } from "react";
 
+import { formatInstitutionalDate } from "@/lib/format-institutional-date";
 import {
   studentLifecycleLabel,
   type StudentPortalStatusResult,
 } from "@/modules/student/services/student-portal-status";
-
-function formatDate(value: Date | null) {
-  if (!value) return "Not available";
-  return new Intl.DateTimeFormat("en-PH", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Manila",
-  }).format(value);
-}
 
 export function StudentAccountDetailsDialog({
   details,
@@ -94,19 +86,19 @@ export function StudentAccountDetailsDialog({
             </div>
             <div>
               <dt>Account created</dt>
-              <dd>{formatDate(portal.accountCreatedAt)}</dd>
+              <dd>{formatInstitutionalDate(portal.accountCreatedAt)}</dd>
             </div>
             <div>
               <dt>Account activated</dt>
-              <dd>{formatDate(portal.activatedAt)}</dd>
+              <dd>{formatInstitutionalDate(portal.activatedAt)}</dd>
             </div>
             <div>
               <dt>Activation link expires</dt>
-              <dd>{formatDate(portal.activationExpiresAt)}</dd>
+              <dd>{formatInstitutionalDate(portal.activationExpiresAt)}</dd>
             </div>
             <div>
               <dt>Last successful login</dt>
-              <dd>{formatDate(portal.lastLoginAt)}</dd>
+              <dd>{formatInstitutionalDate(portal.lastLoginAt)}</dd>
             </div>
           </dl>
 

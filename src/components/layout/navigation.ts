@@ -24,6 +24,10 @@ export type NavigationItem = {
   phase: "available" | "future";
 };
 
+export type NavigationCapabilities = {
+  facultySupport?: boolean;
+};
+
 const dashboard: NavigationItem = {
   label: "Dashboard",
   href: "/dashboard",
@@ -90,7 +94,10 @@ const studentItems: NavigationItem[] = [
   { label: "Help", href: "/student/help", icon: BookOpen, phase: "available" },
 ];
 
-export function getNavigationItems(role: Role): NavigationItem[] {
+export function getNavigationItems(
+  role: Role,
+  capabilities: NavigationCapabilities = {},
+): NavigationItem[] {
   if (role === "STUDENT") return studentItems;
   return role === "ADMIN"
     ? [dashboard, classes, issuedBadges, ...adminItems]
@@ -105,7 +112,16 @@ export function getNavigationItems(role: Role): NavigationItem[] {
           icon: ClipboardList,
           phase: "available",
         },
-        { label: "Faculty Support", href: "/faculty-support", icon: LifeBuoy, phase: "available" },
+        ...(capabilities.facultySupport
+          ? [
+              {
+                label: "Faculty Support",
+                href: "/faculty-support",
+                icon: LifeBuoy,
+                phase: "available" as const,
+              },
+            ]
+          : []),
         profile,
       ];
 }

@@ -5,8 +5,15 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Actor } from "@/modules/identity/types";
 import { SidebarContent } from "./sidebar-content";
+import type { NavigationCapabilities } from "./navigation";
 
-export function MobileNavigation({ actor }: { actor: Actor }) {
+export function MobileNavigation({
+  actor,
+  capabilities,
+}: {
+  actor: Actor;
+  capabilities?: NavigationCapabilities;
+}) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -97,7 +104,11 @@ export function MobileNavigation({ actor }: { actor: Actor }) {
                 <X aria-hidden="true" size={18} />
               </button>
             </div>
-            <SidebarContent actor={actor} onNavigate={() => setOpen(false)} />
+            <SidebarContent
+              actor={actor}
+              capabilities={capabilities}
+              onNavigate={() => setOpen(false)}
+            />
           </div>
         </>
       ) : null}

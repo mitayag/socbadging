@@ -3331,6 +3331,9 @@ textarea:disabled {
 .student-table {
   min-width: 820px;
 }
+.faculty-support-table {
+  min-width: 860px;
+}
 .status.invited {
   color: #9a6700;
   background: #fff7d6;

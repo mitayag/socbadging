@@ -30,9 +30,14 @@ describe("getNavigationItems", () => {
       "Issued Badges",
       "Badge Library",
       "Badge Issuance Monitoring",
-      "Faculty Support",
       "My Profile",
     ]);
+    expect(getNavigationItems("FACULTY").some((item) => item.label === "Faculty Support")).toBe(
+      false,
+    );
+    expect(
+      getNavigationItems("FACULTY", { facultySupport: true }).map((item) => item.label),
+    ).toContain("Faculty Support");
     expect(getNavigationItems("FACULTY").some((item) => item.label === "Faculty Management")).toBe(
       false,
     );
@@ -43,6 +48,24 @@ describe("getNavigationItems", () => {
     expect(getNavigationItems("FACULTY").some((item) => item.label === "Roles & Permissions")).toBe(
       false,
     );
+  });
+
+  it("shows Faculty Support only when the effective support capability is present", () => {
+    expect(
+      getNavigationItems("FACULTY", { facultySupport: false }).some(
+        (item) => item.label === "Faculty Support",
+      ),
+    ).toBe(false);
+    expect(
+      getNavigationItems("FACULTY", { facultySupport: true }).find(
+        (item) => item.label === "Faculty Support",
+      ),
+    ).toMatchObject({ href: "/faculty-support", phase: "available" });
+    expect(
+      getNavigationItems("ADMIN", { facultySupport: false }).some(
+        (item) => item.label === "Faculty Support",
+      ),
+    ).toBe(true);
   });
 
   it("makes Issued Badges available to both authenticated roles", () => {
