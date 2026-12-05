@@ -1,0 +1,13 @@
+Pre/post production counts (identical):
+migrations=39
+users=11
+students=48
+classes=4
+active=47 removed=1
+badge_definitions=16
+issuances_ACTIVE=5
+issuances_REVOKED=1
+enrollment_notifications=52
+audit_logs=484
+signed_credentials=6
+signed fingerprint=3097ee66532b265dd219ccc812bd097652d9ccbc658497a2bce254efbf08e0c4

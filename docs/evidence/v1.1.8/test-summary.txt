@@ -1,0 +1,25 @@
+v1.1.8 targeted validation
+Date: 2026-12-05
+
+New roster/re-enrollment integration: 9 passed
+- active-only roster counts/search/pagination/selection
+- individual removal hides row, preserves audit/notification
+- normal Add Student restores removed enrollment
+- existing Student/StudentAccount/password preserved
+- no duplicate active membership; concurrent re-enrollment serialized
+- import classification and preview/commit re-enrollment
+- issuance options exclude removed; server rejects removed
+- credential payload unchanged; monitoring drops/restores active count
+- disabled portal account remains disabled; unauthorized actions rejected
+
+Mailpit notification + existing bulk roster: 10 passed
+- removal full name and retained-account wording
+- re-enrollment welcome uses existing-password guidance, no activation
+- canonical URLs and Task 04 branding/Task 03 fallback preserved
+- existing bulk removal/resend behavior passed
+
+Monitoring integration: 4 passed
+Targeted component/unit: 31 passed
+Authentication route unit regression: 5 passed
+Playwright desktop + mobile roster flow: 2 passed
+Format, ESLint, TypeScript, production build: passed

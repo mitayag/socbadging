@@ -1,0 +1,8 @@
+Production deployment
+Project: hau_soc_badging_stage2
+Source commit: 78fd085
+Web: hau-soc-badging-web:v1.1.8-78fd085 (linux/amd64)
+Worker: hau-soc-badging-worker:v1.1.8-78fd085 (linux/amd64)
+Unchanged: db, mailpit, signer, migrate
+Rollback: web v1.1.7-ab64bff; worker v1.1.6-5af2ce5
+Migrations: 39 (unchanged)

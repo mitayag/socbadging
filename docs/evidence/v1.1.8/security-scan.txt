@@ -1,0 +1,5 @@
+Trivy image scan (CRITICAL)
+Web v1.1.8-78fd085: 1 critical (zlib1g CVE-2023-45853, will_not_fix)
+Worker v1.1.8-78fd085: same single pre-existing advisory
+Baseline v1.1.7: same advisory
+Conclusion: no new critical findings introduced by v1.1.8.

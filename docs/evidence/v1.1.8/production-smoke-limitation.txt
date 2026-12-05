@@ -1,0 +1,10 @@
+Production smoke performed:
+- application/database/signer/worker/backup-agent health ready
+- /login, /student/login and /recover returned HTTP 200
+- migration count 39, counts and signed-credential fingerprint unchanged
+
+Not performed:
+- authenticated production removal/re-enrollment; no approved production credentials were provided.
+No production student was removed or re-enrolled and no emails were sent.
+Owner must perform the active roster removal and normal re-enrollment check with an approved
+synthetic/test account.

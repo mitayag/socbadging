@@ -58,6 +58,15 @@ test.describe.serial("v1.1.8 active roster removal and re-enrollment", () => {
     await row(page).getByTitle("Remove from class").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    const viewport = page.viewportSize()!;
+    const box = await dialog.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 0.5);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 0.5);
+    expect(Math.abs(box!.x + box!.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
+    expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThanOrEqual(2);
     await dialog.getByRole("button", { name: "Remove from Class" }).click();
     await expect(page.getByText("Roster student removed successfully.")).toBeVisible({
       timeout: 15_000,
