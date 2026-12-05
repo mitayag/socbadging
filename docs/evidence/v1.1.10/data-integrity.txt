@@ -1,0 +1,15 @@
+Production pre/post deployment counts identical
+users=11
+students=48
+classes=4
+enrollments_active=47, enrollments_removed=1
+badge_definitions=16
+issuances=ACTIVE:5, REVOKED:1
+faculty_notifications=2
+enrollment_notifications=52
+audit_logs=484
+role_assignments=6
+permission_grants=2
+account_authorizations=0
+issuance_ids_fingerprint=d9ece97c01de95790a2f526f932ad530dd083899fafa8f080fa1ed27a5cd6fc2
+signed_credentials_fingerprint=3097ee66532b265dd219ccc812bd097652d9ccbc658497a2bce254efbf08e0c4

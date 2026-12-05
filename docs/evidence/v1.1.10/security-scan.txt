@@ -1,0 +1,6 @@
+Trivy image scan comparison (CRITICAL/HIGH)
+v1.1.9-7e800cc: 1 CRITICAL, 16 HIGH
+v1.1.10-695d57e: 1 CRITICAL, 16 HIGH
+Result: no new release-blocking vulnerability introduced.
+Pre-existing CRITICAL: CVE-2023-45853 (zlib1g, will_not_fix).
+The critical/high package set is identical between the two images.

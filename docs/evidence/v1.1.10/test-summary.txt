@@ -1,0 +1,14 @@
+v1.1.10 targeted validation
+
+Targeted unit tests: 29 passed
+- navigation visibility
+- faculty permission scope service
+- faculty service regression
+New faculty support integration tests: 9 passed
+Related faculty delegation/account-authorization integration tests: 21 passed
+Playwright Faculty Support (desktop + mobile): 6 passed
+Formatting: passed
+ESLint: passed (0 warnings)
+TypeScript: passed
+Production build: passed
+GitHub Actions Quality: passed
