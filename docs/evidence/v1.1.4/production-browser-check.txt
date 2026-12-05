@@ -1,0 +1,7 @@
+Live production browser check (Playwright, read-only)
+desktop: href=/recover overflow=0 recoverUrl=https://socbadging.hausoc.org/recover recoverOverflow=0
+mobile:  href=/recover overflow=0 recoverUrl=https://socbadging.hausoc.org/recover recoverOverflow=0
+
+/recover: HTTP 200, staff recovery form rendered
+/recover/invalid-token: HTTP 200, safe invalid-link message rendered
+Worker runtime URL: https://socbadging.hausoc.org/recover/diagnostic

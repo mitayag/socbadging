@@ -1,0 +1,26 @@
+v1.1.4 targeted validation
+Date: 2026-12-05
+
+Unit: 10 passed
+  - staff Forgot Password link visibility and placement
+  - staff recovery page form and non-enumerating notice
+  - valid/invalid staff reset-token page rendering
+  - email URL safety
+
+Integration (MariaDB + Mailpit): 6 passed
+  - no token for unknown/administrator/inactive/suspended accounts
+  - canonical Mailpit staff reset email link
+  - successful reset, old password rejection, new password login
+  - session revocation and audit record
+  - single-use token
+  - expired and superseded token rejection
+  - suspension after request blocks reset
+
+Student recovery regression: 6 targeted + 4 Mailpit tests passed
+
+Browser: 2 passed (desktop + mobile)
+  - Forgot Password link visible below password
+  - /recover accessible
+  - no horizontal overflow
+
+Static: format, ESLint, TypeScript, production build passed
