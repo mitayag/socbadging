@@ -1,9 +1,11 @@
 import {
+  brandedEmailShell,
   directUrlFallbackHtml,
   directUrlFallbackText,
-  emailShell,
+  emailButton,
   escapeHtml,
-  formatDate,
+  formatDateTime,
+  institutionalLogoAttachment,
   safePublicUrl,
 } from "./template-utils";
 import type { RenderedEmail } from "./template-utils";
@@ -28,18 +30,25 @@ export function renderStaffPasswordResetEmail(input: {
         support.replace(/^mailto:/, ""),
       )}</a>.</p>`
     : "";
-  const expiresAt = formatDate(input.expiresAt, input.timeZone);
+  const expiresAt = formatDateTime(input.expiresAt, input.timeZone ?? "Asia/Manila");
+  const logo = institutionalLogoAttachment();
   return {
     subject: "Reset your HAU SOC staff password",
-    text: `Hello ${input.firstName},\n\nA password reset was requested for your HAU SOC staff account. Use the secure link below to choose a new password. This link expires on ${expiresAt} and can be used once.\n\nReset password: ${link}${directUrlFallbackText(link)}\n\nIf you did not request this, you can ignore this email. Your current password remains unchanged.${supportText}\n\nSchool of Computing\nHoly Angel University`,
-    html: emailShell(
-      `<h1 style="font-size:24px">Reset your staff password</h1><p>Hello ${escapeHtml(
+    text: `Hello ${input.firstName},\n\nA password reset was requested for your HAU SOC staff account. Use the secure link below to choose a new password. This link expires on ${expiresAt} (Philippine time) and can be used once.\n\nReset password: ${link}${directUrlFallbackText(link)}\n\nIf you did not request this, you can ignore this email. Your current password remains unchanged.${supportText}\n\nBest regards,\nSchool of Computing\nHoly Angel University`,
+    html: brandedEmailShell(
+      `<h1 class="email-title" style="margin:0 0 18px;font-size:26px;line-height:1.3;color:#0b2b52">Reset your staff password</h1><p style="margin:0 0 14px;font-size:15px;line-height:1.65">Hello ${escapeHtml(
         input.firstName,
-      )},</p><p>A password reset was requested for your HAU SOC staff account. Use the secure link below to choose a new password. It expires on <strong>${escapeHtml(
+      )},</p><p style="margin:0 0 14px;font-size:15px;line-height:1.65">A password reset was requested for your HAU SOC staff account. Use the secure button below to choose a new password. It expires on <strong>${escapeHtml(
         expiresAt,
-      )}</strong> and can be used once.</p><p><a href="${escapeHtml(
+      )}</strong> (Philippine time) and can be used once.</p>${emailButton(
         link,
-      )}">Reset password</a></p>${directUrlFallbackHtml(link)}${supportHtml}<p>If you did not request this, you can ignore this email. Your current password remains unchanged.</p><p>School of Computing<br />Holy Angel University</p>`,
+        "Reset Password",
+        "#0b2b52",
+      )}${directUrlFallbackHtml(
+        link,
+      )}${supportHtml}<p style="margin:22px 0 0;font-size:13px;line-height:1.6;color:#5a718c">If you did not request this, you can ignore this email. Your current password remains unchanged.</p><p style="margin:22px 0 0;font-size:15px;line-height:1.65">Best regards,<br />School of Computing<br />Holy Angel University</p>`,
+      { accent: "#0b2b52", preheader: "Reset your HAU SOC staff password." },
     ),
+    ...(logo ? { attachments: [logo] } : {}),
   };
 }

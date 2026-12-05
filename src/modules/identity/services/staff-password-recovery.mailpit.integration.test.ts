@@ -99,7 +99,7 @@ describe.skipIf(!enabled)("staff password recovery Mailpit delivery", () => {
     expect(link?.origin).toBe(canonical);
     expect(link?.pathname.startsWith("/recover/")).toBe(true);
     expect(detail.Text).toContain(
-      "If the button above does not open, copy the complete address below and paste it into your browser's address bar.",
+      "Having trouble opening the button? Copy the complete address below and paste it into your browser's address bar.",
     );
     expect(detail.Text).toContain(link!.toString());
     expect(detail.HTML).toContain('data-direct-url-fallback="true"');

@@ -200,6 +200,8 @@ async function deliverEnrollmentNotification(
   let activationUrl: string | undefined;
   let activationExpiresAt: Date | undefined;
   let activationPending = false;
+  let accountState: "PENDING_ACTIVATION" | "PREVIOUSLY_ACTIVATED" | "UNKNOWN" =
+    "PENDING_ACTIVATION";
   if (row.type === "STUDENT_WELCOME") {
     const decision = await prisma.$transaction(async (tx) => {
       const [locked] = await tx.$queryRaw<
@@ -360,6 +362,13 @@ async function deliverEnrollmentNotification(
     }
     if (decision.kind === "none" && decision.reason === "pending_activation") {
       activationPending = true;
+      accountState = "PENDING_ACTIVATION";
+    }
+    if (decision.kind === "none" && decision.reason === "previously_logged_in") {
+      accountState = "PREVIOUSLY_ACTIVATED";
+    }
+    if (decision.kind === "none" && decision.reason === "unknown_login_history") {
+      accountState = "UNKNOWN";
     }
     if (decision.kind === "activation") {
       activationUrl = applicationUrlFor(`/student/activate/${encodeURIComponent(decision.token)}`);
@@ -377,10 +386,23 @@ async function deliverEnrollmentNotification(
   } catch {
     supportContact = null;
   }
+  const studentRecord =
+    row.type === "STUDENT_WELCOME"
+      ? await prisma.student.findUnique({
+          where: { id: row.studentId },
+          select: { firstName: true, lastName: true },
+        })
+      : null;
   const email = renderEnrollmentEmail({
     kind: row.type === "STUDENT_WELCOME" ? "WELCOME" : "REMOVED",
     firstName: row.recipientFirstName,
+    studentFullName: studentRecord
+      ? `${studentRecord.firstName} ${studentRecord.lastName}`
+      : row.recipientFirstName,
     studentNumber: row.studentNumber,
+    loginUsername: row.recipientEmail,
+    classCode: `${row.courseCode}-${row.section}`,
+    accountState,
     courseCode: row.courseCode,
     classTitle: row.classTitle,
     section: row.section,

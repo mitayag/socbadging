@@ -15,12 +15,12 @@ function expectFallback(
   token: string,
 ) {
   expect(email.text).toContain(
-    "If the button above does not open, copy the complete address below and paste it into your browser's address bar.",
+    "Having trouble opening the button? Copy the complete address below and paste it into your browser's address bar.",
   );
   expect(email.text).toContain(expectedUrl);
   expect(email.html).toContain('data-direct-url-fallback="true"');
   expect(email.html).toContain(
-    "If the button above does not open, copy the complete address below and paste it into your browser's address bar.",
+    "Having trouble opening the button? Copy the complete address below and paste it into your browser's address bar.",
   );
 
   const document = new DOMParser().parseFromString(email.html, "text/html");

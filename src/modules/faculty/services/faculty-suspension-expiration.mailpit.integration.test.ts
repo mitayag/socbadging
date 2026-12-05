@@ -225,7 +225,7 @@ describe.skipIf(!mailpitEnabled)("FR-S8-010 expiration Mailpit delivery", () => 
     expect(activation?.origin).toBe(canonical);
     expect(links.find((url) => url.pathname === "/login")?.origin).toBe(canonical);
     expect(detail.Text).toContain(
-      "If the button above does not open, copy the complete address below and paste it into your browser's address bar.",
+      "Having trouble opening the button? Copy the complete address below and paste it into your browser's address bar.",
     );
     expect(detail.Text).toContain(activation!.toString());
     expect(detail.HTML).toContain('data-direct-url-fallback="true"');

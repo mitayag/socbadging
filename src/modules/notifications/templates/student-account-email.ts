@@ -1,14 +1,19 @@
 import {
+  brandedEmailShell,
   directUrlFallbackHtml,
   directUrlFallbackText,
-  emailShell,
+  emailButton,
   escapeHtml,
-  formatDate,
+  formatDateTime,
+  institutionalLogoAttachment,
   safePublicUrl,
 } from "./template-utils";
 import type { RenderedEmail } from "./template-utils";
 
 export type StudentAccountEmailKind = "ACTIVATION" | "RECOVERY";
+
+const maroon = "#7f1d1d";
+const philippineTimeZone = "Asia/Manila";
 
 export function renderStudentAccountEmail(input: {
   kind: StudentAccountEmailKind;
@@ -33,11 +38,29 @@ export function renderStudentAccountEmail(input: {
     : "";
   const link = safePublicUrl(input.link);
   if (!link) throw new Error("Student account link must be an HTTP or HTTPS URL");
+  const expiresAt = formatDateTime(input.expiresAt, philippineTimeZone);
+  const logo = institutionalLogoAttachment();
   return {
     subject,
-    text: `Hello ${input.firstName},\n\n${heading} for the HAU SOC Badging System. This link expires on ${formatDate(input.expiresAt)} and can be used once.\n\n${action}: ${link}${directUrlFallbackText(link)}${support}\n\nIf you did not request this, you can ignore this email.`,
-    html: emailShell(
-      `<h1 style="font-size:24px">${escapeHtml(heading)}</h1><p>Hello ${escapeHtml(input.firstName)},</p><p>Use the secure link below for the HAU SOC Badging System. It expires on <strong>${escapeHtml(formatDate(input.expiresAt))}</strong> and can be used once.</p><p><a href="${escapeHtml(link)}">${escapeHtml(action)}</a></p>${directUrlFallbackHtml(link)}${supportHtml}<p>If you did not request this, you can ignore this email.</p>`,
+    text: `Hello ${input.firstName},\n\n${heading} for the HAU SOC Digital Skills Badging System. This link expires on ${expiresAt} (Philippine time) and can be used once.\n\n${action}: ${link}${directUrlFallbackText(
+      link,
+    )}${support}\n\nIf you did not request this, you can ignore this email.`,
+    html: brandedEmailShell(
+      `<h1 class="email-title" style="margin:0 0 18px;font-size:26px;line-height:1.3;color:#0b2b52">${escapeHtml(
+        heading,
+      )}</h1><p style="margin:0 0 14px;font-size:15px;line-height:1.65">Hello ${escapeHtml(
+        input.firstName,
+      )},</p><p style="margin:0 0 14px;font-size:15px;line-height:1.65">Use the secure button below for the HAU SOC Digital Skills Badging System. This link expires on <strong>${escapeHtml(
+        expiresAt,
+      )}</strong> (Philippine time) and can be used once.</p>${emailButton(
+        link,
+        action,
+        maroon,
+      )}${directUrlFallbackHtml(
+        link,
+      )}${supportHtml}<p style="margin:22px 0 0;font-size:13px;line-height:1.6;color:#5a718c">If you did not request this, you can ignore this email.</p>`,
+      { accent: "#0b2b52", preheader: `${heading} for the HAU SOC Badging System.` },
     ),
+    ...(logo ? { attachments: [logo] } : {}),
   };
 }

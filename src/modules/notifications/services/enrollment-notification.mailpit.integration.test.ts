@@ -81,7 +81,7 @@ function tokenFrom(url: URL | undefined) {
 function expectDirectFallback(text: { Text: string; HTML: string }, url: URL | undefined) {
   expect(url).toBeDefined();
   expect(text.Text).toContain(
-    "If the button above does not open, copy the complete address below and paste it into your browser's address bar.",
+    "Having trouble opening the button? Copy the complete address below and paste it into your browser's address bar.",
   );
   expect(text.Text).toContain(url!.toString());
   expect(text.HTML).toContain('data-direct-url-fallback="true"');
@@ -180,7 +180,17 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
     const messages = await messagesFor(studentEmail);
     expect(messages.length).toBeGreaterThan(0);
     const text = await messageText(messages[0]!.ID);
-    expect(text.Subject).toContain("Welcome");
+    expect(text.Subject).toBe(
+      `Welcome to HAU SOC Digital Skills Badging System — V112M-${suffix} M`,
+    );
+    expect(text.HTML).toContain("Welcome to the Digital Skills Badging System!");
+    expect(text.HTML).toContain("Class code");
+    expect(text.HTML).toContain("Registered login username");
+    expect(text.HTML).toContain("Pending activation");
+    expect(text.HTML).toContain("Activate Student Account");
+    expect(text.HTML).toContain("Philippine time");
+    expect(text.HTML).toContain("GMT+8");
+    expect(text.HTML).toContain('alt="Holy Angel University School of Computing logo"');
     expect(text.Text).toContain(`V112M-${suffix}`);
     const links = linksIn(`${text.Text}\n${text.HTML}`);
     const activation = links.find((url) => url.pathname.startsWith("/student/activate/"));
@@ -335,5 +345,25 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
       /invalid|expired|used/i,
     );
     expect((await loginStudent(email, password)).status).toBe(200);
+
+    await clearMailpit();
+    const resentActivated = await bulkResendWelcome(faculty, classId, [activatedStudent.id]);
+    expect(resentActivated.resent).toBe(1);
+    await processEnrollmentNotifications(prisma, smtp, config);
+    const activatedMessages = await messagesFor(email);
+    const activatedWelcome = activatedMessages.find((message) =>
+      message.Subject.includes("Welcome"),
+    );
+    expect(activatedWelcome).toBeDefined();
+    const activatedText = await messageText(activatedWelcome!.ID);
+    expect(activatedText.Subject).toBe(
+      `Welcome to HAU SOC Digital Skills Badging System — V112M-${suffix} M`,
+    );
+    expect(activatedText.HTML).toContain("existing password remains valid");
+    expect(activatedText.HTML).toContain("Open Student Portal");
+    expect(activatedText.HTML).toContain("Forgot Password");
+    expect(activatedText.HTML).not.toContain("Activate Student Account");
+    expect(activatedText.HTML).not.toContain("Pending activation");
+    expect(activatedText.HTML).toContain('alt="Holy Angel University School of Computing logo"');
   });
 });
