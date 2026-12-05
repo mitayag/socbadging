@@ -1,0 +1,15 @@
+Chromium desktop project: 4/4 Playwright tests passed
+Chromium mobile project: 4/4 Playwright tests passed
+Viewports exercised: 1920x1080, 1366x768, 768x1024, 390x844, 320x568, 960x540
+Representative dialogs opened and closed:
+- individual welcome resend
+- bulk welcome resend
+- individual student removal
+- bulk student removal
+- student password reset (desktop + narrow internal scroll)
+- student status
+- faculty suspension
+- class edit
+- shared ConfirmDialogButton (department archive)
+Firefox: not run; bundled and system Firefox both failed to launch in this macOS harness with
+sandbox_extension_issue_file_to_process / RenderCompositorSWGL graphics errors.

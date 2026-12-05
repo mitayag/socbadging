@@ -1,0 +1,11 @@
+v1.1.7 targeted validation
+Date: 2026-12-05
+
+Unit: 1 passed (ConfirmDialogButton unique accessible title/description IDs)
+Playwright Chromium desktop: 4 passed
+Playwright Chromium mobile: 4 passed
+Playwright Firefox: unavailable (browser launch failure in harness)
+Format: pass
+ESLint: pass
+TypeScript: pass
+Production build: pass

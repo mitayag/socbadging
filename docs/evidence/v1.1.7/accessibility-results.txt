@@ -1,0 +1,10 @@
+Verified in Playwright:
+- native dialog semantics with accessible aria-labelledby name
+- focus moves inside dialog on open
+- Escape dismissal on desktop
+- Cancel dismissal and focus restoration on mobile
+- focus restoration to trigger (explicit roster row dialog handling)
+- background interaction inert via native modal
+- background scroll locked while open, restored after close
+- shared ConfirmDialogButton has unique aria-labelledby/aria-describedby IDs (unit test)
+Destructive confirmation workflows were opened and cancelled; no destructive action submitted.

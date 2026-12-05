@@ -1,0 +1,9 @@
+Production smoke performed:
+- application/database/signer/worker/backup-agent health ready
+- public login, student login and staff recovery pages HTTP 200
+- deployed CSS contains fixed/inset:0/margin:auto/viewport max-height correction
+
+Not performed:
+- authenticated modal interaction in production; no approved production credentials were provided.
+No production mutations and no external emails were sent.
+Owner must open the welcome resend and removal dialogs with approved test accounts.

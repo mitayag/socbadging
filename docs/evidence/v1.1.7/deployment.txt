@@ -1,0 +1,10 @@
+Production deployment (web-only)
+Project: hau_soc_badging_stage2
+Source commit: ab64bff
+Web: hau-soc-badging-web:v1.1.7-ab64bff (linux/amd64)
+Worker unchanged: hau-soc-badging-worker:v1.1.6-5af2ce5
+Unchanged: db, mailpit, signer, migrate
+Rollback web: v1.1.6-5af2ce5
+Migrations: 39 (unchanged)
+Deployed CSS confirmed: position:fixed; inset:0; margin:auto; max-height:calc(100dvh - 24px)
+Public pages: /login 200, /student/login 200, /recover 200

@@ -1,0 +1,16 @@
+Before (local Chromium, production-equivalent build):
+welcome resend 1920x1080: x=0 y=0 w=720 h=264.625 centerOffset=(600, 407.7)
+student removal 1920x1080: x=0 y=0 w=720 h=471.203 centerOffset=(600, 304.4)
+welcome resend 390x844: x=0 y=0 w=355.83 centerOffset=(17.1, 289.7)
+
+After:
+All Playwright geometry assertions passed at 1920x1080, 1366x768, 768x1024, 390x844, 320x568,
+and 960x540 (200% equivalent):
+- left/top edges >= 0
+- right/bottom edges <= viewport
+- |horizontal center offset| <= 2px
+- |vertical center offset| <= 2px
+- position fixed, native :modal top layer, backdrop painted
+- no page-level horizontal overflow
+- background scroll locked while open and restored after close
+- long student reset form scrollable at 320x568
