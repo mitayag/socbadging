@@ -1,0 +1,9 @@
+# Production-only secret override.
+#
+# The production Ed25519 signing key is stored outside the shared staging
+# secret directory. Include this override after compose.production.yaml when
+# the configured SECRETS_DIR contains the staging key rather than the
+# production key. Set PRODUCTION_SIGNING_KEY_FILE to the approved host path.
+secrets:
+  signing_key:
+    file: ${PRODUCTION_SIGNING_KEY_FILE:-/etc/hau-soc/socbadging-secrets/signing_key}

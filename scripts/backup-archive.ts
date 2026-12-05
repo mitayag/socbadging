@@ -89,6 +89,19 @@ async function validateOuterArchive(archivePath: string, limits: ArchiveLimits) 
   return payloadName;
 }
 
+function tarEntrySize(line: string): number {
+  const tokens = line.split(/\s+/);
+  for (let index = 2; index < tokens.length - 1; index += 1) {
+    const token = tokens[index];
+    const next = tokens[index + 1];
+    if (!token || !/^\d+$/.test(token) || !next) continue;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(next) || /^[A-Z][a-z]{2}$/.test(next)) {
+      return Number(token);
+    }
+  }
+  throw new Error("Media archive metadata is invalid");
+}
+
 async function validateMediaArchive(
   mediaPath: string,
   limits: ArchiveLimits,
@@ -103,9 +116,7 @@ async function validateMediaArchive(
   for (const line of types) {
     const type = line[0];
     if (type !== "-" && type !== "d") throw new Error("Unsafe media archive entry type");
-    const match = line.match(/^\S+\s+\S+\s+\S+\s+\S+\s+(\d+)\s/);
-    if (!match) throw new Error("Media archive metadata is invalid");
-    bytes += Number(match[1]);
+    bytes += tarEntrySize(line);
     if (!Number.isSafeInteger(bytes) || bytes > limits.maxExtractedBytes) {
       throw new Error("Media archive exceeds the configured extraction limit");
     }

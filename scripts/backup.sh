@@ -33,7 +33,8 @@ mv "$OUTPUT/database.sql.partial" "$OUTPUT/database.sql"
 
 MEDIA_VOLUME="${PROJECT}_media_data"
 docker volume inspect "$MEDIA_VOLUME" >/dev/null
-docker run --rm -v "$MEDIA_VOLUME:/source:ro" -v "$OUTPUT:/backup" alpine:3.22 \
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v "$MEDIA_VOLUME:/source:ro" -v "$OUTPUT:/backup" alpine:3.22 \
   sh -lc 'cd /source && tar -czf /backup/media.tar.gz.partial .'
 mv "$OUTPUT/media.tar.gz.partial" "$OUTPUT/media.tar.gz"
 
