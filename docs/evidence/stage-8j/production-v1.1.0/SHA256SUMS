@@ -1,0 +1,8 @@
+b2f73c66557161689445d9b8181f0727ac6549ab4cdf4ebcc372c96294a6e3fd  ./config.tar.gz.enc
+5db23911fe31b8aedeaf1c722201b83914a571892add2ee55aed01be4b4a243d  ./containers-before.txt
+0cbb627b97b67a939a23b468fc948e20b32c4d22d2d1dd5cfff29030088c0ef3  ./database.sql.gz.enc
+dbe932ee163c0afb7b6a538a376cb290e9163f67062f6f023555afdf8b333dfa  ./images-before.txt
+2fdf4f4aceded0452cfa1084652f82d64028adfa7268c2aa8633bae27decfc26  ./media-sha256-before.txt
+6743671b32472288c87fd5fc231be3c8d72a8db253b3e8c398d4ef58a5730b9e  ./media.tar.gz.enc
+83ab09deb02fc4e063add32ee9bb3f59551ddb270b9d358381a749dad29cad2a  ./pre-migration-baseline.tsv
+da4daf0999ad67d73c44a7ce20f24d8ec7e5c2597453a9e5770ca9257747ebae  ./secrets.tar.gz.enc

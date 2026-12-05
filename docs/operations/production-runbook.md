@@ -23,6 +23,25 @@ Production Compose reference:
 7. Verify `/api/health`, worker health, and a controlled notification through the configured SMTP
    provider.
 
+### v1.1.0 production notes (5 December 2026)
+
+- Runtime images: `hau-soc-badging-{web,worker,signer,migrate}:v1.1.0-b73dfbd`
+  (`linux/amd64`), built from commit `b73dfbd`; the host deployment checkout is
+  `4dfe326`.
+- Production signing key: when `SECRETS_DIR=/etc/hau-soc/secrets` contains the
+  staging key, include `deploy/production-signing-key.override.yaml` after
+  `compose.production.yaml`. It defaults `PRODUCTION_SIGNING_KEY_FILE` to
+  `/etc/hau-soc/socbadging-secrets/signing_key`. Without it the signer stays
+  unready.
+- Backup agent project: set `BACKUP_PROJECT=hau_soc_badging_stage2`; the systemd
+  unit derives the network name `${BACKUP_PROJECT}_backup_agent`.
+- Off-site replication remains disabled (`BACKUP_OFFSITE_DIR` empty). Keep
+  automatic backups disabled until the approved destination, retention and
+  passphrase escrow are recorded.
+- Production launch set: `compose.production.yaml` +
+  `/var/tmp/socbadging-stage6d/production-brevo.override.yaml` + the v1.1.0 image
+  override + the production signing-key override.
+
 ## Health semantics
 
 - HTTP 200 with `readiness: ready`: web, MariaDB, and signer are available with matching public

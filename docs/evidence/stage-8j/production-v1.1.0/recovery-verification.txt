@@ -1,0 +1,15 @@
+== DECRYPT ==
+decrypt+gzip+tar integrity: PASS
+== ISOLATED DB RESTORE ==
+restore import: PASS
+db count/hash comparison: PASS
+== MEDIA RESTORE ==
+media checksum comparison: PASS (18 files)
+== APP HEALTH ==
+hau_soc_badging_stage2-web-1|Up 2 minutes (healthy)
+hau_soc_badging_stage2-worker-1|Up 2 minutes (healthy)
+hau_soc_badging_stage2-mailpit-1|Up 43 hours (healthy)
+hau_soc_badging_stage2-signer-1|Up 43 hours (healthy)
+hau_soc_badging_stage2-db-1|Up 43 hours (healthy)
+{"status":"ok","service":"hau-soc-badging-system","readiness":"ready","database":{"status":"ready"},"notifications":{"status":"ready","workerHeartbeat":"fresh"},"signer":{"status":"ready","keyId":"https://socbadging.hausoc.org/api/issuers/hau-soc/keys/staging-2026-11","cryptosuite":"eddsa-rdfc-2022"}}
+ISOLATED RECOVERY VERIFICATION: PASS

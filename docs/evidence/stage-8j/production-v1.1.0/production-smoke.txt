@@ -1,0 +1,23 @@
+== health ==
+{"status":"ok","service":"hau-soc-badging-system","readiness":"ready","database":{"status":"ready"},"notifications":{"status":"ready","workerHeartbeat":"fresh"},"signer":{"status":"ready","keyId":"https://socbadging.hausoc.org/api/issuers/hau-soc/keys/staging-2026-11","cryptosuite":"eddsa-rdfc-2022"},"backupAgent":{"status":"ready","reachable":true,"checks":{"configuration":"ready","dependencies":"ready","storage":"ready","offsite":"not_configured"}}}
+== routes ==
+/login 200
+/student/login 200
+/dashboard 200
+/faculty 200
+/students 200
+/classes 200
+/catalog 307
+/library 307
+/issued 200
+/notifications 200
+/audit-logs 200
+/settings 307
+/departments 307
+/roles-permissions 307
+/monitoring 307
+/student 307
+/student/badges 307
+/student/notifications 307
+/student/help 307
+/faculty/activate/invalid-token 200

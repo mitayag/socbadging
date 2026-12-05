@@ -1,0 +1,22 @@
+migrate: critical=1 high=16 unique=17
+signer: critical=1 high=16 unique=17
+web: critical=1 high=16 unique=17
+worker: critical=1 high=16 unique=17
+unique_critical_high=17
+CRITICAL CVE-2023-45853 zlib1g
+HIGH CVE-2025-69720 libtinfo6
+HIGH CVE-2025-69720 ncurses-base
+HIGH CVE-2025-69720 ncurses-bin
+HIGH CVE-2026-16742 libsystemd0
+HIGH CVE-2026-16742 libudev1
+HIGH CVE-2026-41992 gzip
+HIGH CVE-2026-53613 bsdutils
+HIGH CVE-2026-53613 libblkid1
+HIGH CVE-2026-53613 libmount1
+HIGH CVE-2026-53613 libsmartcols1
+HIGH CVE-2026-53613 libuuid1
+HIGH CVE-2026-53613 mount
+HIGH CVE-2026-53613 util-linux
+HIGH CVE-2026-53613 util-linux-extra
+HIGH CVE-2026-54369 libacl1
+HIGH CVE-2026-9538 perl-base

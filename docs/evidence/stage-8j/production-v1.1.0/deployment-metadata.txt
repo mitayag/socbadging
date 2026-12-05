@@ -1,0 +1,9 @@
+release_target=v1.1.0
+deployed_host_commit=4dfe326fb501c41030f83a14d5439921595ee880
+image_source_commit=b73dfbd6639d90c814b66f2e2c9e7edefadc3935
+project=hau_soc_badging_stage2
+deployed_at_utc=2026-12-05T05:25:16Z
+migrations_before=22
+migrations_after=39
+recovery_point=/var/backups/hau-soc/stage8-v1.1.0-predeploy-20261205T033813Z
+offsite=not_configured
