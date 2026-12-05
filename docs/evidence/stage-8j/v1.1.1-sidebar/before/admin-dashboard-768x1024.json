@@ -1,0 +1,38 @@
+{
+  "viewport": {
+    "width": 768,
+    "height": 1024
+  },
+  "document": {
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "bodyScrollWidth": 768
+  },
+  "sidebar": {
+    "top": 0,
+    "bottom": 0,
+    "height": 0,
+    "width": 0,
+    "position": "sticky",
+    "display": "none"
+  },
+  "nav": {
+    "top": 0,
+    "bottom": 0,
+    "height": 0,
+    "width": 0,
+    "clientHeight": 0,
+    "scrollHeight": 0,
+    "overflowY": "auto",
+    "alignContent": "normal"
+  },
+  "footer": {
+    "top": 0,
+    "bottom": 0,
+    "height": 0,
+    "width": 0
+  },
+  "linkHeights": [0, 0, 0, 0, 0, 0, 0, 0],
+  "linkCount": 15,
+  "active": "Dashboard"
+}

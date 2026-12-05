@@ -27,7 +27,7 @@ export function SidebarContent({ actor, onNavigate }: { actor: Actor; onNavigate
               key={label}
               onClick={onNavigate}
             >
-              <Icon aria-hidden="true" size={20} strokeWidth={1.8} />
+              <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
               <span>{label}</span>
               {phase === "future" ? (
                 <span className="sr-only"> (available in a later phase)</span>
