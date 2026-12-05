@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 
 import type { PrismaClient } from "@prisma/client";
 
-import { getServerEnv, isRecipientAllowedByPolicy } from "@/config/env";
+import { applicationUrlFor } from "@/config/app-url";
+import { isRecipientAllowedByPolicy } from "@/config/env";
 import { requirePermission } from "@/modules/access/services/faculty-permission-service";
 import type { Actor } from "@/modules/identity/types";
 import { isRecipientSuppressed } from "@/modules/notifications/services/recipient-suppression-core";
@@ -51,10 +52,7 @@ function parseKey(key: string) {
 }
 
 function reminderLink(row: MonitoringRow) {
-  return new URL(
-    `/classes/${encodeURIComponent(row.classId)}/issued`,
-    getServerEnv().APP_URL,
-  ).toString();
+  return applicationUrlFor(`/classes/${encodeURIComponent(row.classId)}/issued`);
 }
 
 function dedupeKey(facultyId: string, requirementsList: ReminderRequirement[], now: Date) {
@@ -229,11 +227,8 @@ export async function processMonitoringReminders(
       facultyName: row.recipientName,
       requirements,
       link: requirements[0]
-        ? new URL(
-            `/classes/${encodeURIComponent(requirements[0].classId)}/issued`,
-            getServerEnv().APP_URL,
-          ).toString()
-        : new URL("/monitoring", getServerEnv().APP_URL).toString(),
+        ? applicationUrlFor(`/classes/${encodeURIComponent(requirements[0].classId)}/issued`)
+        : applicationUrlFor("/monitoring"),
       ...(supportContact ? { supportContact } : {}),
     });
     try {

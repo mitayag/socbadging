@@ -1,3 +1,5 @@
+import { isProductionSafePublicUrl } from "@/config/public-origin";
+
 export type NotificationTemplateInput = {
   recipientFirstName: string;
   recipientDisplayName?: string;
@@ -16,7 +18,11 @@ export function safePublicUrl(value: string | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : null;
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (process.env.NODE_ENV === "production" && !isProductionSafePublicUrl(url.toString())) {
+      return null;
+    }
+    return url.toString();
   } catch {
     return null;
   }

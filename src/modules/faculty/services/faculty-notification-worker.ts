@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import type { PrismaClient } from "@prisma/client";
 
+import { applicationUrlFor } from "@/config/app-url";
 import { getServerEnv, isRecipientAllowedByPolicy } from "@/config/env";
 import { isRecipientSuppressed } from "@/modules/notifications/services/recipient-suppression-core";
 import {
@@ -152,10 +153,9 @@ export async function processFacultyNotifications(
         continue;
       }
       if (decision.kind === "activation") {
-        activationUrl = new URL(
+        activationUrl = applicationUrlFor(
           `/faculty/activate/${encodeURIComponent(decision.token)}`,
-          getServerEnv().APP_URL,
-        ).toString();
+        );
         activationExpiresAt = decision.expiresAt;
       }
     }
@@ -178,7 +178,7 @@ export async function processFacultyNotifications(
       email: row.recipientEmail,
       departmentName: row.departmentName ?? "—",
       roleSummary: row.roleSummary ?? "Standard Faculty",
-      portalUrl: new URL("/login", getServerEnv().APP_URL).toString(),
+      portalUrl: applicationUrlFor("/login"),
       ...(activationUrl ? { activationUrl } : {}),
       ...(activationExpiresAt ? { activationExpiresAt } : {}),
       effectiveAt,

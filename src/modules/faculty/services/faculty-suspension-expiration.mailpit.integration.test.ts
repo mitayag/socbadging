@@ -7,16 +7,20 @@ import { createSmtpTransport } from "@/modules/notifications/services/smtp-clien
 
 import { expireFacultySuspensionForUser } from "./faculty-suspension-expiration-service";
 import { processFacultyNotifications } from "./faculty-notification-worker";
+import { queueFacultyNotification } from "./faculty-notification-queue";
 import { suspendFaculty } from "./faculty-lifecycle-service";
 
 const smtpHost = process.env.MAILPIT_SMTP_HOST;
 const mailpitApiUrl = process.env.MAILPIT_API_URL;
 const mailpitEnabled = Boolean(smtpHost && mailpitApiUrl);
 const suffix = randomUUID().slice(0, 8);
+const canonical = "https://socbadging.hausoc.org";
+const previousAppUrl = process.env.APP_URL;
 const userIds: string[] = [];
 let departmentId = "";
 let admin: Actor;
 let target: Actor;
+let welcomeTarget: Actor;
 
 async function clearMailpit() {
   await fetch(new URL("/api/v1/messages", mailpitApiUrl), { method: "DELETE" });
@@ -38,6 +42,7 @@ async function findMessage(subject: string) {
 
 describe.skipIf(!mailpitEnabled)("FR-S8-010 expiration Mailpit delivery", () => {
   beforeAll(async () => {
+    process.env.APP_URL = canonical;
     const department = await prisma.department.create({
       data: {
         name: `S8J Mailpit Department ${suffix}`,
@@ -86,10 +91,36 @@ describe.skipIf(!mailpitEnabled)("FR-S8-010 expiration Mailpit delivery", () => 
       email: `${targetId}@example.test`,
       role: "FACULTY",
     };
+    const welcomeTargetId = `s8j-mailpit-welcome-${suffix}`;
+    await prisma.user.create({
+      data: {
+        id: welcomeTargetId,
+        name: "S8J Mailpit Welcome",
+        email: `${welcomeTargetId}@example.test`,
+        normalizedEmail: `${welcomeTargetId}@example.test`,
+        passwordHash: "synthetic-password-hash",
+        role: "FACULTY",
+        status: "ACTIVE",
+        loginStatus: "CONFIRMED_NEVER",
+        facultyProfile: {
+          create: { departmentId, employeeId: `S8J-WELCOME-${suffix}` },
+        },
+      },
+    });
+    userIds.push(welcomeTargetId);
+    welcomeTarget = {
+      id: welcomeTargetId,
+      name: "S8J Mailpit Welcome",
+      email: `${welcomeTargetId}@example.test`,
+      role: "FACULTY",
+    };
     await clearMailpit();
   });
 
   afterAll(async () => {
+    if (previousAppUrl === undefined) delete process.env.APP_URL;
+    else process.env.APP_URL = previousAppUrl;
+    await prisma.facultyActivationToken.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.facultyNotification.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.facultySuspensionHistory.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.auditLog.deleteMany({
@@ -148,5 +179,50 @@ describe.skipIf(!mailpitEnabled)("FR-S8-010 expiration Mailpit delivery", () => 
     });
     expect(notification.status).toBe("SENT");
     expect(notification.providerStatus).toBe("ACCEPTED");
+  });
+
+  it("delivers the faculty activation email with the canonical production URL", async () => {
+    await queueFacultyNotification(prisma, {
+      userId: welcomeTarget.id,
+      type: "WELCOME",
+      actorUserId: admin.id,
+      dedupeKey: `s8j-mailpit-welcome-${suffix}`,
+      departmentName: "S8J Mailpit Department",
+      roleSummary: "Faculty",
+    });
+    const transport = createSmtpTransport({
+      host: smtpHost!,
+      port: Number(process.env.MAILPIT_SMTP_PORT ?? 1025),
+      secure: false,
+      from: process.env.MAILPIT_SMTP_FROM ?? "HAU SOC Badging System <badges@example.test>",
+    });
+    const result = await processFacultyNotifications(prisma, transport, {
+      batchSize: 100,
+      claimLeaseSeconds: 120,
+      maxAttempts: 3,
+      retryBaseDelaySeconds: 60,
+      deliveryChannel: "mailpit",
+      recipientPolicy: "local",
+      externalEnabled: false,
+      controlledAcceptanceOnly: false,
+      allowlist: [],
+    });
+    expect(result.mailStatus).toBe("ready");
+    const subject = "HAU SOC Digital Badging System – Faculty Account Activation";
+    const message = await findMessage(subject);
+    expect(message).not.toBeNull();
+    const detailResponse = await fetch(
+      new URL(`/api/v1/message/${encodeURIComponent(message!.ID)}`, mailpitApiUrl),
+    );
+    const detail = (await detailResponse.json()) as { Text?: string; HTML?: string };
+    const combined = `${detail.Text ?? ""}\n${detail.HTML ?? ""}`;
+    expect(combined).not.toContain("localhost");
+    const links = [...combined.matchAll(/https?:\/\/[^\s"'<>]+/g)].map(
+      (match) => new URL(match[0]),
+    );
+    expect(links.find((url) => url.pathname.startsWith("/faculty/activate/"))?.origin).toBe(
+      canonical,
+    );
+    expect(links.find((url) => url.pathname === "/login")?.origin).toBe(canonical);
   });
 });

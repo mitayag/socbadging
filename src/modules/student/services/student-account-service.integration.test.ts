@@ -177,6 +177,17 @@ describe("student account lifecycle with MariaDB", () => {
     ).rejects.toThrow("Activation link is invalid or expired");
   });
 
+  it("rejects a superseded activation token after a fresh invitation", async () => {
+    const first = await inviteStudentAccount(admin, studentId);
+    const second = await inviteStudentAccount(admin, studentId);
+    await expect(activateStudentAccount(first.token, "Superseded-Password-2026!")).rejects.toThrow(
+      "Activation link is invalid or expired",
+    );
+    await expect(
+      activateStudentAccount(second.token, "Current-Password-2026!"),
+    ).resolves.toMatchObject({ studentId });
+  });
+
   it("rejects invitation when the student email is already used by another user", async () => {
     await prisma.user.create({
       data: {

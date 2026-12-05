@@ -3,7 +3,13 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import type { Actor } from "@/modules/identity/types";
-import { addStudent, setEnrollmentStatus } from "@/modules/rosters/services/roster-service";
+import { requestStudentRecovery } from "@/modules/student/services/student-account-service";
+import { sendStudentAccountEmail } from "@/modules/student/services/student-email-service";
+import {
+  addStudent,
+  bulkResendWelcome,
+  setEnrollmentStatus,
+} from "@/modules/rosters/services/roster-service";
 import { prisma } from "@/platform/db/prisma";
 
 import { createSmtpTransport } from "./smtp-client";
@@ -21,6 +27,9 @@ let courseId = "";
 let classId = "";
 let studentId = "";
 const studentEmail = `v112-mailpit-${suffix}@example.test`;
+
+const canonical = "https://socbadging.hausoc.org";
+const previousAppUrl = process.env.APP_URL;
 
 const config: DeliveryWorkerConfig = {
   batchSize: 20,
@@ -50,11 +59,16 @@ async function messagesFor(recipient: string) {
 async function messageText(id: string) {
   const response = await fetch(`${apiUrl}/api/v1/message/${id}`);
   if (!response.ok) throw new Error("Mailpit message unavailable.");
-  return (await response.json()) as { Subject: string; Text: string };
+  return (await response.json()) as { Subject: string; Text: string; HTML: string };
+}
+
+function linksIn(value: string): URL[] {
+  return [...value.matchAll(/https?:\/\/[^\s"'<>]+/g)].map((match) => new URL(match[0]));
 }
 
 describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () => {
   beforeAll(async () => {
+    process.env.APP_URL = canonical;
     await clearMailpit();
     const id = `v112-mailpit-faculty-${suffix}`;
     await prisma.user.create({
@@ -106,6 +120,9 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
   });
 
   afterAll(async () => {
+    if (previousAppUrl === undefined) delete process.env.APP_URL;
+    else process.env.APP_URL = previousAppUrl;
+    await prisma.studentAccount.deleteMany({ where: { studentId } });
     await prisma.studentToken.deleteMany({ where: { studentId } });
     await prisma.enrollmentNotification.deleteMany({ where: { classId } });
     await prisma.auditLog.deleteMany({ where: { actorUserId: { in: userIds } } });
@@ -129,12 +146,40 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
     const text = await messageText(messages[0]!.ID);
     expect(text.Subject).toContain("Welcome");
     expect(text.Text).toContain(`V112M-${suffix}`);
-    expect(text.Text).toMatch(/activate\//);
+    const links = linksIn(`${text.Text}\n${text.HTML}`);
+    const activation = links.find((url) => url.pathname.startsWith("/student/activate/"));
+    expect(activation?.origin).toBe(canonical);
+    expect(`${text.Text}${text.HTML}`).not.toContain("localhost");
     const notification = await prisma.enrollmentNotification.findFirstOrThrow({
       where: { classId, studentId, type: "STUDENT_WELCOME" },
     });
     expect(notification.status).toBe("SENT");
     expect(notification.providerStatus).toBe("ACCEPTED");
+  });
+
+  it("uses the canonical URL when resending a welcome after the prior link expires", async () => {
+    await prisma.studentToken.updateMany({
+      where: { studentId, type: "ACTIVATION" },
+      data: { expiresAt: new Date(Date.now() - 1_000) },
+    });
+    const resent = await bulkResendWelcome(faculty, classId, [studentId]);
+    expect(resent.resent).toBe(1);
+    const smtp = createSmtpTransport({
+      host: smtpHost!,
+      port: smtpPort,
+      secure: false,
+      from: "HAU SOC Badging <badges@example.test>",
+    });
+    await processEnrollmentNotifications(prisma, smtp, config);
+    const messages = await messagesFor(studentEmail);
+    const welcome = messages.find((message) => message.Subject.includes("Welcome"));
+    expect(welcome).toBeDefined();
+    const text = await messageText(welcome!.ID);
+    const activation = linksIn(`${text.Text}\n${text.HTML}`).find((url) =>
+      url.pathname.startsWith("/student/activate/"),
+    );
+    expect(activation?.origin).toBe(canonical);
+    expect(`${text.Text}${text.HTML}`).not.toContain("localhost");
   });
 
   it("delivers exactly one removal notice through SMTP", async () => {
@@ -152,9 +197,57 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
     const text = await messageText(removal!.ID);
     expect(text.Text).toContain("removed");
     expect(text.Text).toContain("badges");
+    const portal = linksIn(`${text.Text}\n${text.HTML}`).find(
+      (url) => url.pathname === "/student/login",
+    );
+    expect(portal?.origin).toBe(canonical);
+    expect(`${text.Text}${text.HTML}`).not.toContain("localhost");
     const count = await prisma.enrollmentNotification.count({
       where: { classId, studentId, type: "STUDENT_REMOVED", status: "SENT" },
     });
     expect(count).toBe(1);
+  });
+
+  it("delivers the student password recovery email with the canonical production URL", async () => {
+    const studentUser = await prisma.user.create({
+      data: {
+        id: `v112-mailpit-student-user-${suffix}`,
+        name: "Mailpit Student",
+        email: studentEmail,
+        normalizedEmail: studentEmail,
+        passwordHash: "synthetic-password-hash",
+        role: "STUDENT",
+        status: "ACTIVE",
+      },
+    });
+    userIds.push(studentUser.id);
+    await prisma.studentAccount.create({
+      data: {
+        studentId,
+        userId: studentUser.id,
+        loginStatus: "PREVIOUSLY_LOGGED_IN",
+      },
+    });
+    const recovery = await requestStudentRecovery(studentEmail);
+    expect(recovery).not.toBeNull();
+    process.env.SMTP_HOST = smtpHost!;
+    process.env.SMTP_PORT = String(smtpPort);
+    process.env.EMAIL_DELIVERY_MODE = "mailpit";
+    await sendStudentAccountEmail({
+      kind: "RECOVERY",
+      studentId,
+      to: studentEmail,
+      firstName: "Mailpit",
+      token: recovery!.token,
+      expiresAt: recovery!.expiresAt,
+    });
+    const messages = await messagesFor(studentEmail);
+    const reset = messages.find((message) => message.Subject.includes("Reset"));
+    expect(reset).toBeDefined();
+    const text = await messageText(reset!.ID);
+    const links = linksIn(`${text.Text}\n${text.HTML}`);
+    const recoveryLink = links.find((url) => url.pathname.startsWith("/student/recover/"));
+    expect(recoveryLink?.origin).toBe(canonical);
+    expect(`${text.Text}${text.HTML}`).not.toContain("localhost");
   });
 });

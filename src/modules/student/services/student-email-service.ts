@@ -2,7 +2,8 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { getServerEnv, isRecipientAllowedByPolicy, loadEmailDeliveryConfig } from "@/config/env";
+import { applicationUrlFor } from "@/config/app-url";
+import { isRecipientAllowedByPolicy, loadEmailDeliveryConfig } from "@/config/env";
 import { isRecipientSuppressed } from "@/modules/notifications/services/recipient-suppression-core";
 import { createSmtpTransport } from "@/modules/notifications/services/smtp-client";
 import {
@@ -62,12 +63,11 @@ export async function sendStudentAccountEmail(input: {
   } catch {
     supportContact = null;
   }
-  const appUrl = getServerEnv().APP_URL.replace(/\/+$/, "");
   const path =
     input.kind === "ACTIVATION"
       ? `/student/activate/${encodeURIComponent(input.token)}`
       : `/student/recover/${encodeURIComponent(input.token)}`;
-  const link = new URL(path, `${appUrl}/`).toString();
+  const link = applicationUrlFor(path);
   const email = renderStudentAccountEmail({
     kind: input.kind,
     firstName: input.firstName,

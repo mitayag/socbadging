@@ -1,6 +1,7 @@
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "@prisma/client";
 
+import { assertRuntimeApplicationUrl } from "./config/app-url";
 import { loadEmailDeliveryConfig, loadWorkerConfig } from "./config/env";
 import { runWorkerLoop } from "./modules/notifications/services/worker-runtime";
 import { createSmtpTransport } from "./modules/notifications/services/smtp-client";
@@ -23,6 +24,8 @@ function createWorkerPrisma(databaseUrl: string): PrismaClient {
     }),
   });
 }
+
+assertRuntimeApplicationUrl();
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required");

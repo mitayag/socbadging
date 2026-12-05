@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import type { BackupNotification, PrismaClient } from "@prisma/client";
 
+import { applicationUrlFor } from "@/config/app-url";
 import { getServerEnv, isRecipientAllowedByPolicy } from "@/config/env";
 import type { DeliveryWorkerConfig } from "@/modules/notifications/services/delivery-worker";
 import { isRecipientSuppressed } from "@/modules/notifications/services/recipient-suppression-core";
@@ -146,7 +147,7 @@ export async function processBackupNotifications(
       email = renderBackupNotificationEmail({
         recipientName: recipient.name,
         payload: payloadFor(row),
-        portalUrl: new URL("/backups", getServerEnv().APP_URL).toString(),
+        portalUrl: applicationUrlFor("/backups"),
         timeZone: getServerEnv().INSTITUTIONAL_TIMEZONE,
       });
     } catch {

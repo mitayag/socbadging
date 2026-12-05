@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 
-import { getServerEnv } from "@/config/env";
+import { applicationUrlFor } from "@/config/app-url";
 
 import { calculateNextAttempt, classifySmtpFailure } from "./retry-policy";
 import type { DeliveryWorkerConfig } from "./delivery-worker";
@@ -20,7 +20,7 @@ type QueueInput = {
 };
 
 function portalUrl() {
-  return new URL("/student/login", getServerEnv().APP_URL).toString();
+  return applicationUrlFor("/student/login");
 }
 
 function dedupeKey(kind: EnrollmentNotificationKind, input: QueueInput) {
@@ -362,10 +362,7 @@ async function deliverEnrollmentNotification(
       activationPending = true;
     }
     if (decision.kind === "activation") {
-      activationUrl = new URL(
-        `/student/activate/${encodeURIComponent(decision.token)}`,
-        getServerEnv().APP_URL,
-      ).toString();
+      activationUrl = applicationUrlFor(`/student/activate/${encodeURIComponent(decision.token)}`);
       activationExpiresAt = decision.expiresAt;
     }
   }
@@ -391,7 +388,7 @@ async function deliverEnrollmentNotification(
     academicYear: row.academicYear,
     facultyName: row.facultyName,
     effectiveAt: row.effectiveAt,
-    portalUrl: row.portalUrl,
+    portalUrl: portalUrl(),
     ...(activationUrl ? { activationUrl } : {}),
     ...(activationExpiresAt ? { activationExpiresAt } : {}),
     ...(activationPending ? { activationPending } : {}),

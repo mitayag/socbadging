@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { assertApplicationUrl } from "./public-origin";
+
 function isSafeRootRelativePath(value: string): boolean {
   if (
     !value.startsWith("/") ||
@@ -47,7 +49,17 @@ const serverSchema = z
       .default("false")
       .transform((value) => value === "true"),
   })
-  .transform((value) => ({ ...value, ISSUER_URL: value.ISSUER_URL ?? value.APP_URL }));
+  .transform((value) => {
+    const appUrl = assertApplicationUrl(value.APP_URL, {
+      nodeEnv: value.NODE_ENV,
+      isBuild: process.env.NEXT_PHASE === "phase-production-build",
+    });
+    return {
+      ...value,
+      APP_URL: appUrl,
+      ISSUER_URL: value.ISSUER_URL ?? appUrl,
+    };
+  });
 
 export function getServerEnv() {
   return serverSchema.parse(process.env);

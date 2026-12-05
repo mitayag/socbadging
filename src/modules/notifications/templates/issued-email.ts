@@ -9,7 +9,7 @@ function portalUrlFor(input: NotificationTemplateInput): string | null {
   const explicit = safePublicUrl(input.portalUrl);
   if (explicit) return explicit;
   try {
-    return new URL("/student", input.verificationUrl).toString();
+    return safePublicUrl(new URL("/student", input.verificationUrl).toString());
   } catch {
     return null;
   }

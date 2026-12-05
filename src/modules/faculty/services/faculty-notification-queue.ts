@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
-import { getServerEnv } from "@/config/env";
+import { applicationUrlFor } from "@/config/app-url";
 
 export type FacultyNotificationKind =
   "WELCOME" | "ACTIVATION_RESEND" | "SUSPENDED" | "REACTIVATED" | "EXPIRED";
@@ -47,5 +47,5 @@ export async function queueFacultyNotification(
 }
 
 export function facultyPortalUrl() {
-  return new URL("/login", getServerEnv().APP_URL).toString();
+  return applicationUrlFor("/login");
 }

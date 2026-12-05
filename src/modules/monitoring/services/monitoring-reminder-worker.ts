@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 
-import { getServerEnv, isRecipientAllowedByPolicy } from "@/config/env";
+import { applicationUrlFor } from "@/config/app-url";
+import { isRecipientAllowedByPolicy } from "@/config/env";
 import { isRecipientSuppressed } from "@/modules/notifications/services/recipient-suppression-core";
 import {
   calculateNextAttempt,
@@ -103,12 +104,11 @@ export async function processMonitoringReminders(
     const email = renderMonitoringReminderEmail({
       facultyName: row.recipientName,
       requirements,
-      link: new URL(
+      link: applicationUrlFor(
         requirements[0]
           ? `/classes/${encodeURIComponent(requirements[0].classId)}/issued`
           : "/monitoring",
-        getServerEnv().APP_URL,
-      ).toString(),
+      ),
       ...(supportContact ? { supportContact } : {}),
     });
     try {
