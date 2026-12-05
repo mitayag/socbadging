@@ -1,0 +1,19 @@
+v1.1.6 targeted validation
+Date: 2026-12-05
+
+Template/unit tests: 26 passed
+  - branded welcome, existing account, unknown history
+  - faculty welcome, student recovery, staff recovery
+  - subject, heading, enrollment details, login username
+  - Philippine-time expiry, logo/CID, fallback, escaping, long URL wrapping
+
+Mailpit integration: 9 passed
+  - new student welcome, existing-account resend, removal
+  - student recovery and direct reset/sign-in
+  - student activation and sign-in
+  - faculty activation and staff sign-in
+  - staff reset and sign-in
+  - token expiry/reuse/supersession preserved
+
+Format, ESLint, TypeScript, production build: passed
+Deployed worker template check: passed

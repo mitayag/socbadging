@@ -1,0 +1,14 @@
+Actual Mailpit-delivered message checks
+- New welcome subject: Welcome to HAU SOC Digital Skills Badging System — [course code] [section]
+- Heading: Welcome to the Digital Skills Badging System!
+- Enrollment panel includes class code, course code, title, section, academic year, term, faculty.
+- Account panel includes full name, student number, registered login username, access status,
+  Student Portal URL.
+- Pending activation includes maroon Activate Student Account button, Philippine-time expiry (GMT+8)
+  and direct URL fallback.
+- Previously activated resend includes existing-password guidance and portal button, with no
+  activation button and no pending wording.
+- Faculty activation and staff/student recovery delivered with branded header, logo alt text,
+  direct fallback and canonical URLs.
+- Direct activation/reset from delivered links completes successfully and sign-in succeeds.
+- Expired/reused/superseded tokens remain rejected; old passwords remain valid before reset.

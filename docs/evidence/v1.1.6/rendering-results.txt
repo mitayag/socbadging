@@ -1,0 +1,18 @@
+Sanitized preview rendering (diagnostic token only)
+
+student-welcome-new-desktop overflow=0
+student-welcome-existing-desktop overflow=0
+faculty-welcome-desktop overflow=0
+student-recovery-desktop overflow=0
+staff-recovery-desktop overflow=0
+
+student-welcome-new-mobile overflow=0
+student-welcome-existing-mobile overflow=0
+faculty-welcome-mobile overflow=0
+student-recovery-mobile overflow=0
+staff-recovery-mobile overflow=0
+
+180-character activation URL, mobile viewport: overflow=0
+
+Previews: docs/evidence/v1.1.6/before-*.png and after-*.png
+Gmail/Outlook/mobile inbox appearance: not verified; owner testing pending.

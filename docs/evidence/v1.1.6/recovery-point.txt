@@ -1,0 +1,7 @@
+Production recovery point (encrypted backup agent)
+Artifact: backup-2026-12-05T13-48-17-661Z-bc2f2009.enc
+SHA-256: cb2992a5ee049eb092520d2d53319a758cbd163efe3301641ae5509a21ee429c
+Size: 6488328 bytes
+Verified: true
+Media entries: 21
+Off-site replication: not_configured

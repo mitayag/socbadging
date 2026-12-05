@@ -1,0 +1,18 @@
+Production deployment
+Project: hau_soc_badging_stage2
+Source commit: 5af2ce5
+Web: hau-soc-badging-web:v1.1.6-5af2ce5 (linux/amd64)
+Worker: hau-soc-badging-worker:v1.1.6-5af2ce5 (linux/amd64)
+Unchanged: db, mailpit, signer, migrate
+Recreated: web, worker only
+Rollback retained: web/worker v1.1.5-579c6ca
+Migrations: 39 (unchanged)
+Signing keys and credentials unchanged
+
+Deployed worker template check:
+welcome subject="Welcome to HAU SOC Digital Skills Badging System — IT-401 A" logo=true attachments=1 ph=true
+faculty subject="HAU SOC Digital Badging System – Faculty Account Activation" logo=true attachments=1 ph=true
+student-recovery logo=true attachments=1 ph=true
+staff-recovery logo=true attachments=1 ph=true
+welcome-details=true
+existing-state=true
