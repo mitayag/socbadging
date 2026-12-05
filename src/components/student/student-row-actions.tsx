@@ -166,6 +166,13 @@ export function StudentRowActions({
         <StudentPasswordResetDialog
           actions={{ direct: actions.resetPassword, email: actions.sendResetLink }}
           canReset={student.accountStatus === "ACTIVE"}
+          disabledReason={
+            student.accountStatus === "SUSPENDED"
+              ? "The portal account is suspended. Reactivate the account before resetting the password."
+              : student.accountStatus === "INACTIVE" || student.accountStatus === "DELETED"
+                ? "The portal account is deactivated. Reactivate the account before resetting the password."
+                : "Password reset is unavailable for this portal account"
+          }
           email={student.email}
           query={query}
           studentId={student.studentId}

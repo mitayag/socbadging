@@ -13,6 +13,7 @@ import {
 } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
+import { resolveStudentPortalStatus } from "@/modules/student/services/student-portal-status";
 
 const activationLifetimeMs = 24 * 60 * 60 * 1000;
 const recoveryLifetimeMs = 30 * 60 * 1000;
@@ -123,9 +124,13 @@ type StudentListRecord = {
   account: {
     userId: string;
     activatedAt: Date | null;
+    firstLoginAt: Date | null;
+    lastLoginAt: Date | null;
+    loginStatus: "CONFIRMED_NEVER" | "PREVIOUSLY_LOGGED_IN" | "UNKNOWN";
+    createdAt: Date;
     user: { email: string; status: "ACTIVE" | "INACTIVE" | "SUSPENDED" | "DELETED" };
   } | null;
-  tokens: Array<{ createdAt: Date; expiresAt: Date }>;
+  tokens: Array<{ createdAt: Date; expiresAt: Date; usedAt: Date | null }>;
 };
 
 function activeInvitationWhere(now: Date): Prisma.StudentTokenWhereInput {
@@ -174,9 +179,21 @@ function searchWhere(query: string): Prisma.StudentWhereInput {
   return { AND: terms.map((term) => ({ OR: fields(term) })) };
 }
 
-function accountStatusOf(student: StudentListRecord): StudentAccountListItem["accountStatus"] {
-  if (student.account?.user) return student.account.user.status;
-  return student.tokens.length ? "INVITED" : "NOT_ACTIVATED";
+function accountStatusOf(
+  student: StudentListRecord,
+  now: Date,
+): StudentAccountListItem["accountStatus"] {
+  const portal = resolveStudentPortalStatus({
+    now,
+    account: student.account,
+    activationTokens: student.tokens,
+  });
+  if (portal.status === "DISABLED") return student.account?.user.status ?? "INACTIVE";
+  if (portal.status === "PENDING_ACTIVATION") return "INVITED";
+  if (portal.status === "NO_PORTAL_ACCOUNT" || portal.status === "ACTIVATION_EXPIRED") {
+    return "NOT_ACTIVATED";
+  }
+  return "ACTIVE";
 }
 
 export async function listStudentAccounts(
@@ -221,14 +238,18 @@ export async function listStudentAccounts(
         select: {
           userId: true,
           activatedAt: true,
+          firstLoginAt: true,
+          lastLoginAt: true,
+          loginStatus: true,
+          createdAt: true,
           user: { select: { email: true, status: true } },
         },
       },
       tokens: {
-        where: activeInvitationWhere(now),
-        select: { createdAt: true, expiresAt: true },
+        where: { type: "ACTIVATION" },
+        select: { createdAt: true, expiresAt: true, usedAt: true },
         orderBy: { createdAt: "desc" },
-        take: 1,
+        take: 5,
       },
     },
     orderBy: listOrderBy(filters.sort ?? "name"),
@@ -242,7 +263,7 @@ export async function listStudentAccounts(
       firstName: student.firstName,
       lastName: student.lastName,
       email: student.email,
-      accountStatus: accountStatusOf(student),
+      accountStatus: accountStatusOf(student, now),
       accountEmail: student.account?.user.email ?? null,
       activatedAt: student.account?.activatedAt?.toISOString() ?? null,
     })),

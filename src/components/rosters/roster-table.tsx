@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 
 import { RosterRowActions } from "@/components/rosters/roster-row-actions";
 import { RecordPagination } from "@/components/ui/record-pagination";
+import type { StudentPortalStatusResult } from "@/modules/student/services/student-portal-status";
 
 type RosterAction = (formData: FormData) => void | Promise<void>;
 
@@ -14,7 +15,17 @@ export type RosterTableRow = {
   lastName: string;
   email: string;
   enrollmentStatus: "ACTIVE" | "REMOVED";
-  canResetPassword: boolean;
+  portal: StudentPortalStatusResult;
+};
+
+export type RosterPortalSummary = {
+  total: number;
+  statuses: Array<{
+    status: string;
+    label: string;
+    tone: string;
+    count: number;
+  }>;
 };
 
 type Intent = "remove" | "resend-welcome";
@@ -32,6 +43,7 @@ export function RosterTable({
   canManage,
   query,
   summary,
+  portalSummary,
   actions,
   bulkAction,
 }: {
@@ -56,6 +68,7 @@ export function RosterTable({
     skipped: number;
     failed: number;
   } | null;
+  portalSummary?: RosterPortalSummary;
   actions: {
     edit: RosterAction;
     status: RosterAction;
@@ -215,6 +228,19 @@ export function RosterTable({
         </p>
       ) : null}
 
+      {portalSummary && portalSummary.total > 0 ? (
+        <div aria-label="Portal status summary" className="roster-portal-summary" role="group">
+          <span className="muted">Portal status · {portalSummary.total} active students</span>
+          {portalSummary.statuses
+            .filter((item) => item.count > 0)
+            .map((item) => (
+              <span className={`status ${item.tone}`} key={item.status}>
+                {item.label} <strong>{item.count}</strong>
+              </span>
+            ))}
+        </div>
+      ) : null}
+
       {rows.length ? (
         <div
           aria-label="Class roster table"
@@ -240,6 +266,7 @@ export function RosterTable({
                 <th scope="col">Student Number</th>
                 <th scope="col">Full Name</th>
                 <th scope="col">Email</th>
+                <th scope="col">Portal Status</th>
                 <th className="faculty-actions-cell" scope="col">
                   Actions
                 </th>
@@ -270,11 +297,16 @@ export function RosterTable({
                     <td>
                       <span className="faculty-email">{row.email}</span>
                     </td>
+                    <td>
+                      <span className={`status ${row.portal.tone}`} title={row.portal.description}>
+                        {row.portal.label}
+                      </span>
+                    </td>
                     <td className="faculty-actions-cell">
                       <RosterRowActions
                         actions={actions}
                         canManage={canManage}
-                        canResetPassword={row.canResetPassword}
+                        portal={row.portal}
                         classId={classId}
                         enrollmentStatus={row.enrollmentStatus}
                         query={query}
@@ -331,6 +363,7 @@ export function RosterTable({
           <input name="intent" type="hidden" value={intent ?? "remove"} />
           <input name="scope" type="hidden" value={selectAllMatching ? "all" : "selected"} />
           <input name="q" type="hidden" value={query.q ?? ""} />
+          <input name="portalStatus" type="hidden" value={query.portalStatus ?? ""} />
           {!selectAllMatching
             ? [...selected].map((id) => (
                 <input key={id} name="studentIds" type="hidden" value={id} />

@@ -18,6 +18,10 @@ import {
   setEnrollmentStatus,
 } from "@/modules/rosters/services/roster-service";
 import { commitImportPreview } from "@/modules/rosters/services/import-service";
+import {
+  studentPortalStatusOrder,
+  type StudentPortalStatus,
+} from "@/modules/student/services/student-portal-status";
 const fields = (f: FormData) => ({
   studentNumber: String(f.get("studentNumber") ?? ""),
   firstName: String(f.get("firstName") ?? ""),
@@ -103,6 +107,10 @@ export async function bulkEnrollmentAction(formData: FormData) {
     formData.get("filterStatus") === "ACTIVE" || formData.get("filterStatus") === "REMOVED"
       ? (formData.get("filterStatus") as "ACTIVE" | "REMOVED")
       : undefined;
+  const rawPortalStatus = String(formData.get("portalStatus") ?? "");
+  const portalStatus = studentPortalStatusOrder.includes(rawPortalStatus as StudentPortalStatus)
+    ? (rawPortalStatus as StudentPortalStatus)
+    : undefined;
   const studentIds = formData.getAll("studentIds").map((value) => String(value));
   let summary: Awaited<ReturnType<typeof bulkRemoveEnrollments>> | null = null;
   let error = "";
@@ -113,6 +121,7 @@ export async function bulkEnrollmentAction(formData: FormData) {
       scope,
       query: String(formData.get("q") ?? ""),
       status: filterStatus,
+      portalStatus,
     });
     if (ids.length) {
       summary =

@@ -75,7 +75,7 @@ test.describe.serial("Management tables", () => {
       "Student Number",
       "Full Name",
       "Email",
-      "Enrollment Status",
+      "Portal Status",
       "Actions",
     ]);
     const roster = page.getByRole("region", { name: "Class roster table" });

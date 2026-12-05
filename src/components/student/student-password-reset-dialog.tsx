@@ -27,6 +27,7 @@ export function StudentPasswordResetDialog({
   email,
   classId,
   canReset,
+  disabledReason,
   query,
   actions,
 }: {
@@ -35,6 +36,7 @@ export function StudentPasswordResetDialog({
   email: string;
   classId?: string;
   canReset: boolean;
+  disabledReason?: string | null;
   query: Record<string, string>;
   actions: {
     direct: ResetAction;
@@ -87,7 +89,7 @@ export function StudentPasswordResetDialog({
         title={
           canReset
             ? "Reset student password"
-            : "Reactivate the portal account before resetting the password"
+            : (disabledReason ?? "Password reset is unavailable for this portal account")
         }
         type="button"
       >

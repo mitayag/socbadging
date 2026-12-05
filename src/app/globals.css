@@ -3335,6 +3335,79 @@ textarea:disabled {
   color: #9a6700;
   background: #fff7d6;
 }
+.status.pending {
+  color: #9a6700;
+  background: #fff7d6;
+}
+.status.disabled {
+  color: var(--danger);
+  background: #fff0ef;
+}
+.status.missing {
+  color: var(--muted);
+  background: #eef2f7;
+}
+.status.unknown {
+  color: #475569;
+  background: #f1f5f9;
+}
+.roster-portal-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 0;
+}
+.roster-portal-summary > .muted {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.roster-portal-summary .status {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.account-details {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.account-details > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.2fr);
+  gap: 14px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.account-details > div:last-child {
+  border-bottom: 0;
+}
+.account-details dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.account-details dd {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+.account-details dd small {
+  font-size: 0.78rem;
+}
+@media (max-width: 640px) {
+  .account-details > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
 .checkbox-field {
   display: flex;
   align-items: center;

@@ -7,6 +7,12 @@ import {
   queueEnrollmentRemoval,
   queueEnrollmentWelcome,
 } from "@/modules/notifications/services/enrollment-notification-service";
+import {
+  resolveStudentPortalStatus,
+  studentPortalStatusMeta,
+  studentPortalStatusOrder,
+  type StudentPortalStatus,
+} from "@/modules/student/services/student-portal-status";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 import { lockActiveActor } from "@/platform/db/actor-lock";
@@ -41,6 +47,131 @@ export const rosterPageSizes = [5, 10, 25, 50] as const;
 export type RosterPageSize = (typeof rosterPageSizes)[number];
 export type RosterSort = "name" | "studentNumber" | "status";
 
+const studentPortalSelect = {
+  id: true,
+  studentNumber: true,
+  firstName: true,
+  lastName: true,
+  email: true,
+  account: {
+    select: {
+      userId: true,
+      activatedAt: true,
+      firstLoginAt: true,
+      lastLoginAt: true,
+      loginStatus: true,
+      createdAt: true,
+      user: { select: { status: true, email: true } },
+    },
+  },
+  tokens: {
+    where: { type: "ACTIVATION" as const },
+    select: { expiresAt: true, usedAt: true },
+    orderBy: { createdAt: "desc" as const },
+    take: 5,
+  },
+} satisfies Prisma.StudentSelect;
+
+function portalStatusWhere(
+  status: StudentPortalStatus | undefined,
+  now: Date,
+): Prisma.ClassStudentWhereInput {
+  if (!status) return {};
+  const activeActivation = {
+    type: "ACTIVATION" as const,
+    usedAt: null,
+    expiresAt: { gt: now },
+  };
+  if (status === "ACTIVE") {
+    return {
+      student: {
+        account: {
+          user: { status: "ACTIVE" },
+          NOT: {
+            loginStatus: "UNKNOWN",
+            activatedAt: null,
+            firstLoginAt: null,
+            lastLoginAt: null,
+          },
+        },
+      },
+    };
+  }
+  if (status === "UNKNOWN_ACTIVATION_HISTORY") {
+    return {
+      student: {
+        account: {
+          user: { status: "ACTIVE" },
+          loginStatus: "UNKNOWN",
+          activatedAt: null,
+          firstLoginAt: null,
+          lastLoginAt: null,
+        },
+      },
+    };
+  }
+  if (status === "DISABLED") {
+    return {
+      student: { account: { user: { status: { in: ["INACTIVE", "SUSPENDED", "DELETED"] } } } },
+    };
+  }
+  if (status === "PENDING_ACTIVATION") {
+    return { student: { account: null, tokens: { some: activeActivation } } };
+  }
+  if (status === "ACTIVATION_EXPIRED") {
+    return {
+      student: {
+        account: null,
+        tokens: { none: activeActivation, some: { type: "ACTIVATION", usedAt: null } },
+      },
+    };
+  }
+  return {
+    student: {
+      account: null,
+      tokens: { none: { type: "ACTIVATION", usedAt: null } },
+    },
+  };
+}
+
+export type RosterPortalStatusSummary = {
+  total: number;
+  statuses: Array<{ status: StudentPortalStatus; label: string; tone: string; count: number }>;
+};
+
+export async function getRosterPortalStatusSummary(
+  actor: Actor,
+  classId: string,
+): Promise<RosterPortalStatusSummary> {
+  await getClassWorkspace(actor, classId);
+  const now = new Date();
+  const rows = await prisma.classStudent.findMany({
+    where: { classId, enrollmentStatus: "ACTIVE" },
+    select: { student: { select: studentPortalSelect } },
+  });
+  const counts = new Map<StudentPortalStatus, number>();
+  for (const row of rows) {
+    const portal = resolveStudentPortalStatus({
+      now,
+      account: row.student.account,
+      activationTokens: row.student.tokens,
+    });
+    counts.set(portal.status, (counts.get(portal.status) ?? 0) + 1);
+  }
+  return {
+    total: rows.length,
+    statuses: studentPortalStatusOrder.map((status) => {
+      const meta = studentPortalStatusMeta(status);
+      return {
+        status,
+        label: meta.label,
+        tone: meta.tone,
+        count: counts.get(status) ?? 0,
+      };
+    }),
+  };
+}
+
 function rosterOrderBy(sort: RosterSort): Prisma.ClassStudentOrderByWithRelationInput[] {
   if (sort === "studentNumber") {
     return [{ student: { studentNumber: "asc" } }, { studentId: "asc" }];
@@ -66,45 +197,55 @@ export async function listRoster(
   query = "",
   status?: "ACTIVE" | "REMOVED",
   page = 1,
-  options: { pageSize?: RosterPageSize; sort?: RosterSort } = {},
+  options: {
+    pageSize?: RosterPageSize;
+    sort?: RosterSort;
+    portalStatus?: StudentPortalStatus;
+  } = {},
 ) {
   await getClassWorkspace(actor, classId);
+  const now = new Date();
   const pageSize = rosterPageSizes.includes(options.pageSize ?? 5) ? (options.pageSize ?? 5) : 5;
   const enrollmentStatus = status ?? "ACTIVE";
+  const conditions: Prisma.ClassStudentWhereInput[] = [];
+  if (query) {
+    conditions.push({
+      student: {
+        OR: [
+          { studentNumber: { contains: query } },
+          { firstName: { contains: query } },
+          { lastName: { contains: query } },
+          { email: { contains: query } },
+        ],
+      },
+    });
+  }
+  const portalCondition = portalStatusWhere(options.portalStatus, now);
+  if (Object.keys(portalCondition).length) conditions.push(portalCondition);
   const where: Prisma.ClassStudentWhereInput = {
     classId,
     enrollmentStatus,
-    ...(query
-      ? {
-          student: {
-            OR: [
-              { studentNumber: { contains: query } },
-              { firstName: { contains: query } },
-              { lastName: { contains: query } },
-              { email: { contains: query } },
-            ],
-          },
-        }
-      : {}),
+    ...(conditions.length ? { AND: conditions } : {}),
   };
   const total = await prisma.classStudent.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const currentPage = Math.min(Math.max(1, page), pageCount);
   const rows = await prisma.classStudent.findMany({
     where,
-    include: {
-      student: {
-        include: {
-          account: { select: { user: { select: { status: true, email: true } } } },
-        },
-      },
-    },
+    include: { student: { select: studentPortalSelect } },
     orderBy: rosterOrderBy(options.sort ?? "name"),
     skip: (currentPage - 1) * pageSize,
     take: pageSize,
   });
   return {
-    items: rows,
+    items: rows.map((row) => ({
+      ...row,
+      portal: resolveStudentPortalStatus({
+        now,
+        account: row.student.account,
+        activationTokens: row.student.tokens,
+      }),
+    })),
     page: currentPage,
     pageSize,
     pageCount,
@@ -266,26 +407,31 @@ export async function resolveRosterStudentIds(
     scope?: "selected" | "all";
     query?: string;
     status?: "ACTIVE" | "REMOVED";
+    portalStatus?: StudentPortalStatus;
   },
 ) {
   await getClassWorkspace(actor, classId);
   if (input.scope === "all") {
+    const conditions: Prisma.ClassStudentWhereInput[] = [];
+    if (input.query) {
+      conditions.push({
+        student: {
+          OR: [
+            { studentNumber: { contains: input.query } },
+            { firstName: { contains: input.query } },
+            { lastName: { contains: input.query } },
+            { email: { contains: input.query } },
+          ],
+        },
+      });
+    }
+    const portalCondition = portalStatusWhere(input.portalStatus, new Date());
+    if (Object.keys(portalCondition).length) conditions.push(portalCondition);
     const rows = await prisma.classStudent.findMany({
       where: {
         classId,
         enrollmentStatus: input.status ?? "ACTIVE",
-        ...(input.query
-          ? {
-              student: {
-                OR: [
-                  { studentNumber: { contains: input.query } },
-                  { firstName: { contains: input.query } },
-                  { lastName: { contains: input.query } },
-                  { email: { contains: input.query } },
-                ],
-              },
-            }
-          : {}),
+        ...(conditions.length ? { AND: conditions } : {}),
       },
       select: { studentId: true },
     });

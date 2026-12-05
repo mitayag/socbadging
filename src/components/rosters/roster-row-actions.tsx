@@ -2,7 +2,9 @@
 
 import { Mail, Pencil, UserMinus, UserPlus, X } from "lucide-react";
 
+import { StudentAccountDetailsDialog } from "@/components/student/student-account-details-dialog";
 import { StudentPasswordResetDialog } from "@/components/student/student-password-reset-dialog";
+import type { StudentPortalStatusResult } from "@/modules/student/services/student-portal-status";
 import { useRef, useState, type MouseEvent } from "react";
 
 type RosterAction = (formData: FormData) => void | Promise<void>;
@@ -12,7 +14,7 @@ export function RosterRowActions({
   student,
   enrollmentStatus,
   canManage,
-  canResetPassword,
+  portal,
   query,
   actions,
 }: {
@@ -26,7 +28,7 @@ export function RosterRowActions({
   };
   enrollmentStatus: "ACTIVE" | "REMOVED";
   canManage: boolean;
-  canResetPassword: boolean;
+  portal: StudentPortalStatusResult;
   query: Record<string, string>;
   actions: {
     edit: RosterAction;
@@ -48,6 +50,12 @@ export function RosterRowActions({
   const actionLabel = currentRemoving ? "Remove" : "Restore";
   const name = `${student.firstName} ${student.lastName}`;
   const title = `${student.studentNumber} · ${name}`;
+  const details = {
+    fullName: name,
+    studentNumber: student.studentNumber,
+    recordEmail: student.email,
+    portal,
+  };
 
   function closeStatus() {
     statusDialog.current?.close();
@@ -64,7 +72,12 @@ export function RosterRowActions({
   }
 
   if (!canManage) {
-    return <span className="muted">Read-only</span>;
+    return (
+      <div className="faculty-actions">
+        <StudentAccountDetailsDialog details={details} />
+        <span className="muted">Read-only</span>
+      </div>
+    );
   }
 
   return (
@@ -151,10 +164,13 @@ export function RosterRowActions({
         </dialog>
       ) : null}
 
+      <StudentAccountDetailsDialog details={details} />
+
       <StudentPasswordResetDialog
         actions={{ direct: actions.resetPassword, email: actions.sendResetLink }}
-        canReset={canResetPassword}
+        canReset={portal.canResetPassword}
         classId={classId}
+        disabledReason={portal.resetBlockedReason}
         email={student.email}
         query={query}
         studentId={student.id}

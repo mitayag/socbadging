@@ -8,11 +8,16 @@ import { RosterTable } from "@/components/rosters/roster-table";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import {
   getClassWorkspace,
+  getRosterPortalStatusSummary,
   listRoster,
   rosterPageSizes,
   type RosterPageSize,
   type RosterSort,
 } from "@/modules/rosters/services/roster-service";
+import {
+  studentPortalStatusOrder,
+  type StudentPortalStatus,
+} from "@/modules/student/services/student-portal-status";
 import {
   addStudentAction,
   bulkEnrollmentAction,
@@ -37,6 +42,21 @@ function parsePageSize(value: string | undefined): RosterPageSize {
   return rosterPageSizes.includes(parsed as RosterPageSize) ? (parsed as RosterPageSize) : 5;
 }
 
+const portalStatusLabels: Record<StudentPortalStatus, string> = {
+  ACTIVE: "Active",
+  PENDING_ACTIVATION: "Pending Activation",
+  ACTIVATION_EXPIRED: "Activation Expired",
+  DISABLED: "Disabled",
+  NO_PORTAL_ACCOUNT: "No Portal Account",
+  UNKNOWN_ACTIVATION_HISTORY: "Unknown Activation History",
+};
+
+function parsePortalStatus(value: string | undefined): StudentPortalStatus | undefined {
+  return studentPortalStatusOrder.includes(value as StudentPortalStatus)
+    ? (value as StudentPortalStatus)
+    : undefined;
+}
+
 export default async function StudentsPage({
   params,
   searchParams,
@@ -51,17 +71,24 @@ export default async function StudentsPage({
   const query = await searchParams;
   const sort = parseSort(query.sort);
   const pageSize = parsePageSize(query.pageSize);
+  const portalStatus = parsePortalStatus(query.portalStatus);
   const page = Math.max(1, Number(query.page) || 1);
-  const [item, roster] = await Promise.all([
+  const [item, roster, portalSummary] = await Promise.all([
     getClassWorkspace(actor, classId),
-    listRoster(actor, classId, query.q ?? "", "ACTIVE", page, { pageSize, sort }),
+    listRoster(actor, classId, query.q ?? "", "ACTIVE", page, {
+      pageSize,
+      sort,
+      portalStatus,
+    }),
+    getRosterPortalStatusSummary(actor, classId),
   ]);
   const canManage = actor.role === "FACULTY";
-  const hasFilters = Boolean(query.q || query.sort || query.pageSize);
+  const hasFilters = Boolean(query.q || query.sort || query.pageSize || portalStatus);
   const actionQuery = Object.fromEntries(
     Object.entries({
       q: query.q ?? "",
       sort,
+      portalStatus: portalStatus ?? "",
       page: String(roster.page),
       pageSize: String(roster.pageSize),
     }).filter(([, value]) => value !== ""),
@@ -98,6 +125,7 @@ export default async function StudentsPage({
   const pageHref = (nextPage: number) => {
     const next = new URLSearchParams();
     if (query.q) next.set("q", query.q);
+    if (portalStatus) next.set("portalStatus", portalStatus);
     next.set("sort", sort);
     next.set("pageSize", String(roster.pageSize));
     next.set("page", String(nextPage));
@@ -174,6 +202,14 @@ export default async function StudentsPage({
             name="q"
             placeholder="Search student number, name, or email"
           />
+          <select aria-label="Portal status" defaultValue={portalStatus ?? ""} name="portalStatus">
+            <option value="">All Portal Statuses</option>
+            {studentPortalStatusOrder.map((value) => (
+              <option key={value} value={value}>
+                {portalStatusLabels[value]}
+              </option>
+            ))}
+          </select>
           <select aria-label="Sort by" defaultValue={sort} name="sort">
             <option value="name">Name</option>
             <option value="studentNumber">Student Number</option>
@@ -231,8 +267,9 @@ export default async function StudentsPage({
             lastName: row.student.lastName,
             email: row.student.email,
             enrollmentStatus: row.enrollmentStatus,
-            canResetPassword: row.student.account?.user.status === "ACTIVE",
+            portal: row.portal,
           }))}
+          portalSummary={portalSummary}
           summary={bulkSummary}
         />
       </section>
