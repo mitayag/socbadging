@@ -9,6 +9,9 @@ export type ImportInspection = {
   rows: string[][];
 };
 
+export type ImportClassification =
+  "NEW" | "EXISTING" | "RE_ENROLL" | "ALREADY_ACTIVE" | "CONFLICT" | "INVALID";
+
 export type ImportPreviewRow = {
   rowNumber: number;
   studentNumber: string;
@@ -16,6 +19,7 @@ export type ImportPreviewRow = {
   lastName: string;
   email: string;
   errors: string[];
+  classification?: ImportClassification;
 };
 
 export type ImportPreview = {

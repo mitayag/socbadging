@@ -314,6 +314,67 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
     expect(JSON.stringify(audit.contextJson)).not.toContain("https://");
   });
 
+  it("delivers removal and re-enrollment notices with the existing account state", async () => {
+    const email = `v112-mailpit-reenroll-${suffix}@example.test`;
+    const student = await addStudent(faculty, classId, {
+      studentNumber: `V112R-${suffix}`,
+      firstName: "Reenroll",
+      lastName: "Student",
+      email,
+    });
+    extraStudentIds.push(student.id);
+    const user = await prisma.user.create({
+      data: {
+        id: `v112-mailpit-reenroll-user-${suffix}`,
+        name: "Reenroll Student",
+        email,
+        normalizedEmail: email,
+        passwordHash: await hash("Existing-Reenroll-Password!2026", { type: 2 }),
+        role: "STUDENT",
+        status: "ACTIVE",
+      },
+    });
+    userIds.push(user.id);
+    await prisma.studentAccount.create({
+      data: { studentId: student.id, userId: user.id, loginStatus: "PREVIOUSLY_LOGGED_IN" },
+    });
+    const smtp = createSmtpTransport({
+      host: smtpHost!,
+      port: smtpPort,
+      secure: false,
+      from: "HAU SOC Badging <badges@example.test>",
+    });
+    await setEnrollmentStatus(faculty, classId, student.id, "REMOVED");
+    await processEnrollmentNotifications(prisma, smtp, config);
+    const removal = (await messagesFor(email)).find((message) =>
+      message.Subject.includes("Removed"),
+    );
+    expect(removal).toBeDefined();
+    const removalText = await messageText(removal!.ID);
+    expect(removalText.Text).toContain("Student: Reenroll Student");
+    expect(removalText.Text).toContain(
+      "account, earned badges and credential records are retained",
+    );
+    expect(removalText.HTML).toContain("are not deleted");
+
+    await addStudent(faculty, classId, {
+      studentNumber: `V112R-${suffix}`,
+      firstName: "Reenroll",
+      lastName: "Student",
+      email,
+    });
+    await processEnrollmentNotifications(prisma, smtp, config);
+    const welcome = (await messagesFor(email)).find((message) =>
+      message.Subject.includes("Welcome"),
+    );
+    expect(welcome).toBeDefined();
+    const welcomeText = await messageText(welcome!.ID);
+    expect(welcomeText.Text).toContain("existing password remains valid");
+    expect(welcomeText.Text).toContain("Forgot Password");
+    expect(welcomeText.HTML).not.toContain("Activate Student Account");
+    expect(welcomeText.Text).not.toContain("localhost");
+  });
+
   it("completes student activation from the emailed direct URL and signs in", async () => {
     const email = `v112-mailpit-activate-${suffix}@example.test`;
     const activatedStudent = await addStudent(faculty, classId, {

@@ -27,18 +27,17 @@ export async function GET(_r: Request, { params }: { params: Promise<{ classId: 
       );
     }
     const rows = await prisma.classStudent.findMany({
-      where: { classId },
+      where: { classId, enrollmentStatus: "ACTIVE" },
       include: { student: true },
       orderBy: { student: { lastName: "asc" } },
     });
     const csv = [
-      ["Student Number", "First Name", "Last Name", "Email", "Status"],
+      ["Student Number", "First Name", "Last Name", "Email"],
       ...rows.map((r) => [
         r.student.studentNumber,
         r.student.firstName,
         r.student.lastName,
         r.student.email,
-        r.enrollmentStatus,
       ]),
     ]
       .map((r) => r.map(quoteCsv).join(","))

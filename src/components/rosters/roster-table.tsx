@@ -240,7 +240,6 @@ export function RosterTable({
                 <th scope="col">Student Number</th>
                 <th scope="col">Full Name</th>
                 <th scope="col">Email</th>
-                <th scope="col">Enrollment Status</th>
                 <th className="faculty-actions-cell" scope="col">
                   Actions
                 </th>
@@ -270,11 +269,6 @@ export function RosterTable({
                     </td>
                     <td>
                       <span className="faculty-email">{row.email}</span>
-                    </td>
-                    <td>
-                      <span className={`status ${row.enrollmentStatus.toLowerCase()}`}>
-                        {row.enrollmentStatus}
-                      </span>
                     </td>
                     <td className="faculty-actions-cell">
                       <RosterRowActions
@@ -337,7 +331,6 @@ export function RosterTable({
           <input name="intent" type="hidden" value={intent ?? "remove"} />
           <input name="scope" type="hidden" value={selectAllMatching ? "all" : "selected"} />
           <input name="q" type="hidden" value={query.q ?? ""} />
-          <input name="filterStatus" type="hidden" value={query.status ?? ""} />
           {!selectAllMatching
             ? [...selected].map((id) => (
                 <input key={id} name="studentIds" type="hidden" value={id} />

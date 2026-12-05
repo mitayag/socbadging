@@ -170,7 +170,7 @@ export function renderEnrollmentEmail(input: {
       : `You were removed from ${course} for ${input.term}, ${input.academicYear}. Effective ${formatDate(
           input.effectiveAt,
           philippineTimeZone,
-        )}. Faculty: ${input.facultyName}.`
+        )}. Faculty: ${input.facultyName}.\n\nStudent: ${studentFullName}\nStudent number: ${input.studentNumber}`
   }\n\n${
     welcome
       ? `Class code: ${classCode}\nCourse code: ${input.courseCode}\nCourse title: ${input.classTitle}\nSection: ${input.section}\nAcademic year: ${input.academicYear}\nSemester / Term: ${input.term}\nFaculty: ${input.facultyName}\n\nStudent name: ${studentFullName}\nStudent number: ${input.studentNumber}\nRegistered login username: ${loginUsername}\nStudent Portal: ${portalUrl}\n\n${accessText}\n\nStudent Portal features:\n- View earned digital badges.\n- Download digital credentials.\n- Verify digital achievements.\n- Share digital badges.`
@@ -193,7 +193,9 @@ export function renderEnrollmentEmail(input: {
               course,
             )}</strong> for ${escapeHtml(input.term)}, ${escapeHtml(
               input.academicYear,
-            )}. Faculty: ${escapeHtml(input.facultyName)}.</p>${detailsHtml}${accountHtml}${accessHtml}`
+            )}. Faculty: ${escapeHtml(input.facultyName)}.</p><p style="margin:0 0 14px;font-size:15px;line-height:1.65">Student: <strong>${escapeHtml(
+              studentFullName,
+            )}</strong> · ${escapeHtml(input.studentNumber)}</p>${detailsHtml}${accountHtml}${accessHtml}`
       }<p style="margin:22px 0 6px;font-size:15px;line-height:1.65">If you need assistance, please coordinate with your faculty member or the SOC Administrator.</p>${supportHtml}<p style="margin:22px 0 0;font-size:15px;line-height:1.65">Best regards,<br />School of Computing<br />Holy Angel University</p><p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:#5a718c">Badge progress records in this system are not official academic records. Contact the faculty or SOC administrator for official enrollment or grade concerns.</p><p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#5a718c">${escapeHtml(
         institution,
       )}</p>`,

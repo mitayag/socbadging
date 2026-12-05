@@ -376,7 +376,7 @@ export async function listDirectIssueOptions(
       orderBy: [{ name: "asc" }, { id: "asc" }],
     }),
     prisma.classStudent.findMany({
-      where: { classId: id.data },
+      where: { classId: id.data, enrollmentStatus: "ACTIVE" },
       select: {
         enrollmentStatus: true,
         student: {

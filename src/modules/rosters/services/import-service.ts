@@ -4,6 +4,7 @@ import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 import { requireClassOwner } from "@/modules/identity/policies/authorization";
 import { queueEnrollmentWelcome } from "@/modules/notifications/services/enrollment-notification-service";
+import { lockActiveActor } from "@/platform/db/actor-lock";
 import { validateImportRows, type ValidatedImportRow } from "./roster-validation";
 
 async function owned(actor: Actor, classId: string) {
@@ -30,9 +31,9 @@ export async function createImportPreview(
     })),
   );
   const numbers = validated.map((r) => r.studentNumber).filter(Boolean);
-  const [existing, knownStudents] = await Promise.all([
+  const [memberships, knownStudents] = await Promise.all([
     prisma.classStudent.findMany({
-      where: { classId, student: { studentNumber: { in: numbers } }, enrollmentStatus: "ACTIVE" },
+      where: { classId, student: { studentNumber: { in: numbers } } },
       include: { student: { select: { studentNumber: true } } },
     }),
     prisma.student.findMany({
@@ -40,20 +41,37 @@ export async function createImportPreview(
       select: { studentNumber: true, firstName: true, lastName: true, email: true },
     }),
   ]);
-  const enrolled = new Set(existing.map((e) => e.student.studentNumber));
+  const membershipByNumber = new Map(
+    memberships.map((membership) => [
+      membership.student.studentNumber,
+      membership.enrollmentStatus,
+    ]),
+  );
   const known = new Map(knownStudents.map((s) => [s.studentNumber, s]));
   const finalRows = validated.map((r) => {
     const current = known.get(r.studentNumber);
+    const membershipStatus = membershipByNumber.get(r.studentNumber);
     const errors = [...r.errors];
-    if (enrolled.has(r.studentNumber)) errors.push("Already enrolled in this class");
-    if (
+    const identityMismatch = Boolean(
       current &&
       (current.firstName !== r.firstName ||
         current.lastName !== r.lastName ||
-        current.email !== r.email)
-    )
-      errors.push("Student number exists with different identity details");
-    return { ...r, errors };
+        current.email !== r.email),
+    );
+    if (membershipStatus === "ACTIVE") errors.push("Already enrolled in this class");
+    if (identityMismatch) errors.push("Student number exists with different identity details");
+    const classification = identityMismatch
+      ? "CONFLICT"
+      : r.errors.length
+        ? "INVALID"
+        : membershipStatus === "ACTIVE"
+          ? "ALREADY_ACTIVE"
+          : membershipStatus === "REMOVED"
+            ? "RE_ENROLL"
+            : current
+              ? "EXISTING"
+              : "NEW";
+    return { ...r, errors, classification };
   });
   const preview = await prisma.rosterImportPreview.create({
     data: {
@@ -89,6 +107,7 @@ export async function commitImportPreview(actor: Actor, id: string) {
     throw new Error("Import preview is no longer available");
   if (preview.errorCount) throw new Error("Resolve all validation errors before commit");
   return prisma.$transaction(async (tx) => {
+    await lockActiveActor(tx, actor);
     const claimed = await tx.rosterImportPreview.updateMany({
       where: { id, status: "READY", expiresAt: { gt: new Date() } },
       data: { status: "COMMITTED", committedAt: new Date() },

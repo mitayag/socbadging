@@ -70,9 +70,10 @@ export async function listRoster(
 ) {
   await getClassWorkspace(actor, classId);
   const pageSize = rosterPageSizes.includes(options.pageSize ?? 5) ? (options.pageSize ?? 5) : 5;
+  const enrollmentStatus = status ?? "ACTIVE";
   const where: Prisma.ClassStudentWhereInput = {
     classId,
-    ...(status ? { enrollmentStatus: status } : {}),
+    enrollmentStatus,
     ...(query
       ? {
           student: {
@@ -148,7 +149,8 @@ export async function addStudent(
       create: { classId, studentId: student.id },
       update: { enrollmentStatus: "ACTIVE" },
     });
-    if (!existingMembership || existingMembership.enrollmentStatus === "REMOVED") {
+    const reEnrolled = existingMembership?.enrollmentStatus === "REMOVED";
+    if (!existingMembership || reEnrolled) {
       await queueEnrollmentWelcome(tx, {
         studentId: student.id,
         classId,
@@ -159,10 +161,13 @@ export async function addStudent(
     await tx.auditLog.create({
       data: {
         actorUserId: actor.id,
-        action: "roster.student_added",
-        entityType: "Class",
-        entityId: classId,
-        contextJson: { studentId: student.id },
+        action: reEnrolled ? "roster.student_restored" : "roster.student_added",
+        entityType: "Student",
+        entityId: student.id,
+        contextJson: {
+          classId,
+          ...(reEnrolled ? { via: "add-student", reEnrolled: true } : {}),
+        },
       },
     });
     return student;
@@ -268,7 +273,7 @@ export async function resolveRosterStudentIds(
     const rows = await prisma.classStudent.findMany({
       where: {
         classId,
-        ...(input.status ? { enrollmentStatus: input.status } : {}),
+        enrollmentStatus: input.status ?? "ACTIVE",
         ...(input.query
           ? {
               student: {
@@ -290,7 +295,7 @@ export async function resolveRosterStudentIds(
   if (!ids.length) return [];
   if (ids.length > MAX_BULK_STUDENTS) throw new Error("Select fewer students at a time.");
   const rows = await prisma.classStudent.findMany({
-    where: { classId, studentId: { in: ids } },
+    where: { classId, studentId: { in: ids }, enrollmentStatus: "ACTIVE" },
     select: { studentId: true },
   });
   return rows.map((row) => row.studentId);

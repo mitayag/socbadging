@@ -14,6 +14,25 @@ function displayName(row: ImportPreviewRow) {
   return [row.firstName, row.lastName].filter(Boolean).join(" ");
 }
 
+function classificationLabel(row: ImportPreviewRow) {
+  switch (row.classification) {
+    case "RE_ENROLL":
+      return "Previously removed — re-enroll";
+    case "ALREADY_ACTIVE":
+      return "Already actively enrolled";
+    case "EXISTING":
+      return "Existing student — new to class";
+    case "CONFLICT":
+      return "Identity conflict";
+    case "INVALID":
+      return "Invalid record";
+    case "NEW":
+      return "New student";
+    default:
+      return "—";
+  }
+}
+
 function sortValue(row: ImportPreviewRow, key: SortKey) {
   if (key === "row") return row.rowNumber;
   if (key === "studentNumber") return row.studentNumber;
@@ -75,6 +94,7 @@ export function ImportPreviewTable({ rows }: { rows: ImportPreviewRow[] }) {
         displayName(row),
         row.email,
         row.errors.join(" "),
+        classificationLabel(row),
       ]
         .join(" ")
         .toLowerCase()
@@ -237,6 +257,7 @@ export function ImportPreviewTable({ rows }: { rows: ImportPreviewRow[] }) {
                   Email
                 </SortButton>
               </th>
+              <th scope="col">Classification</th>
               <th aria-sort={sortState("status")} scope="col">
                 <SortButton
                   active={sort.key === "status"}
@@ -260,6 +281,7 @@ export function ImportPreviewTable({ rows }: { rows: ImportPreviewRow[] }) {
                   <td data-label="Student Number">{row.studentNumber || "—"}</td>
                   <td data-label="Name">{displayName(row) || "—"}</td>
                   <td data-label="Email">{row.email || "—"}</td>
+                  <td data-label="Classification">{classificationLabel(row)}</td>
                   <td data-label="Status">
                     <span
                       className={`import-row-status ${row.errors.length ? "attention" : "ready"}`}
@@ -282,7 +304,7 @@ export function ImportPreviewTable({ rows }: { rows: ImportPreviewRow[] }) {
               ))
             ) : (
               <tr>
-                <td className="import-preview-empty" colSpan={6}>
+                <td className="import-preview-empty" colSpan={7}>
                   No rows match the current search and filter.
                 </td>
               </tr>

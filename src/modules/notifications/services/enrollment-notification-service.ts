@@ -386,13 +386,10 @@ async function deliverEnrollmentNotification(
   } catch {
     supportContact = null;
   }
-  const studentRecord =
-    row.type === "STUDENT_WELCOME"
-      ? await prisma.student.findUnique({
-          where: { id: row.studentId },
-          select: { firstName: true, lastName: true },
-        })
-      : null;
+  const studentRecord = await prisma.student.findUnique({
+    where: { id: row.studentId },
+    select: { firstName: true, lastName: true },
+  });
   const email = renderEnrollmentEmail({
     kind: row.type === "STUDENT_WELCOME" ? "WELCOME" : "REMOVED",
     firstName: row.recipientFirstName,

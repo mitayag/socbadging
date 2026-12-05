@@ -49,20 +49,18 @@ export default async function StudentsPage({
   if (actor.role === "STUDENT") redirect("/student");
   const classId = (await params).classId;
   const query = await searchParams;
-  const status = query.status === "ACTIVE" || query.status === "REMOVED" ? query.status : undefined;
   const sort = parseSort(query.sort);
   const pageSize = parsePageSize(query.pageSize);
   const page = Math.max(1, Number(query.page) || 1);
   const [item, roster] = await Promise.all([
     getClassWorkspace(actor, classId),
-    listRoster(actor, classId, query.q ?? "", status, page, { pageSize, sort }),
+    listRoster(actor, classId, query.q ?? "", "ACTIVE", page, { pageSize, sort }),
   ]);
   const canManage = actor.role === "FACULTY";
-  const hasFilters = Boolean(query.q || status || query.sort || query.pageSize);
+  const hasFilters = Boolean(query.q || query.sort || query.pageSize);
   const actionQuery = Object.fromEntries(
     Object.entries({
       q: query.q ?? "",
-      status: status ?? "",
       sort,
       page: String(roster.page),
       pageSize: String(roster.pageSize),
@@ -100,7 +98,6 @@ export default async function StudentsPage({
   const pageHref = (nextPage: number) => {
     const next = new URLSearchParams();
     if (query.q) next.set("q", query.q);
-    if (status) next.set("status", status);
     next.set("sort", sort);
     next.set("pageSize", String(roster.pageSize));
     next.set("page", String(nextPage));
@@ -177,15 +174,9 @@ export default async function StudentsPage({
             name="q"
             placeholder="Search student number, name, or email"
           />
-          <select aria-label="Enrollment status" defaultValue={status ?? ""} name="status">
-            <option value="">All Enrollments</option>
-            <option value="ACTIVE">Active</option>
-            <option value="REMOVED">Removed</option>
-          </select>
           <select aria-label="Sort by" defaultValue={sort} name="sort">
             <option value="name">Name</option>
             <option value="studentNumber">Student Number</option>
-            <option value="status">Status</option>
           </select>
           <select aria-label="Rows per page" defaultValue={String(pageSize)} name="pageSize">
             {rosterPageSizes.map((size) => (
