@@ -1,0 +1,21 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "overflow": 0,
+  "sidebar": {
+    "display": "block",
+    "top": 0,
+    "bottom": 800,
+    "height": 800
+  },
+  "navAlign": "start",
+  "footer": {
+    "top": 733,
+    "bottom": 784
+  },
+  "linkHeights": [42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42],
+  "active": "Dashboard",
+  "mobileButton": false
+}

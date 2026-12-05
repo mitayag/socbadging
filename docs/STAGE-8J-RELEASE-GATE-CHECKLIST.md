@@ -45,3 +45,24 @@
 | Phase 2 — Final local gates | PASS — format, lint, typecheck, 957 unit, 268 integration, build, audit 0 |
 
 **Production classification: PRODUCTION ACCEPTED WITH ADVISORIES — v1.1.0 (5 December 2026).** The System Owner confirmed Security, DPO and IT approvals and the previously recorded owner decisions; production migration and deployment were authorized and completed. Acceptance does not waive the unresolved advisories below. Task 01 closes A12/A13/A14/D12 locally (`STAGE-8-TASK-01-FACULTY-AUTHORIZATION-CLOSURE.md`). Task 02 closes A15/C12 locally (`STAGE-8-TASK-02-FACULTY-SUSPENSION-EXPIRATION-CLOSURE.md`). Task 03 closes B11 locally (`STAGE-8-TASK-03-BACKUP-NOTIFICATION-CLOSURE.md`). Task 04 closes B12/B13/B14/B15 locally (`STAGE-8-TASK-04-BACKUP-AGENT-READINESS.md`). Task 05 closes B16/B17 locally (`STAGE-8-TASK-05-OFFSITE-LEGACY-RECOVERY-CLOSURE.md`). Task 06 closes D10/D11/D16 locally (`STAGE-8-TASK-06-PLAYWRIGHT-CLOSURE.md`). Accelerated Phase 1 completed the risk-based browser regression, container remediation, four-image rescan, and consolidated local validation (`STAGE-8-ACCELERATED-PHASE-01-REPORT.md`). Accelerated Phase 2 completed the isolated 22→39 migration rehearsal, credential-integrity checks, local gates, and the security/backup/privacy decision packages (`STAGE-8-ACCELERATED-PHASE-02-REPORT.md`). Production v1.1.0 deployed on `badging-server` from host commit `4dfe326` (runtime images built from `b73dfbd`), migrations **22 → 39**, with web, database, signer, worker and backup agent healthy. Data reconciliation and historical credential signature verification passed. Remaining advisories: 1 Critical / 16 High base-image findings (no new AMD64 findings), off-site backup destination not configured, automatic backup scheduling disabled pending approved off-site/retention/escrow, and deferred performance/accessibility coverage. See `docs/STAGE-8-V1.1.0-PRODUCTION-DEPLOYMENT-AND-ACCEPTANCE.md`.
+
+## v1.1.1 responsive sidebar hotfix (5 December 2026)
+
+| Item                                                    | Result                                                                                  |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Shared sidebar/navigation root cause                    | Grid `align-content: stretch` plus `flex: 1` stretched nav rows to 87–124px             |
+| Local responsive matrix                                 | PASS — 141/141 assertions across 1920→320px for Admin, Faculty and Student              |
+| Production responsive matrix                            | PASS — 32/32 assertions on the deployed Admin interface                                 |
+| Targeted unit tests / format / lint / typecheck / build | PASS                                                                                    |
+| GitHub CI                                               | PASS (`aca9b7b`)                                                                        |
+| Production deployment                                   | PASS — web-only image `v1.1.1-aca9b7b`; DB/signer/worker/backup agent untouched         |
+| Migrations                                              | 39 (unchanged; no schema change)                                                        |
+| Existing records / credentials                          | Preserved; four pre-existing credentials byte-for-byte unchanged and signature-verified |
+| Release                                                 | Tag `v1.1.1`; GitHub release published                                                  |
+
+**v1.1.1 classification: PRODUCTION ACCEPTED WITH ADVISORIES — v1.1.1.** The
+v1.1.0 advisories remain: off-site backup destination not configured, automatic
+backup scheduling disabled, and the accepted base-image findings. Authenticated
+production Faculty/Student screenshots remain pending institutional test-account
+credentials; Admin production screenshots and local role coverage are recorded in
+`docs/STAGE-8-V1.1.1-RESPONSIVE-SIDEBAR-HOTFIX.md`.

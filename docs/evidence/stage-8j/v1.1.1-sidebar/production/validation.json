@@ -1,0 +1,204 @@
+[
+  {
+    "name": "prod admin 1920 no-overflow",
+    "ok": true,
+    "detail": 0
+  },
+  {
+    "name": "prod admin 1920 sidebar-full-height",
+    "ok": true,
+    "detail": {
+      "display": "block",
+      "top": 0,
+      "bottom": 1080,
+      "height": 1080
+    }
+  },
+  {
+    "name": "prod admin 1920 nav-42px",
+    "ok": true,
+    "detail": [42, 42, 42, 42, 42]
+  },
+  {
+    "name": "prod admin 1920 footer-bottom",
+    "ok": true,
+    "detail": {
+      "top": 1013,
+      "bottom": 1064
+    }
+  },
+  {
+    "name": "prod admin 1920 active",
+    "ok": true,
+    "detail": "Dashboard"
+  },
+  {
+    "name": "prod admin 1440 no-overflow",
+    "ok": true,
+    "detail": 0
+  },
+  {
+    "name": "prod admin 1440 sidebar-full-height",
+    "ok": true,
+    "detail": {
+      "display": "block",
+      "top": 0,
+      "bottom": 900,
+      "height": 900
+    }
+  },
+  {
+    "name": "prod admin 1440 nav-42px",
+    "ok": true,
+    "detail": [42, 42, 42, 42, 42]
+  },
+  {
+    "name": "prod admin 1440 footer-bottom",
+    "ok": true,
+    "detail": {
+      "top": 833,
+      "bottom": 884
+    }
+  },
+  {
+    "name": "prod admin 1440 active",
+    "ok": true,
+    "detail": "Dashboard"
+  },
+  {
+    "name": "prod admin 1280 no-overflow",
+    "ok": true,
+    "detail": 0
+  },
+  {
+    "name": "prod admin 1280 sidebar-full-height",
+    "ok": true,
+    "detail": {
+      "display": "block",
+      "top": 0,
+      "bottom": 800,
+      "height": 800
+    }
+  },
+  {
+    "name": "prod admin 1280 nav-42px",
+    "ok": true,
+    "detail": [42, 42, 42, 42, 42]
+  },
+  {
+    "name": "prod admin 1280 footer-bottom",
+    "ok": true,
+    "detail": {
+      "top": 733,
+      "bottom": 784
+    }
+  },
+  {
+    "name": "prod admin 1280 active",
+    "ok": true,
+    "detail": "Dashboard"
+  },
+  {
+    "name": "prod admin 1024 no-overflow",
+    "ok": true,
+    "detail": 0
+  },
+  {
+    "name": "prod admin 1024 mobile-button",
+    "ok": true,
+    "detail": true
+  },
+  {
+    "name": "prod admin 1024 drawer-accessible",
+    "ok": true,
+    "detail": {
+      "role": "dialog",
+      "modal": "true"
+    }
+  },
+  {
+    "name": "prod admin 1024 drawer-42px",
+    "ok": true,
+    "detail": [42, 42, 42, 42, 42]
+  },
+  {
+    "name": "prod admin 768 no-overflow",
+    "ok": true,
+    "detail": 0
+  },
+  {
+    "name": "prod admin 768 mobile-button",
+    "ok": true,
+    "detail": true
+  },
+  {
+    "name": "prod admin 768 drawer-accessible",
+    "ok": true,
+    "detail": {
+      "role": "dialog",
+      "modal": "true"
+    }
+  },
+  {
+    "name": "prod admin 768 drawer-42px",
+    "ok": true,
+    "detail": [42, 42, 42, 42, 42]
+  },
+  {
+    "name": "prod admin 390 no-overflow",
+    "ok": true,
+    "detail": 0
+  },
+  {
+    "name": "prod admin 390 mobile-button",
+    "ok": true,
+    "detail": true
+  },
+  {
+    "name": "prod admin 390 drawer-accessible",
+    "ok": true,
+    "detail": {
+      "role": "dialog",
+      "modal": "true"
+    }
+  },
+  {
+    "name": "prod admin 390 drawer-42px",
+    "ok": true,
+    "detail": [42, 42, 42, 42, 42]
+  },
+  {
+    "name": "prod admin 320 no-overflow",
+    "ok": true,
+    "detail": 0
+  },
+  {
+    "name": "prod admin 320 mobile-button",
+    "ok": true,
+    "detail": true
+  },
+  {
+    "name": "prod admin 320 drawer-accessible",
+    "ok": true,
+    "detail": {
+      "role": "dialog",
+      "modal": "true"
+    }
+  },
+  {
+    "name": "prod admin 320 drawer-42px",
+    "ok": true,
+    "detail": [42, 42, 42, 42, 42]
+  },
+  {
+    "name": "prod admin long-page-sticky",
+    "ok": true,
+    "detail": {
+      "scrollY": 69,
+      "vh": 900,
+      "top": 0,
+      "height": 900,
+      "footerBottom": 884
+    }
+  }
+]

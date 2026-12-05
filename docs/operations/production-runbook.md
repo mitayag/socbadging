@@ -41,6 +41,11 @@ Production Compose reference:
 - Production launch set: `compose.production.yaml` +
   `/var/tmp/socbadging-stage6d/production-brevo.override.yaml` + the v1.1.0 image
   override + the production signing-key override.
+- v1.1.1 (5 December 2026): web-only responsive-shell hotfix. Image
+  `hau-soc-badging-web:v1.1.1-aca9b7b`, selected by including
+  `/etc/hau-soc/compose/v1.1.1-web.override.yaml` after the v1.1.0 image override.
+  Recreate only `web` (`up -d --no-deps --no-build web`); no migrations, no
+  database/signer/worker/backup-agent restart.
 
 ## Health semantics
 
