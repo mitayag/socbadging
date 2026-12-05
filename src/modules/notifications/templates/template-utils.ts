@@ -28,6 +28,21 @@ export function safePublicUrl(value: string | undefined): string | null {
   }
 }
 
+const directUrlFallbackLabel =
+  "If the button above does not open, copy the complete address below and paste it into your browser's address bar.";
+
+export function directUrlFallbackHtml(value: string): string {
+  const url = safePublicUrl(value);
+  if (!url) return "";
+  return `<div data-direct-url-fallback="true" style="margin:18px 0 0;padding:12px 14px;border:1px solid #d7e2ef;border-radius:10px;background:#f8fbff"><p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:#4a6382">${directUrlFallbackLabel}</p><p style="margin:0;font-size:12px;line-height:1.55;color:#173b67;word-break:break-all"><span style="font-family:Consolas,Monaco,monospace">${escapeHtml(url)}</span></p></div>`;
+}
+
+export function directUrlFallbackText(value: string): string {
+  const url = safePublicUrl(value);
+  if (!url) return "";
+  return `\n\n${directUrlFallbackLabel}\n${url}`;
+}
+
 export type EmailInlineAttachment = {
   filename: string;
   content: Buffer;

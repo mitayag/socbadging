@@ -1,9 +1,15 @@
 import { randomUUID } from "node:crypto";
 
+import { hash } from "argon2";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
+import { POST as login } from "@/app/api/auth/login/route";
 import type { Actor } from "@/modules/identity/types";
-import { requestStudentRecovery } from "@/modules/student/services/student-account-service";
+import {
+  activateStudentAccount,
+  requestStudentRecovery,
+  resetStudentPassword,
+} from "@/modules/student/services/student-account-service";
 import { sendStudentAccountEmail } from "@/modules/student/services/student-email-service";
 import {
   addStudent,
@@ -22,6 +28,7 @@ const apiUrl = process.env.MAILPIT_API_URL;
 const enabled = Boolean(smtpHost && apiUrl);
 const suffix = randomUUID().slice(0, 8);
 const userIds: string[] = [];
+const extraStudentIds: string[] = [];
 let faculty: Actor;
 let courseId = "";
 let classId = "";
@@ -64,6 +71,31 @@ async function messageText(id: string) {
 
 function linksIn(value: string): URL[] {
   return [...value.matchAll(/https?:\/\/[^\s"'<>]+/g)].map((match) => new URL(match[0]));
+}
+
+function tokenFrom(url: URL | undefined) {
+  if (!url) throw new Error("Expected authentication URL");
+  return decodeURIComponent(url.pathname.split("/").filter(Boolean).at(-1) ?? "");
+}
+
+function expectDirectFallback(text: { Text: string; HTML: string }, url: URL | undefined) {
+  expect(url).toBeDefined();
+  expect(text.Text).toContain(
+    "If the button above does not open, copy the complete address below and paste it into your browser's address bar.",
+  );
+  expect(text.Text).toContain(url!.toString());
+  expect(text.HTML).toContain('data-direct-url-fallback="true"');
+  expect(text.HTML).toContain(url!.toString());
+}
+
+async function loginStudent(email: string, password: string) {
+  return login(
+    new Request(`${canonical}/api/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: canonical },
+      body: JSON.stringify({ email, password, portal: "student" }),
+    }),
+  );
 }
 
 describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () => {
@@ -122,14 +154,18 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
   afterAll(async () => {
     if (previousAppUrl === undefined) delete process.env.APP_URL;
     else process.env.APP_URL = previousAppUrl;
-    await prisma.studentAccount.deleteMany({ where: { studentId } });
-    await prisma.studentToken.deleteMany({ where: { studentId } });
+    const studentIds = [studentId, ...extraStudentIds];
+    await prisma.session.deleteMany({ where: { userId: { in: userIds } } });
+    await prisma.studentAccount.deleteMany({ where: { studentId: { in: studentIds } } });
+    await prisma.studentToken.deleteMany({ where: { studentId: { in: studentIds } } });
     await prisma.enrollmentNotification.deleteMany({ where: { classId } });
-    await prisma.auditLog.deleteMany({ where: { actorUserId: { in: userIds } } });
+    await prisma.auditLog.deleteMany({
+      where: { OR: [{ actorUserId: { in: userIds } }, { entityId: { in: studentIds } }] },
+    });
     await prisma.classStudent.deleteMany({ where: { classId } });
     await prisma.class.deleteMany({ where: { id: classId } });
     await prisma.course.deleteMany({ where: { id: courseId } });
-    await prisma.student.deleteMany({ where: { id: studentId } });
+    await prisma.student.deleteMany({ where: { id: { in: studentIds } } });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
   });
 
@@ -149,6 +185,7 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
     const links = linksIn(`${text.Text}\n${text.HTML}`);
     const activation = links.find((url) => url.pathname.startsWith("/student/activate/"));
     expect(activation?.origin).toBe(canonical);
+    expectDirectFallback(text, activation);
     expect(`${text.Text}${text.HTML}`).not.toContain("localhost");
     const notification = await prisma.enrollmentNotification.findFirstOrThrow({
       where: { classId, studentId, type: "STUDENT_WELCOME" },
@@ -179,6 +216,7 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
       url.pathname.startsWith("/student/activate/"),
     );
     expect(activation?.origin).toBe(canonical);
+    expectDirectFallback(text, activation);
     expect(`${text.Text}${text.HTML}`).not.toContain("localhost");
   });
 
@@ -215,7 +253,7 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
         name: "Mailpit Student",
         email: studentEmail,
         normalizedEmail: studentEmail,
-        passwordHash: "synthetic-password-hash",
+        passwordHash: await hash("Old-Student-Password!2026", { type: 2 }),
         role: "STUDENT",
         status: "ACTIVE",
       },
@@ -248,6 +286,54 @@ describe.skipIf(!enabled)("v1.1.2 enrollment notification Mailpit delivery", () 
     const links = linksIn(`${text.Text}\n${text.HTML}`);
     const recoveryLink = links.find((url) => url.pathname.startsWith("/student/recover/"));
     expect(recoveryLink?.origin).toBe(canonical);
+    expectDirectFallback(text, recoveryLink);
     expect(`${text.Text}${text.HTML}`).not.toContain("localhost");
+
+    expect((await loginStudent(studentEmail, "Old-Student-Password!2026")).status).toBe(200);
+    const newPassword = "New-Student-Password!2026";
+    await resetStudentPassword(tokenFrom(recoveryLink), newPassword);
+    await expect(
+      resetStudentPassword(tokenFrom(recoveryLink), "Reuse-Password!2026"),
+    ).rejects.toThrow(/invalid or expired/i);
+    expect((await loginStudent(studentEmail, "Old-Student-Password!2026")).status).toBe(401);
+    expect((await loginStudent(studentEmail, newPassword)).status).toBe(200);
+    const audit = await prisma.auditLog.findFirstOrThrow({
+      where: { action: "student.password_reset", entityId: studentId },
+    });
+    expect(JSON.stringify(audit.contextJson)).not.toContain(tokenFrom(recoveryLink));
+    expect(JSON.stringify(audit.contextJson)).not.toContain("https://");
+  });
+
+  it("completes student activation from the emailed direct URL and signs in", async () => {
+    const email = `v112-mailpit-activate-${suffix}@example.test`;
+    const activatedStudent = await addStudent(faculty, classId, {
+      studentNumber: `V112A-${suffix}`,
+      firstName: "Mailpit",
+      lastName: "Activation",
+      email,
+    });
+    extraStudentIds.push(activatedStudent.id);
+    const smtp = createSmtpTransport({
+      host: smtpHost!,
+      port: smtpPort,
+      secure: false,
+      from: "HAU SOC Badging <badges@example.test>",
+    });
+    await processEnrollmentNotifications(prisma, smtp, config);
+    const messages = await messagesFor(email);
+    expect(messages.length).toBeGreaterThan(0);
+    const text = await messageText(messages[0]!.ID);
+    const activation = linksIn(`${text.Text}\n${text.HTML}`).find((url) =>
+      url.pathname.startsWith("/student/activate/"),
+    );
+    expect(activation?.origin).toBe(canonical);
+    expectDirectFallback(text, activation);
+    const password = "Activated-Student-Password!2026";
+    const activated = await activateStudentAccount(tokenFrom(activation), password);
+    userIds.push(activated.userId);
+    await expect(activateStudentAccount(tokenFrom(activation), password)).rejects.toThrow(
+      /invalid|expired|used/i,
+    );
+    expect((await loginStudent(email, password)).status).toBe(200);
   });
 });

@@ -1,4 +1,11 @@
-import { emailShell, escapeHtml, formatDate, safePublicUrl } from "./template-utils";
+import {
+  directUrlFallbackHtml,
+  directUrlFallbackText,
+  emailShell,
+  escapeHtml,
+  formatDate,
+  safePublicUrl,
+} from "./template-utils";
 import type { RenderedEmail } from "./template-utils";
 
 export type EnrollmentEmailKind = "WELCOME" | "REMOVED";
@@ -50,7 +57,7 @@ export function renderEnrollmentEmail(input: {
     ? activationUrl
       ? `Activate your student account: ${activationUrl}\nThis link expires on ${formatDate(
           input.activationExpiresAt ?? input.effectiveAt,
-        )} and can be used once.`
+        )} and can be used once.${directUrlFallbackText(activationUrl)}`
       : input.activationPending
         ? `An activation email was already sent for this account. Check your inbox for the latest link. If it expired or is unavailable, use the Student Portal recovery process or contact support: ${portalUrl}`
         : `Sign in to the Student Portal with your existing account: ${portalUrl}\nIf you cannot access it, use the Forgot Password recovery process on the student sign-in page or contact support.`
@@ -61,7 +68,7 @@ export function renderEnrollmentEmail(input: {
           formatDate(input.activationExpiresAt ?? input.effectiveAt),
         )}</strong> and can be used once.</p><p><a href="${escapeHtml(
           activationUrl,
-        )}">Activate student account</a></p>`
+        )}">Activate student account</a></p>${directUrlFallbackHtml(activationUrl)}`
       : input.activationPending
         ? `<p>An activation email was already sent for this account. Check your inbox for the latest link. If it expired or is unavailable, use the Student Portal recovery process or contact support.</p><p><a href="${escapeHtml(
             portalUrl,

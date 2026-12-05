@@ -3,9 +3,14 @@ import { randomUUID } from "node:crypto";
 import { hash } from "argon2";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { POST as login } from "@/app/api/auth/login/route";
 import { prisma } from "@/platform/db/prisma";
 
-import { requestStaffPasswordRecovery } from "./staff-password-recovery";
+import {
+  requestStaffPasswordRecovery,
+  resetStaffPassword,
+  StaffPasswordRecoveryError,
+} from "./staff-password-recovery";
 import { sendStaffPasswordResetEmail } from "./staff-password-recovery-email";
 
 const smtpHost = process.env.MAILPIT_SMTP_HOST;
@@ -62,6 +67,7 @@ describe.skipIf(!enabled)("staff password recovery Mailpit delivery", () => {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
+    await prisma.session.deleteMany({ where: { userId } });
     await prisma.passwordResetToken.deleteMany({ where: { userId } });
     await prisma.auditLog.deleteMany({ where: { entityId: userId } });
     await prisma.user.deleteMany({ where: { id: userId } });
@@ -92,6 +98,35 @@ describe.skipIf(!enabled)("staff password recovery Mailpit delivery", () => {
       .find((url) => url.pathname.startsWith("/recover/"));
     expect(link?.origin).toBe(canonical);
     expect(link?.pathname.startsWith("/recover/")).toBe(true);
+    expect(detail.Text).toContain(
+      "If the button above does not open, copy the complete address below and paste it into your browser's address bar.",
+    );
+    expect(detail.Text).toContain(link!.toString());
+    expect(detail.HTML).toContain('data-direct-url-fallback="true"');
+    expect(detail.HTML).toContain(link!.toString());
+
+    const token = decodeURIComponent(link!.pathname.split("/").filter(Boolean).at(-1) ?? "");
+    const newPassword = "Reset-Staff-Password!2026";
+    const loginAs = (password: string) =>
+      login(
+        new Request(`${canonical}/api/auth/login`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: canonical },
+          body: JSON.stringify({ email, password, portal: "staff" }),
+        }),
+      );
+    expect((await loginAs("Original-Staff-Password!2026")).status).toBe(200);
+    await expect(resetStaffPassword(token, newPassword)).resolves.toMatchObject({ userId });
+    await expect(resetStaffPassword(token, "Reuse-Staff-Password!2026")).rejects.toBeInstanceOf(
+      StaffPasswordRecoveryError,
+    );
+    expect((await loginAs("Original-Staff-Password!2026")).status).toBe(401);
+    expect((await loginAs(newPassword)).status).toBe(200);
+    const audit = await prisma.auditLog.findFirstOrThrow({
+      where: { action: "staff.password_reset", entityId: userId },
+    });
+    expect(JSON.stringify(audit.contextJson)).not.toContain(token);
+    expect(JSON.stringify(audit.contextJson)).not.toContain("https://");
   });
 
   it("does not send recovery email to unknown or administrator accounts", async () => {

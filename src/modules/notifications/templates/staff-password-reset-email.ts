@@ -1,4 +1,11 @@
-import { emailShell, escapeHtml, formatDate, safePublicUrl } from "./template-utils";
+import {
+  directUrlFallbackHtml,
+  directUrlFallbackText,
+  emailShell,
+  escapeHtml,
+  formatDate,
+  safePublicUrl,
+} from "./template-utils";
 import type { RenderedEmail } from "./template-utils";
 
 export function renderStaffPasswordResetEmail(input: {
@@ -24,7 +31,7 @@ export function renderStaffPasswordResetEmail(input: {
   const expiresAt = formatDate(input.expiresAt, input.timeZone);
   return {
     subject: "Reset your HAU SOC staff password",
-    text: `Hello ${input.firstName},\n\nA password reset was requested for your HAU SOC staff account. Use the secure link below to choose a new password. This link expires on ${expiresAt} and can be used once.\n\nReset password: ${link}\n\nIf you did not request this, you can ignore this email. Your current password remains unchanged.${supportText}\n\nSchool of Computing\nHoly Angel University`,
+    text: `Hello ${input.firstName},\n\nA password reset was requested for your HAU SOC staff account. Use the secure link below to choose a new password. This link expires on ${expiresAt} and can be used once.\n\nReset password: ${link}${directUrlFallbackText(link)}\n\nIf you did not request this, you can ignore this email. Your current password remains unchanged.${supportText}\n\nSchool of Computing\nHoly Angel University`,
     html: emailShell(
       `<h1 style="font-size:24px">Reset your staff password</h1><p>Hello ${escapeHtml(
         input.firstName,
@@ -32,7 +39,7 @@ export function renderStaffPasswordResetEmail(input: {
         expiresAt,
       )}</strong> and can be used once.</p><p><a href="${escapeHtml(
         link,
-      )}">Reset password</a></p>${supportHtml}<p>If you did not request this, you can ignore this email. Your current password remains unchanged.</p><p>School of Computing<br />Holy Angel University</p>`,
+      )}">Reset password</a></p>${directUrlFallbackHtml(link)}${supportHtml}<p>If you did not request this, you can ignore this email. Your current password remains unchanged.</p><p>School of Computing<br />Holy Angel University</p>`,
     ),
   };
 }

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 
+import { POST as login } from "@/app/api/auth/login/route";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 import { createSmtpTransport } from "@/modules/notifications/services/smtp-client";
@@ -8,7 +9,7 @@ import { createSmtpTransport } from "@/modules/notifications/services/smtp-clien
 import { expireFacultySuspensionForUser } from "./faculty-suspension-expiration-service";
 import { processFacultyNotifications } from "./faculty-notification-worker";
 import { queueFacultyNotification } from "./faculty-notification-queue";
-import { suspendFaculty } from "./faculty-lifecycle-service";
+import { activateFacultyAccount, suspendFaculty } from "./faculty-lifecycle-service";
 
 const smtpHost = process.env.MAILPIT_SMTP_HOST;
 const mailpitApiUrl = process.env.MAILPIT_API_URL;
@@ -220,9 +221,27 @@ describe.skipIf(!mailpitEnabled)("FR-S8-010 expiration Mailpit delivery", () => 
     const links = [...combined.matchAll(/https?:\/\/[^\s"'<>]+/g)].map(
       (match) => new URL(match[0]),
     );
-    expect(links.find((url) => url.pathname.startsWith("/faculty/activate/"))?.origin).toBe(
-      canonical,
-    );
+    const activation = links.find((url) => url.pathname.startsWith("/faculty/activate/"));
+    expect(activation?.origin).toBe(canonical);
     expect(links.find((url) => url.pathname === "/login")?.origin).toBe(canonical);
+    expect(detail.Text).toContain(
+      "If the button above does not open, copy the complete address below and paste it into your browser's address bar.",
+    );
+    expect(detail.Text).toContain(activation!.toString());
+    expect(detail.HTML).toContain('data-direct-url-fallback="true"');
+    expect(detail.HTML).toContain(activation!.toString());
+
+    const token = decodeURIComponent(activation!.pathname.split("/").filter(Boolean).at(-1) ?? "");
+    const password = "Activated-Faculty-Password!2026";
+    await activateFacultyAccount(token, password);
+    await expect(activateFacultyAccount(token, password)).rejects.toThrow(/invalid|expired|used/i);
+    const response = await login(
+      new Request(`${canonical}/api/auth/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: canonical },
+        body: JSON.stringify({ email: welcomeTarget.email, password, portal: "staff" }),
+      }),
+    );
+    expect(response.status).toBe(200);
   });
 });
