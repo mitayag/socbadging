@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -24,7 +25,9 @@ export function LoginForm({
           ? "Your faculty account is active. Sign in with your new password."
           : noticeValue === "student-password-reset"
             ? "Your password was reset. Sign in with your new password."
-            : "";
+            : noticeValue === "staff-password-reset"
+              ? "Your staff password was reset. Sign in with your new password."
+              : "";
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
@@ -74,6 +77,11 @@ export function LoginForm({
         Password
         <input name="password" type="password" autoComplete="current-password" required />
       </label>
+      {portal === "staff" ? (
+        <p className="auth-field-link">
+          <Link href="/recover">Forgot password?</Link>
+        </p>
+      ) : null}
       <button className="primary-button" disabled={submitting} type="submit">
         {submitting
           ? "Signing In…"

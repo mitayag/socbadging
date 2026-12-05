@@ -25,4 +25,14 @@ describe("LoginPage", () => {
     expect(container.querySelectorAll('[data-brand-line="institution"]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-brand-line="product"]')).toHaveLength(1);
   });
+
+  it("shows the staff Forgot Password link below the password field", () => {
+    render(<LoginPage />);
+
+    const password = screen.getByLabelText("Password");
+    const link = screen.getByRole("link", { name: "Forgot password?" });
+
+    expect(link).toHaveAttribute("href", "/recover");
+    expect(password.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

@@ -3715,6 +3715,16 @@ textarea:disabled {
   margin-top: 1.2rem !important;
   padding-top: 1rem;
 }
+.auth-field-link {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.35rem 0 0.85rem;
+  font-size: 0.86rem;
+}
+.auth-field-link a {
+  color: var(--accent);
+  font-weight: 600;
+}
 .auth-links,
 .auth-switch {
   display: flex;
