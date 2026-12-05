@@ -1,17 +1,25 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { AppShell } from "./app-shell";
 
+vi.mock("@/modules/faculty/services/faculty-support-service", () => ({
+  getFacultySupportAccess: vi.fn().mockResolvedValue({ canAccess: true }),
+}));
+
 describe("AppShell", () => {
-  it("renders accessible navigation and the signed-in role", () => {
+  it("renders accessible navigation and the signed-in role", async () => {
     render(
-      <AppShell
-        actor={{ id: "1", name: "System Administrator", email: "admin@hau.edu.ph", role: "ADMIN" }}
-      >
-        <h1>Dashboard</h1>
-      </AppShell>,
+      await AppShell({
+        actor: {
+          id: "1",
+          name: "System Administrator",
+          email: "admin@hau.edu.ph",
+          role: "ADMIN",
+        },
+        children: <h1>Dashboard</h1>,
+      }),
     );
 
     expect(screen.getAllByRole("navigation", { name: "Primary Navigation" })).toHaveLength(1);
@@ -33,9 +41,10 @@ describe("AppShell", () => {
   it("opens and closes the mobile navigation with accessible controls", async () => {
     const user = userEvent.setup();
     render(
-      <AppShell actor={{ id: "1", name: "Faculty", email: "faculty@hau.edu.ph", role: "FACULTY" }}>
-        <h1>Dashboard</h1>
-      </AppShell>,
+      await AppShell({
+        actor: { id: "1", name: "Faculty", email: "faculty@hau.edu.ph", role: "FACULTY" },
+        children: <h1>Dashboard</h1>,
+      }),
     );
 
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
