@@ -39,6 +39,9 @@ export function RosterRowActions({
   const editDialog = useRef<HTMLDialogElement>(null);
   const statusDialog = useRef<HTMLDialogElement>(null);
   const resendDialog = useRef<HTMLDialogElement>(null);
+  const editTrigger = useRef<HTMLButtonElement>(null);
+  const statusTrigger = useRef<HTMLButtonElement>(null);
+  const resendTrigger = useRef<HTMLButtonElement>(null);
   const [nextStatus, setNextStatus] = useState<"ACTIVE" | "REMOVED" | null>(null);
   const removing = nextStatus === "REMOVED";
   const currentRemoving = enrollmentStatus === "ACTIVE";
@@ -70,6 +73,7 @@ export function RosterRowActions({
         aria-label={`Edit ${title}`}
         className="icon-button"
         onClick={() => editDialog.current?.showModal()}
+        ref={editTrigger}
         title="Edit roster student"
         type="button"
       >
@@ -79,6 +83,7 @@ export function RosterRowActions({
         aria-label={`${actionLabel} ${title}`}
         className={`icon-button ${currentRemoving ? "danger" : ""}`}
         onClick={openStatus}
+        ref={statusTrigger}
         title={currentRemoving ? "Remove from class" : "Restore enrollment"}
         type="button"
       >
@@ -94,6 +99,7 @@ export function RosterRowActions({
           aria-label={`Resend welcome email to ${title}`}
           className="icon-button"
           onClick={() => resendDialog.current?.showModal()}
+          ref={resendTrigger}
           title="Resend welcome email"
           type="button"
         >
@@ -106,6 +112,7 @@ export function RosterRowActions({
           aria-labelledby={`resend-welcome-${student.id}`}
           className="faculty-dialog"
           onClick={(event) => closeOnBackdrop(event, () => resendDialog.current?.close())}
+          onClose={() => resendTrigger.current?.focus()}
           ref={resendDialog}
         >
           <form action={actions.resendWelcome} className="faculty-dialog-form">
@@ -158,6 +165,7 @@ export function RosterRowActions({
         aria-labelledby={`edit-roster-${student.id}`}
         className="faculty-dialog"
         onClick={(event) => closeOnBackdrop(event, () => editDialog.current?.close())}
+        onClose={() => editTrigger.current?.focus()}
         ref={editDialog}
       >
         <form action={actions.edit} className="faculty-dialog-form">
@@ -218,7 +226,10 @@ export function RosterRowActions({
         aria-labelledby={`status-roster-${student.id}`}
         className="faculty-dialog"
         onClick={(event) => closeOnBackdrop(event, closeStatus)}
-        onClose={() => setNextStatus(null)}
+        onClose={() => {
+          setNextStatus(null);
+          statusTrigger.current?.focus();
+        }}
         ref={statusDialog}
       >
         <form action={actions.status} className="faculty-dialog-form">

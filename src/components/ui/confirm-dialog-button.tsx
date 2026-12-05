@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type MouseEvent, type ReactNode } from "react";
+import { useId, useRef, type MouseEvent, type ReactNode } from "react";
 
 export type ConfirmDialogButtonProps = {
   triggerLabel: string;
@@ -22,6 +22,8 @@ export function ConfirmDialogButton({
   danger = true,
 }: ConfirmDialogButtonProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>) {
     if (event.target === event.currentTarget) dialog.current?.close();
@@ -37,7 +39,8 @@ export function ConfirmDialogButton({
         {triggerLabel}
       </button>
       <dialog
-        aria-labelledby="confirm-dialog-title"
+        aria-describedby={descriptionId}
+        aria-labelledby={titleId}
         className="faculty-dialog"
         onClick={closeOnBackdrop}
         ref={dialog}
@@ -46,7 +49,7 @@ export function ConfirmDialogButton({
           <div className="dialog-heading">
             <div>
               <span className="eyebrow">Confirm</span>
-              <h2 id="confirm-dialog-title">{title}</h2>
+              <h2 id={titleId}>{title}</h2>
             </div>
             <button
               aria-label="Close confirmation dialog"
@@ -60,7 +63,9 @@ export function ConfirmDialogButton({
           {Object.entries(fields).map(([name, value]) => (
             <input key={name} name={name} type="hidden" value={value} />
           ))}
-          <p className="muted">{description}</p>
+          <p className="muted" id={descriptionId}>
+            {description}
+          </p>
           <div className="dialog-actions">
             <button
               className="secondary-button"

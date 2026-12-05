@@ -401,23 +401,56 @@ select {
   border-color: #f0b8b3;
 }
 .faculty-dialog {
-  width: min(720px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(720px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
   padding: 0;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 16px;
   color: var(--text);
   background: white;
   box-shadow: 0 24px 64px rgba(15, 23, 42, 0.3);
 }
+.faculty-dialog:not([open]) {
+  display: none;
+}
+.faculty-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
 .faculty-dialog::backdrop {
   background: rgba(15, 23, 42, 0.45);
+  overscroll-behavior: contain;
 }
 .faculty-dialog-form {
   display: grid;
   gap: 18px;
   padding: 24px;
-  overflow: auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+}
+html:has(dialog[open]),
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .faculty-dialog-form {
+    padding: 18px;
+  }
+  .dialog-actions {
+    flex-direction: column;
+  }
+  .dialog-actions > button {
+    width: 100%;
+  }
 }
 .faculty-dialog .dialog-heading {
   display: flex;
