@@ -1,0 +1,9 @@
+Production deployment
+Project: hau_soc_badging_stage2
+Source commit: f4695b9
+Web: hau-soc-badging-web:v1.1.3-f4695b9 (linux/amd64)
+Worker: hau-soc-badging-worker:v1.1.3-f4695b9 (linux/amd64)
+Unchanged: db (mariadb:11.8), mailpit (v1.27), signer (v1.1.0-b73dfbd), migrate (v1.1.0-b73dfbd)
+Recreated: web, worker only
+Rollback retained: web/worker v1.1.2-00da534
+Migrations: 39 (unchanged)

@@ -1,0 +1,29 @@
+v1.1.3 targeted validation
+Date: 2026-12-05
+
+Unit (Vitest): 29 passed / 29
+  - canonical activation/recovery/portal URL generation
+  - production rejection of localhost/private/HTTP/credentials/paths
+  - spoofed Host and forwarded-host ignored
+  - development and build compatibility
+  - email template production URL rejection
+  - production compose APP_URL guard (web + worker)
+
+Integration (Vitest, MariaDB + Mailpit): 33 passed / 33
+  - student welcome email activation URL canonical
+  - welcome resend activation URL canonical after prior expiry
+  - faculty activation email URL canonical
+  - faculty portal URL canonical
+  - student recovery email URL canonical
+  - student portal URL canonical
+  - single-use, expired, and superseded activation token rejection
+  - existing faculty single-use activation
+
+Static checks:
+  - prettier --check: pass
+  - eslint: pass
+  - tsc --noEmit: pass
+  - next build: pass
+
+Runtime guard:
+  NODE_ENV=production APP_URL=http://localhost:3000 -> rejected before worker start

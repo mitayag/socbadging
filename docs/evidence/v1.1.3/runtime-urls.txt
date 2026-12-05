@@ -1,0 +1,10 @@
+Generated inside the deployed notification worker container with a diagnostic token:
+https://socbadging.hausoc.org/student/activate/diagnostic
+https://socbadging.hausoc.org/faculty/activate/diagnostic
+https://socbadging.hausoc.org/student/recover/diagnostic
+https://socbadging.hausoc.org/student/login
+https://socbadging.hausoc.org/login
+
+Web APP_URL: https://socbadging.hausoc.org
+Worker APP_URL: https://socbadging.hausoc.org
+No localhost output.
