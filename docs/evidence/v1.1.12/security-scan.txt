@@ -1,0 +1,7 @@
+Trivy image scan comparison (CRITICAL/HIGH)
+v1.1.11-db1452d (web):     Total: 17 (HIGH: 16, CRITICAL: 1)
+v1.1.12-b390a35 (web):     Total: 17 (HIGH: 16, CRITICAL: 1)
+v1.1.9-7e800cc (worker):   Total: 17 (HIGH: 16, CRITICAL: 1)
+v1.1.12-b390a35 (worker):  Total: 17 (HIGH: 16, CRITICAL: 1)
+Result: no new release-blocking vulnerability introduced.
+Pre-existing CRITICAL: CVE-2023-45853 (zlib1g, will_not_fix).

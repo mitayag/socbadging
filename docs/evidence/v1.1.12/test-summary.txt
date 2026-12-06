@@ -1,0 +1,38 @@
+TASK 09 targeted validation — v1.1.12 (b390a35)
+
+Unit/component tests
+- npm test: 142 files, 1004 tests passed.
+
+Integration tests (MariaDB + actual Mailpit)
+- src/modules/faculty/services/faculty-lifecycle.integration.test.ts: 5 tests passed.
+  Covers creation without an operator password, CONFIRMED_NEVER classification,
+  pre-activation login rejection (401), queued WELCOME notification, 48-hour
+  single-use activation token, activation, role/scope preservation and login with
+  the newly established password.
+- src/modules/faculty/services/faculty-suspension-expiration.mailpit.integration.test.ts:
+  2 tests passed against Mailpit at 127.0.0.1:11025 / 18025.
+  Covers actual Mailpit delivery of the welcome email, canonical
+  https://socbadging.hausoc.org activation origin, direct URL fallback,
+  absence of a temporary password, reuse/expiry rejection and post-activation login.
+- Targeted integration total: 7 tests passed.
+
+Playwright (desktop + mobile)
+- e2e/v1.1.12-faculty-creation.spec.ts: 2 passed (desktop + mobile).
+  Asserts the Temporary Password field is absent, the guidance text is visible,
+  desktop uses two form columns and mobile uses one without horizontal overflow,
+  creation succeeds without an operator password, the account is CONFIRMED_NEVER,
+  the welcome notification is PENDING, login is rejected before activation, and a
+  duplicate institutional email is prevented.
+- e2e/stage8-roles.spec.ts: 3 passed (delegated role assignment on faculty creation
+  without a temporary password).
+- Playwright total: 5 tests passed.
+
+Static/build gates
+- npm run format: passed.
+- npm run lint: passed (0 warnings).
+- npm run typecheck: passed.
+- npm run build: passed.
+
+Screenshots
+- docs/evidence/v1.1.12/faculty-create-desktop.png
+- docs/evidence/v1.1.12/faculty-create-mobile.png

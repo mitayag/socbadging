@@ -1,0 +1,20 @@
+Production pre/post deployment counts identical
+users=12
+students=48
+classes=4
+enrollments_active=44, enrollments_removed=4
+badge_definitions=16
+issuances=ACTIVE:5, REVOKED:1
+faculty_notifications=3
+enrollment_notifications=55
+audit_logs=524
+role_assignments=6
+permission_grants=2
+account_authorizations=0
+migrations=39
+issuance_ids_fingerprint=d9ece97c01de95790a2f526f932ad530dd083899fafa8f080fa1ed27a5cd6fc2
+signed_credentials_fingerprint=3097ee66532b265dd219ccc812bd097652d9ccbc658497a2bce254efbf08e0c4
+
+Fingerprint methods
+issuance_ids_fingerprint: SHA-256 of badge_issuances.id values sorted by id and joined with "|"
+signed_credentials_fingerprint: SHA-256 of the concatenation, in id order, of SHA-256(signed_credential_json)

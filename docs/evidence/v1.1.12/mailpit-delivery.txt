@@ -1,0 +1,12 @@
+actual_mailpit_delivery=passed
+mailpit_endpoint=127.0.0.1:11025 (SMTP) / 127.0.0.1:18025 (API)
+welcome_subject=HAU SOC Digital Badging System – Faculty Account Activation
+activation_origin=https://socbadging.hausoc.org
+direct_url_fallback=present
+temporary_password_in_email=absent
+pre_activation_login_status=401
+activation_single_use_reuse=rejected
+post_activation_login_status=200
+role_assignment_preserved=true
+account_on_creation=ACTIVE / CONFIRMED_NEVER / mustChangePassword=true
+placeholder_credential=random 32-byte value, plaintext discarded, argon2id hash
