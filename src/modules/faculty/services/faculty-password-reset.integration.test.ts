@@ -35,8 +35,13 @@ const workerConfig: DeliveryWorkerConfig = {
 
 type SentMail = { to: string; email: RenderedEmail };
 const sent: SentMail[] = [];
+let transientFailuresRemaining = 0;
 const smtp: SmtpTransport = {
   async send(input) {
+    if (transientFailuresRemaining > 0) {
+      transientFailuresRemaining -= 1;
+      throw Object.assign(new Error("temporary SMTP failure"), { code: "ETIMEDOUT" });
+    }
     sent.push(input);
     return { messageId: `task10-${sent.length}` };
   },
@@ -240,6 +245,49 @@ describe("automated faculty password reset delivery (MariaDB)", () => {
     expect(sent).toHaveLength(1);
     const latest = payloads.sort((a, b) => b.generation - a.generation)[0]!;
     expect(sent[0]!.email.text).toContain(latest.temporaryPassword);
+  });
+
+  it("retries a temporary SMTP failure without generating a new credential", async () => {
+    const targetId = await createTarget("retry");
+    const actor = {
+      id: adminId,
+      name: "Task 10 Administrator",
+      email: `${adminId}@example.test`,
+      role: "ADMIN" as const,
+    };
+    const result = await resetFacultyAccess(actor, targetId);
+    const before = await prisma.facultyNotification.findUniqueOrThrow({
+      where: { id: result.notificationId },
+    });
+    const payload = decryptSensitiveFacultyResetPayload(before.payloadEncrypted!);
+    const generation = (await prisma.user.findUniqueOrThrow({ where: { id: targetId } }))
+      .passwordResetGeneration;
+
+    transientFailuresRemaining = 1;
+    sent.length = 0;
+    await processFacultyNotifications(prisma, smtp, workerConfig);
+    expect(sent).toHaveLength(0);
+    const scheduled = await prisma.facultyNotification.findUniqueOrThrow({
+      where: { id: result.notificationId },
+    });
+    expect(scheduled.status).toBe("RETRY_SCHEDULED");
+    expect(scheduled.payloadEncrypted).toBe(before.payloadEncrypted);
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).passwordResetGeneration,
+    ).toBe(generation);
+
+    await processFacultyNotifications(prisma, smtp, workerConfig, new Date(Date.now() + 10_000));
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.email.text).toContain(payload.temporaryPassword);
+    const delivered = await prisma.facultyNotification.findUniqueOrThrow({
+      where: { id: result.notificationId },
+    });
+    expect(delivered.status).toBe("SENT");
+    expect(delivered.payloadEncrypted).toBeNull();
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: targetId } })).passwordResetGeneration,
+    ).toBe(generation);
+    transientFailuresRemaining = 0;
   });
 
   it("rejects suspended and non-activated accounts without changing them", async () => {
