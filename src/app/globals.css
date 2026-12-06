@@ -4064,3 +4064,274 @@ body {
   gap: 10px;
   font-weight: 400;
 }
+
+/* Shared form layout standards (v1.1.14) */
+.form-grid > .form-section,
+.form-grid > .delegation-fields,
+.form-grid > .permission-picker,
+.form-grid > .form-actions {
+  grid-column: 1 / -1;
+}
+
+.form-section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.form-grid > .form-section + .form-section,
+.form-grid > .form-section + .delegation-fields {
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.form-grid > .permission-picker {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.form-section-heading {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.form-section-heading h3,
+.form-section-heading h4 {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.form-section-heading h3 {
+  font-size: 1.08rem;
+}
+
+.form-section-heading h4 {
+  font-size: 0.98rem;
+}
+
+.form-section-heading .muted,
+.form-section-heading p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.form-section-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+  min-width: 0;
+}
+
+.form-section-grid .field {
+  margin: 0;
+  min-width: 0;
+}
+
+.form-section-grid .field.full {
+  grid-column: 1 / -1;
+}
+
+.form-note {
+  display: grid;
+  gap: 5px;
+  padding: 16px 18px;
+  border: 1px solid #bad6f2;
+  border-radius: var(--radius-control);
+  background: #f5f9ff;
+}
+
+.form-note strong {
+  color: var(--text);
+}
+
+.form-note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+
+.form-actions > .primary-button,
+.form-actions > .secondary-button,
+.form-actions > .danger-button {
+  width: auto;
+  min-width: 150px;
+  padding-inline: 22px;
+}
+
+.delegation-fields {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.delegation-subsection {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.role-template-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.role-template-card {
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: white;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.role-template-card:hover {
+  border-color: #a9bdd2;
+  background: #f8fbff;
+}
+
+.role-template-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.role-template-name > span,
+.role-permission-count {
+  overflow-wrap: anywhere;
+}
+
+.role-permission-count {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.permission-picker {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.permission-search.field {
+  margin: 0;
+}
+
+.permission-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+}
+
+.permission-group {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: white;
+}
+
+.permission-group legend {
+  padding: 0 6px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.permission-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+}
+
+.permission-group .check-field {
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.permission-group .check-field span {
+  overflow-wrap: anywhere;
+}
+
+.permission-filter-note {
+  font-size: 0.82rem;
+}
+
+.delegation-scope-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: end;
+  min-width: 0;
+}
+
+.delegation-scope-grid .field {
+  margin: 0;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .role-template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .permission-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .delegation-scope-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .role-template-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .permission-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .form-section-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-section-grid .field.full {
+    grid-column: auto;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions > .primary-button,
+  .form-actions > .secondary-button,
+  .form-actions > .danger-button {
+    width: 100%;
+  }
+}

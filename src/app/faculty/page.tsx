@@ -145,37 +145,55 @@ export default async function FacultyPage({
           <summary className="panel-summary">Create Faculty Account</summary>
           <form action={createFacultyAction} className="form-grid">
             <HiddenQuery params={params} />
-            <label className="field">
-              Full Name
-              <input maxLength={191} minLength={2} name="name" required />
-            </label>
-            <label className="field">
-              Email
-              <input name="email" required type="email" />
-            </label>
-            <label className="field">
-              Employee ID
-              <input maxLength={100} name="employeeId" />
-            </label>
-            <label className="field">
-              Department
-              <DepartmentSelect departments={departments} />
-            </label>
-            <label className="field">
-              Title
-              <input maxLength={191} name="title" />
-            </label>
+            <section className="form-section" aria-labelledby="faculty-information-heading">
+              <div className="form-section-heading">
+                <span className="eyebrow">Section A</span>
+                <h3 id="faculty-information-heading">Faculty information</h3>
+                <p className="muted">
+                  Enter the Faculty member&apos;s institutional identity and department assignment.
+                </p>
+              </div>
+              <div className="form-section-grid">
+                <label className="field">
+                  Full Name
+                  <input maxLength={191} minLength={2} name="name" required />
+                </label>
+                <label className="field">
+                  Institutional Email
+                  <input name="email" required type="email" />
+                </label>
+                <label className="field">
+                  Employee ID
+                  <input maxLength={100} name="employeeId" />
+                </label>
+                <label className="field">
+                  Department
+                  <DepartmentSelect departments={departments} />
+                </label>
+                <label className="field full">
+                  Title
+                  <input maxLength={191} name="title" />
+                </label>
+              </div>
+            </section>
             <FacultyDelegationFields
               classes={classes}
               courses={courses}
               departments={departments}
               roles={roles}
             />
-            <p className="form-guidance">
-              An activation email will automatically be sent to the faculty member. They will create
-              their personal password when activating their account.
-            </p>
-            <button className="primary-button form-submit">Create Faculty</button>
+            <section className="form-section" aria-labelledby="faculty-activation-heading">
+              <div className="form-note">
+                <strong id="faculty-activation-heading">Account activation</strong>
+                <p>
+                  An activation email will automatically be sent to the faculty member. They will
+                  create their personal password when activating their account.
+                </p>
+              </div>
+            </section>
+            <div className="form-actions">
+              <button className="primary-button">Create Faculty</button>
+            </div>
           </form>
         </details>
 

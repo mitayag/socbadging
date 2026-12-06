@@ -2,6 +2,22 @@
 
 All notable changes to the HAU SOC Badging System are recorded here.
 
+## [1.1.14] — 2026-12-07
+
+**Task 11 — System-wide form layout and space utilization.**
+
+### Changed
+
+- Faculty creation and delegation forms now use full-width sections with responsive role-template cards, grouped permission panels, a dedicated scope section, activation guidance and consistent action alignment.
+- Permission search now filters the visible list without dropping previously selected permissions from the form submission.
+- Roles & Permissions create, edit and assignment forms reuse the corrected shared permission layout and action alignment.
+- Added shared form-section, form-grid, permission-group, role-template and scope CSS standards with responsive desktop, tablet and mobile behavior.
+
+### Preserved
+
+- No database migration, business logic, authorization, issuance, notification or audit behavior changed.
+- Existing v1.1.11 dialog constraints and v1.1.13 automated password reset workflows remain intact.
+
 ## [1.1.13] — 2026-12-06
 
 **Task 10 — Automated Faculty password reset and email notification.**

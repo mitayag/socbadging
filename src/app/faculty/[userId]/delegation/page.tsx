@@ -128,7 +128,9 @@ export default async function FacultyDelegationPage({
               selectedRoleIds={roleIds}
               showDepartment
             />
-            <button className="primary-button form-submit">Save Delegation</button>
+            <div className="form-actions">
+              <button className="primary-button">Save Delegation</button>
+            </div>
           </form>
         </section>
         <Link className="secondary-button" href="/faculty">

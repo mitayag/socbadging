@@ -109,7 +109,9 @@ export default async function RolesPermissionsPage({
               <input maxLength={2000} name="description" />
             </label>
             <PermissionPicker catalogue={permissionCatalogue} />
-            <button className="primary-button form-submit">Create Role</button>
+            <div className="form-actions">
+              <button className="primary-button">Create Role</button>
+            </div>
           </form>
         </details>
 
@@ -190,9 +192,9 @@ export default async function RolesPermissionsPage({
                                   (permission) => permission.permission,
                                 )}
                               />
-                              <button className="secondary-button form-submit">
-                                Save Permissions
-                              </button>
+                              <div className="form-actions">
+                                <button className="secondary-button">Save Permissions</button>
+                              </div>
                             </form>
                           </details>
                         )}
@@ -281,7 +283,9 @@ export default async function RolesPermissionsPage({
                   ))}
               </select>
             </label>
-            <button className="primary-button form-submit">Assign Role</button>
+            <div className="form-actions">
+              <button className="primary-button">Assign Role</button>
+            </div>
           </form>
         </details>
 
