@@ -60,6 +60,7 @@ export type FacultySupportRow = {
   loginStatus: "CONFIRMED_NEVER" | "PREVIOUSLY_LOGGED_IN" | "UNKNOWN";
   createdAt: Date;
   activationExpiresAt: Date | null;
+  resetDeliveryStatus: "PENDING" | "PROCESSING" | "RETRY_SCHEDULED" | "SENT" | "FAILED" | null;
   actions: FacultySupportActionFlags;
 };
 
@@ -250,6 +251,12 @@ export async function listFacultySupportRecords(
         },
       },
       facultyRoleAssignments: { select: { role: { select: { name: true } } } },
+      facultyNotifications: {
+        where: { type: "PASSWORD_RESET" },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { status: true },
+      },
       ownedClasses: { select: { id: true, courseId: true } },
       facultyActivationTokens: {
         where: { usedAt: null, expiresAt: { gt: new Date() } },
@@ -295,6 +302,7 @@ export async function listFacultySupportRecords(
         loginStatus: row.loginStatus,
         createdAt: row.createdAt,
         activationExpiresAt: row.facultyActivationTokens[0]?.expiresAt ?? null,
+        resetDeliveryStatus: row.facultyNotifications[0]?.status ?? null,
         actions: {
           canResetPassword:
             access.admin || resetScopeMatchesResource(resetScope, { departmentId, courseIds }),

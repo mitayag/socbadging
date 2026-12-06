@@ -47,6 +47,60 @@ export async function updateOwnDisplayName(actor: Actor | null | undefined, raw:
   });
 }
 
+export async function completeRequiredStaffPasswordChange(
+  actor: Actor | null | undefined,
+  raw: unknown,
+) {
+  const authenticated = requireAuthenticated(actor);
+  if (authenticated.role === "STUDENT") {
+    throw new AuthorizationError("Staff account required");
+  }
+  if (!authenticated.mustChangePassword) {
+    throw new AuthorizationError("Password replacement is not required");
+  }
+  const input = passwordSchema.parse(raw);
+  const user = await prisma.user.findFirst({
+    where: { id: authenticated.id, status: "ACTIVE", deletedAt: null },
+    select: { id: true, passwordHash: true, temporaryPasswordExpiresAt: true },
+  });
+  if (!user) throw new AuthorizationError("Account is no longer active");
+  if (user.temporaryPasswordExpiresAt && user.temporaryPasswordExpiresAt <= new Date()) {
+    throw new AccountPasswordError("Temporary password has expired");
+  }
+  const matches = await verify(user.passwordHash, input.currentPassword).catch(() => false);
+  if (!matches) throw new AccountPasswordError();
+
+  const passwordHash = await hash(input.newPassword, { type: 2 });
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.user.updateMany({
+      where: {
+        id: authenticated.id,
+        status: "ACTIVE",
+        deletedAt: null,
+        mustChangePassword: true,
+      },
+      data: {
+        passwordHash,
+        mustChangePassword: false,
+        temporaryPasswordExpiresAt: null,
+        sessionVersion: { increment: 1 },
+      },
+    });
+    if (updated.count !== 1) throw new AuthorizationError("Account state changed");
+    await tx.session.deleteMany({ where: { userId: authenticated.id } });
+    await tx.passwordResetToken.deleteMany({ where: { userId: authenticated.id } });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: authenticated.id,
+        action: "account.required_password_changed",
+        entityType: "User",
+        entityId: authenticated.id,
+      },
+    });
+    return { changed: true };
+  });
+}
+
 export async function changeOwnPassword(actor: Actor | null | undefined, raw: unknown) {
   const authenticated = requireAuthenticated(actor);
   const input = passwordSchema.parse(raw);

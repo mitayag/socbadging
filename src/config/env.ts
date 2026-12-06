@@ -278,6 +278,30 @@ export function isExternalRecipientAllowed(config: EmailDeliveryConfig, email: s
   return isRecipientAllowedByPolicy(config.policy, email, config.allowlist);
 }
 
+export function loadFacultyResetNotificationKey(
+  environment: Record<string, string | undefined>,
+): Buffer {
+  const value = z
+    .object({
+      FACULTY_RESET_NOTIFICATION_KEY: optionalText,
+      NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    })
+    .parse(environment);
+  if (!value.FACULTY_RESET_NOTIFICATION_KEY) {
+    throw new Error("FACULTY_RESET_NOTIFICATION_KEY is required for secure password reset email");
+  }
+  let decoded: Buffer;
+  try {
+    decoded = Buffer.from(value.FACULTY_RESET_NOTIFICATION_KEY, "base64");
+  } catch {
+    throw new Error("FACULTY_RESET_NOTIFICATION_KEY must be base64-encoded");
+  }
+  if (decoded.length !== 32) {
+    throw new Error("FACULTY_RESET_NOTIFICATION_KEY must decode to exactly 32 bytes");
+  }
+  return decoded;
+}
+
 export function loadBrevoWebhookConfig(environment: Record<string, string | undefined>) {
   const value = z
     .object({

@@ -9,6 +9,7 @@ type AuthenticationUser = Actor & {
   passwordHash: string;
   status: AccountStatus;
   mustChangePassword: boolean;
+  temporaryPasswordExpiresAt: Date | null;
 };
 
 export type AuthenticationRepository = {
@@ -29,7 +30,13 @@ export async function authenticateWithPassword(
   const passwordMatches = await verify(user?.passwordHash ?? DUMMY_HASH, password).catch(
     () => false,
   );
-  const permitted = Boolean(user && passwordMatches && user.status === "ACTIVE");
+  const temporaryPasswordActive =
+    !user?.mustChangePassword ||
+    !user.temporaryPasswordExpiresAt ||
+    user.temporaryPasswordExpiresAt > new Date();
+  const permitted = Boolean(
+    user && passwordMatches && user.status === "ACTIVE" && temporaryPasswordActive,
+  );
 
   await repository.recordLoginAttempt(normalizedEmail, permitted);
   if (!user || !permitted) return null;

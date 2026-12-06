@@ -168,6 +168,8 @@ async function main() {
       `BACKUP_AGENT_TOKEN=${backupToken}`,
       "-e",
       "BACKUP_AGENT_HEALTH_TIMEOUT_MS=5000",
+      "-e",
+      `FACULTY_RESET_NOTIFICATION_KEY=${process.env.FACULTY_RESET_NOTIFICATION_KEY ?? ""}`,
       "hau-phase8-e2e-app",
       "./node_modules/.bin/next",
       "dev",

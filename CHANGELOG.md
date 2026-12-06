@@ -2,6 +2,29 @@
 
 All notable changes to the HAU SOC Badging System are recorded here.
 
+## [1.1.13] — 2026-12-06
+
+**Task 10 — Automated Faculty password reset and email notification.**
+
+### Added
+
+- Server-generated 24-character temporary Faculty passwords using cryptographically secure randomness and Argon2id hashing.
+- Branded Faculty password-reset email with registered username, temporary password, Philippine-time expiry, secure replacement button, direct URL fallback, HTML and text versions, and HAU SOC logo.
+- Encrypted durable reset-notification payloads using AES-256-GCM.
+- Temporary-password expiration, reset-generation supersession checks, forced staff password replacement, and protected page/API enforcement.
+- Additive migration `20261206130000_stage8j_task10_faculty_password_reset` (39 → 40).
+
+### Changed
+
+- Administrator Faculty Management and delegated Faculty Support Reset Access dialogs no longer accept or display operator-entered temporary passwords.
+- Automated resets revoke existing sessions, invalidate prior reset tokens, and require a permanent password replacement before normal access.
+- Worker delivery revalidates reset generation, account state, token validity, and expiry before sending; superseded or expired credentials are never delivered.
+
+### Security
+
+- Temporary passwords and reset tokens are excluded from operator responses, API responses, application logs, audit logs, and ordinary notification metadata.
+- Public Staff Forgot Password remains link-only and unchanged. Student recovery and Task 09 activation-only Faculty creation remain intact.
+
 ## [1.0.0] — 2026-11-28
 
 **Stage 7 Release 1 — first operational institutional release.**

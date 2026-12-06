@@ -123,7 +123,12 @@ export async function resetStaffPassword(rawToken: string, rawPassword: string) 
     const passwordHash = await hash(password, { type: 2 });
     await tx.user.update({
       where: { id: row.userId },
-      data: { passwordHash, mustChangePassword: false, sessionVersion: { increment: 1 } },
+      data: {
+        passwordHash,
+        mustChangePassword: false,
+        temporaryPasswordExpiresAt: null,
+        sessionVersion: { increment: 1 },
+      },
     });
     const sessions = await tx.session.deleteMany({ where: { userId: row.userId } });
     await tx.passwordResetToken.updateMany({

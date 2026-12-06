@@ -51,6 +51,7 @@ export function LoginForm({
     const redirectTo =
       result?.redirectTo === "/student" ||
       result?.redirectTo === "/student/change-password" ||
+      result?.redirectTo === "/change-password" ||
       result?.redirectTo === "/dashboard"
         ? result.redirectTo
         : "/dashboard";

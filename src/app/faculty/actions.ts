@@ -142,7 +142,7 @@ export async function resetFacultyAction(form: FormData) {
   const actor = await admin();
   const userId = String(form.get("userId") ?? "");
   try {
-    await resetFacultyAccess(actor, userId, String(form.get("temporaryPassword") ?? ""));
+    await resetFacultyAccess(actor, userId);
   } catch (error) {
     fail(form, error, { reset: userId });
   }

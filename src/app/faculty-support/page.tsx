@@ -31,7 +31,7 @@ const statusLabels: Record<"ACTIVE" | "INACTIVE" | "SUSPENDED", string> = {
 
 const noticeMessages: Record<string, string> = {
   "password-reset":
-    "Faculty password reset. Existing sessions were revoked and the action was audited.",
+    "Faculty password reset. A secure temporary password was generated and the password-reset email was queued for the registered institutional email. Existing sessions were revoked and the action was audited.",
   "activation-resent": "Faculty activation instructions queued for delivery.",
   suspended: "Faculty account suspended.",
   reactivated: "Faculty account reactivated.",
@@ -145,6 +145,18 @@ export default async function FacultySupportPage({
                   ) : (
                     <span className="muted">Standard Faculty</span>
                   )
+                ) : (
+                  <span className="muted">—</span>
+                ),
+            },
+            {
+              key: "resetDelivery",
+              header: "Reset Delivery",
+              render: (item) =>
+                item.resetDeliveryStatus ? (
+                  <span className={`status ${item.resetDeliveryStatus.toLowerCase()}`}>
+                    {item.resetDeliveryStatus.replaceAll("_", " ")}
+                  </span>
                 ) : (
                   <span className="muted">—</span>
                 ),

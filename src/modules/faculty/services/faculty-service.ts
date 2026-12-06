@@ -10,6 +10,7 @@ import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 import { validateDepartmentAssignment } from "@/modules/departments/services/department-service";
 import { applyDelegation } from "@/modules/faculty/services/faculty-delegation-service";
+import { resetFacultyPasswordAndQueueEmail } from "@/modules/faculty/services/faculty-password-reset-service";
 import { queueFacultyNotification } from "@/modules/faculty/services/faculty-notification-service";
 
 const profileFields = {
@@ -302,26 +303,9 @@ export async function setFacultyStatus(actor: Actor, userId: string, status: Fac
   });
 }
 
-export async function resetFacultyAccess(actor: Actor, userId: string, password: string) {
-  requireRole(actor, "ADMIN");
-  const temporaryPassword = z.string().min(14).max(200).parse(password);
-  const passwordHash = await hash(temporaryPassword, { type: 2 });
-  await prisma.$transaction(async (tx) => {
-    await tx.user.update({
-      where: { id: userId, role: "FACULTY", status: { not: "DELETED" } },
-      data: { passwordHash, sessionVersion: { increment: 1 } },
-    });
-    await tx.session.deleteMany({ where: { userId } });
-    await tx.passwordResetToken.deleteMany({ where: { userId } });
-    await tx.auditLog.create({
-      data: {
-        actorUserId: actor.id,
-        action: "faculty.access_reset",
-        entityType: "User",
-        entityId: userId,
-      },
-    });
-  });
+export async function resetFacultyAccess(actor: Actor, userId: string) {
+  const administrator = requireRole(actor, "ADMIN");
+  return resetFacultyPasswordAndQueueEmail(administrator, userId, "faculty.access_reset");
 }
 
 export type FacultyListStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED" | "DELETED";

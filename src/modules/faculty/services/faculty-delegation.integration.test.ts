@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { verify } from "argon2";
 
 import { hasPermission } from "@/modules/access/services/faculty-permission-service";
 import type { Actor } from "@/modules/identity/types";
@@ -91,6 +90,10 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await prisma.auditLog.deleteMany({ where: { actorUserId: { in: userIds } } });
+  await prisma.facultyNotification.deleteMany({
+    where: { OR: [{ userId: { in: userIds } }, { createdByUserId: { in: userIds } }] },
+  });
+  await prisma.passwordResetToken.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.session.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.facultyRoleAssignment.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.facultyPermissionGrant.deleteMany({ where: { userId: { in: userIds } } });
@@ -118,26 +121,24 @@ describe("Stage 8C1 delegation and delegated reset (MariaDB)", () => {
         expires: new Date(Date.now() + 60_000),
       },
     });
-    await resetFacultyAccessDelegated(support, target.id, "TemporaryPass!2026");
+    const result = await resetFacultyAccessDelegated(support, target.id);
     const user = await prisma.user.findUniqueOrThrow({ where: { id: target.id } });
-    expect(await verify(user.passwordHash, "TemporaryPass!2026")).toBe(true);
+    expect(user.mustChangePassword).toBe(true);
+    expect(user.temporaryPasswordExpiresAt?.getTime()).toBeGreaterThan(Date.now());
+    expect(user.passwordResetGeneration).toBeGreaterThan(0);
+    expect(result.notificationStatus).toBe("PENDING");
     expect(await prisma.session.count({ where: { userId: target.id } })).toBe(0);
     const audit = await prisma.auditLog.findFirst({
       where: { action: "faculty.access_reset_delegated", entityId: target.id },
     });
     expect(audit?.actorUserId).toBe(support.id);
+    expect(JSON.stringify(audit?.contextJson)).not.toContain("TemporaryPass");
   });
 
   it("denies out-of-scope, Administrator, and permissionless reset attempts", async () => {
-    await expect(
-      resetFacultyAccessDelegated(support, outsider.id, "TemporaryPass!2026"),
-    ).rejects.toThrow();
-    await expect(
-      resetFacultyAccessDelegated(support, admin.id, "TemporaryPass!2026"),
-    ).rejects.toThrow("Only faculty");
-    await expect(
-      resetFacultyAccessDelegated(target, support.id, "TemporaryPass!2026"),
-    ).rejects.toThrow();
+    await expect(resetFacultyAccessDelegated(support, outsider.id)).rejects.toThrow();
+    await expect(resetFacultyAccessDelegated(support, admin.id)).rejects.toThrow("Only faculty");
+    await expect(resetFacultyAccessDelegated(target, support.id)).rejects.toThrow();
   });
 
   it("returns effective delegation for the administrator preview", async () => {

@@ -45,7 +45,8 @@ const noticeMessages: Record<string, string> = {
   activated: "Faculty account activated.",
   deactivated: "Faculty account deactivated.",
   suspended: "Faculty account suspended.",
-  "access-reset": "Faculty access was reset successfully.",
+  "access-reset":
+    "Faculty access was reset. A secure temporary password was generated and the password-reset email was queued for the registered institutional email. Existing sessions were revoked.",
 };
 
 const returnKeys = ["q", "status", "sort", "page", "pageSize"] as const;
@@ -240,7 +241,7 @@ export default async function FacultyPage({
             },
             {
               key: "welcome",
-              header: "Welcome Notice",
+              header: "Latest Notice",
               render: (item) =>
                 item.facultyNotifications[0]
                   ? `${item.facultyNotifications[0].type} · ${item.facultyNotifications[0].status}`

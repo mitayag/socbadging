@@ -57,6 +57,63 @@ describe("public credential proxy", () => {
   });
 });
 
+describe("staff password replacement proxy", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  function staffSession(mustChangePassword: boolean) {
+    state.sessionFindUnique.mockResolvedValue({
+      expires: new Date(Date.now() + 60_000),
+      user: {
+        role: "FACULTY",
+        status: "ACTIVE",
+        deletedAt: null,
+        mustChangePassword,
+        studentAccount: null,
+      },
+    });
+  }
+
+  it("redirects staff with a temporary password away from protected pages", async () => {
+    staffSession(true);
+    const response = await proxy(
+      new NextRequest("http://localhost/faculty-support", {
+        headers: { cookie: "hau_session=session-token" },
+      }),
+    );
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost/change-password");
+  });
+
+  it("returns a no-store 403 for protected API calls before replacement", async () => {
+    staffSession(true);
+    const response = await proxy(
+      new NextRequest("http://localhost/api/issued/export", {
+        headers: { cookie: "hau_session=session-token" },
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it("allows staff without a pending replacement through", async () => {
+    staffSession(false);
+    const response = await proxy(
+      new NextRequest("http://localhost/dashboard", {
+        headers: { cookie: "hau_session=session-token" },
+      }),
+    );
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("allows the restricted password-change page without a session", async () => {
+    const response = await proxy(new NextRequest("http://localhost/change-password"));
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(state.sessionFindUnique).not.toHaveBeenCalled();
+  });
+});
+
 describe("student badge ownership proxy", () => {
   beforeEach(() => {
     vi.resetAllMocks();

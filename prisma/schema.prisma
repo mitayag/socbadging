@@ -134,6 +134,7 @@ enum FacultyNotificationType {
   SUSPENDED
   REACTIVATED
   EXPIRED
+  PASSWORD_RESET
 }
 
 enum FacultyNotificationStatus {
@@ -287,6 +288,8 @@ model User {
   status                               UserStatus                    @default(ACTIVE)
   sessionVersion                       Int                           @default(0) @map("session_version")
   mustChangePassword                   Boolean                       @default(false) @map("must_change_password")
+  temporaryPasswordExpiresAt           DateTime?                     @map("temporary_password_expires_at")
+  passwordResetGeneration              Int                           @default(0) @map("password_reset_generation")
   lastLoginAt                          DateTime?                     @map("last_login_at")
   firstLoginAt                         DateTime?                     @map("first_login_at")
   loginStatus                          FacultyLoginStatus            @default(UNKNOWN) @map("login_status")
@@ -1072,6 +1075,7 @@ model FacultyNotification {
   departmentName     String?                     @map("department_name") @db.VarChar(191)
   roleSummary        String?                     @map("role_summary") @db.Text
   payloadJson        Json?                       @map("payload_json")
+  payloadEncrypted   String?                     @map("payload_encrypted") @db.Text
   attemptCount       Int                         @default(0) @map("attempt_count")
   nextAttemptAt      DateTime                    @default(now()) @map("next_attempt_at")
   claimToken         String?                     @map("claim_token") @db.VarChar(191)

@@ -1,6 +1,5 @@
 import "server-only";
 
-import { hash } from "argon2";
 import { z } from "zod";
 
 import {
@@ -13,6 +12,8 @@ import { requireRole, requireStaff } from "@/modules/identity/policies/authoriza
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 import { consumeRateLimit } from "@/platform/security/shared-rate-limit";
+
+import { resetFacultyPasswordAndQueueEmail } from "./faculty-password-reset-service";
 
 export const delegationInputSchema = z.object({
   roleIds: z.array(z.string()).default([]),
@@ -218,13 +219,8 @@ export async function listFacultyAccessTargets(actor: Actor) {
   });
 }
 
-export async function resetFacultyAccessDelegated(
-  actor: Actor,
-  targetUserId: string,
-  password: string,
-) {
+export async function resetFacultyAccessDelegated(actor: Actor, targetUserId: string) {
   const staff = requireStaff(actor);
-  const temporaryPassword = z.string().min(14).max(200).parse(password);
   const target = await prisma.user.findUniqueOrThrow({
     where: { id: targetUserId },
     select: {
@@ -257,22 +253,5 @@ export async function resetFacultyAccessDelegated(
   if (!limit.allowed) {
     throw new Error("Too many password reset attempts. Try again later.");
   }
-  const passwordHash = await hash(temporaryPassword, { type: 2 });
-  return prisma.$transaction(async (tx) => {
-    await tx.user.update({
-      where: { id: targetUserId, role: "FACULTY", status: { not: "DELETED" } },
-      data: { passwordHash, sessionVersion: { increment: 1 } },
-    });
-    await tx.session.deleteMany({ where: { userId: targetUserId } });
-    await tx.passwordResetToken.deleteMany({ where: { userId: targetUserId } });
-    await tx.auditLog.create({
-      data: {
-        actorUserId: staff.id,
-        action: "faculty.access_reset_delegated",
-        entityType: "User",
-        entityId: targetUserId,
-      },
-    });
-    return { userId: targetUserId };
-  });
+  return resetFacultyPasswordAndQueueEmail(staff, targetUserId, "faculty.access_reset_delegated");
 }

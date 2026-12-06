@@ -204,6 +204,7 @@ services:
       - brevo_webhook_secret
       - brevo_smtp_password
       - backup_agent_token
+      - faculty_reset_notification_key
     networks:
       - internal
       - egress
@@ -277,6 +278,7 @@ services:
       - database_url
       - brevo_smtp_password
       - backup_agent_token
+      - faculty_reset_notification_key
     networks:
       - internal
       - egress
@@ -398,3 +400,5 @@ secrets:
     file: ${SECRETS_DIR:-/etc/hau-soc/secrets}/bootstrap_admin_password
   backup_agent_token:
     file: ${SECRETS_DIR:-/etc/hau-soc/secrets}/backup_agent_token
+  faculty_reset_notification_key:
+    file: ${SECRETS_DIR:-/etc/hau-soc/secrets}/faculty_reset_notification_key

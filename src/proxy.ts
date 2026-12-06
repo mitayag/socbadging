@@ -48,6 +48,56 @@ type StudentSessionUser = {
   studentAccount: { studentId: string } | null;
 };
 
+function isPublicStaffPath(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/recover" ||
+    pathname.startsWith("/recover/") ||
+    pathname === "/change-password" ||
+    pathname.startsWith("/faculty/activate/") ||
+    pathname.startsWith("/credentials/") ||
+    pathname.startsWith("/api/auth/") ||
+    pathname === "/api/health" ||
+    pathname.startsWith("/api/credentials/") ||
+    pathname.startsWith("/api/issuers/") ||
+    pathname.startsWith("/api/media/") ||
+    pathname.startsWith("/api/webhooks/") ||
+    pathname.startsWith("/images/")
+  );
+}
+
+function apiPasswordChangeRequired(): NextResponse {
+  return NextResponse.json(
+    { error: "Password replacement required" },
+    {
+      status: 403,
+      headers: {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    },
+  );
+}
+
+async function guardStaffPasswordReplacement(request: NextRequest): Promise<NextResponse | null> {
+  const pathname = request.nextUrl.pathname;
+  if (isPublicStaffPath(pathname)) return null;
+
+  let user: StudentSessionUser | null;
+  try {
+    user = await loadStudentSession(request);
+  } catch {
+    return null;
+  }
+  if (!user || !user.mustChangePassword) return null;
+  if (pathname.startsWith("/api/")) return apiPasswordChangeRequired();
+  if (user.role === "STUDENT") {
+    return NextResponse.redirect(new URL("/student/change-password", request.url));
+  }
+  return NextResponse.redirect(new URL("/change-password", request.url));
+}
+
 async function loadStudentSession(request: NextRequest): Promise<StudentSessionUser | null> {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -117,6 +167,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     return guardStudentPortal(request);
   }
 
+  const staffGuard = await guardStaffPasswordReplacement(request);
+  if (staffGuard) return staffGuard;
+
+  if (!request.nextUrl.pathname.startsWith("/credentials/")) return NextResponse.next();
   const publicId = request.nextUrl.pathname.split("/").at(-1) ?? "";
   const parsedPublicId = PublicCredentialIdSchema.safeParse(publicId);
   if (!parsedPublicId.success) return NextResponse.next();
@@ -126,4 +180,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/credentials/:path*", "/student/:path*"] };
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|images/).*)"],
+};

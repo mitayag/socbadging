@@ -250,20 +250,21 @@ export function FacultySupportRowActions({
           </div>
           <input name="userId" type="hidden" value={faculty.id} />
           <QueryFields query={query} />
-          <label className="field">
-            New Temporary Password
-            <input
-              autoComplete="new-password"
-              maxLength={200}
-              minLength={14}
-              name="temporaryPassword"
-              required
-              type="password"
-            />
-          </label>
+          <dl className="account-details">
+            <div>
+              <dt>Faculty name</dt>
+              <dd>{faculty.name}</dd>
+            </div>
+            <div>
+              <dt>Registered institutional email</dt>
+              <dd>{faculty.email}</dd>
+            </div>
+          </dl>
           <p className="muted">
-            The faculty member will be signed out of all devices. Share the temporary password
-            through a secure channel. This action is audited.
+            The system will generate a secure temporary password and send it to the faculty
+            member&apos;s registered institutional email address. Existing sessions will be
+            terminated, and the faculty member must replace the temporary password before accessing
+            the system. This action is audited.
           </p>
           <div className="dialog-actions">
             <button
@@ -273,7 +274,7 @@ export function FacultySupportRowActions({
             >
               Cancel
             </button>
-            <button className="primary-button">Reset Password</button>
+            <button className="primary-button">Reset Access and Send Email</button>
           </div>
         </form>
       </dialog>

@@ -17,3 +17,4 @@ if (!/(^|[_-])(test|integration)([_-]|$)/i.test(integrationDatabaseName)) {
 
 process.env.DATABASE_URL = testDatabaseUrl;
 process.env.APP_URL ??= "http://localhost:3000";
+process.env.FACULTY_RESET_NOTIFICATION_KEY ??= Buffer.alloc(32, 0x42).toString("base64");

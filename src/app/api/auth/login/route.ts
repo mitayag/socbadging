@@ -103,7 +103,9 @@ export async function POST(request: Request) {
         ? actor.mustChangePassword
           ? "/student/change-password"
           : "/student"
-        : "/dashboard",
+        : actor.mustChangePassword
+          ? "/change-password"
+          : "/dashboard",
   });
   response.headers.set("Cache-Control", "private, no-store");
   response.cookies.set(SESSION_COOKIE, token, {

@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { applicationUrlFor } from "@/config/app-url";
 
 export type FacultyNotificationKind =
-  "WELCOME" | "ACTIVATION_RESEND" | "SUSPENDED" | "REACTIVATED" | "EXPIRED";
+  "WELCOME" | "ACTIVATION_RESEND" | "SUSPENDED" | "REACTIVATED" | "EXPIRED" | "PASSWORD_RESET";
 
 export async function queueFacultyNotification(
   tx: Prisma.TransactionClient,

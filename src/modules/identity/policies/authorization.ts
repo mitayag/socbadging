@@ -17,6 +17,9 @@ export function requireAuthenticated(actor: Actor | null | undefined): Actor {
 export function requireRole(actor: Actor | null | undefined, allowed: Role | Role[]): Actor {
   const authenticated = requireAuthenticated(actor);
   const roles = Array.isArray(allowed) ? allowed : [allowed];
+  if (authenticated.mustChangePassword && !roles.includes("STUDENT")) {
+    throw new AuthorizationError("Password replacement required");
+  }
   if (!roles.includes(authenticated.role)) {
     const label = roles.length === 1 && roles[0] === "ADMIN" ? "Administrator" : "Authorized role";
     throw new AuthorizationError(`${label} access required`);

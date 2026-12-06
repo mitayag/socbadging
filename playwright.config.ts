@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+process.env.FACULTY_RESET_NOTIFICATION_KEY ??= Buffer.alloc(32, 0x42).toString("base64");
+
 const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3100";
 const testDatabaseUrl = process.env.E2E_DATABASE_URL ?? process.env.TEST_DATABASE_URL;
 

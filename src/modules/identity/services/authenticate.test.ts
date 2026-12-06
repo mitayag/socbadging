@@ -52,6 +52,51 @@ describe("authenticateWithPassword", () => {
     expect(repository.recordSuccessfulLogin).not.toHaveBeenCalled();
   });
 
+  it("rejects an expired temporary password even when the password is valid", async () => {
+    const passwordHash = await hash("A-strong-password-2026!");
+    const repository = {
+      findByNormalizedEmail: vi.fn().mockResolvedValue({
+        id: "user-1",
+        name: "Temporary Faculty",
+        email: "faculty@hau.edu.ph",
+        passwordHash,
+        role: "FACULTY" as const,
+        status: "ACTIVE" as const,
+        mustChangePassword: true,
+        temporaryPasswordExpiresAt: new Date(Date.now() - 1_000),
+      }),
+      recordSuccessfulLogin: vi.fn().mockResolvedValue(undefined),
+      recordLoginAttempt: vi.fn().mockResolvedValue(undefined),
+    };
+
+    await expect(
+      authenticateWithPassword(repository, "faculty@hau.edu.ph", "A-strong-password-2026!"),
+    ).resolves.toBeNull();
+    expect(repository.recordSuccessfulLogin).not.toHaveBeenCalled();
+  });
+
+  it("returns the mandatory-password-change flag for a valid temporary password", async () => {
+    const passwordHash = await hash("A-strong-password-2026!");
+    const repository = {
+      findByNormalizedEmail: vi.fn().mockResolvedValue({
+        id: "user-1",
+        name: "Temporary Faculty",
+        email: "faculty@hau.edu.ph",
+        passwordHash,
+        role: "FACULTY" as const,
+        status: "ACTIVE" as const,
+        mustChangePassword: true,
+        temporaryPasswordExpiresAt: new Date(Date.now() + 60_000),
+      }),
+      recordSuccessfulLogin: vi.fn().mockResolvedValue(undefined),
+      recordLoginAttempt: vi.fn().mockResolvedValue(undefined),
+    };
+
+    await expect(
+      authenticateWithPassword(repository, "faculty@hau.edu.ph", "A-strong-password-2026!"),
+    ).resolves.toMatchObject({ id: "user-1", mustChangePassword: true });
+  });
+
   it("rejects a deleted account even when the password is valid", async () => {
     const passwordHash = await hash("A-strong-password-2026!");
     const repository = {

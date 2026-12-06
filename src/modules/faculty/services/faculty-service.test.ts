@@ -94,9 +94,9 @@ describe("faculty service", () => {
       await expect(setFacultyStatus(faculty, "target-1", "INACTIVE")).rejects.toBeInstanceOf(
         AuthorizationError,
       );
-      await expect(
-        resetFacultyAccess(faculty, "target-1", "TemporaryPass!2026"),
-      ).rejects.toBeInstanceOf(AuthorizationError);
+      await expect(resetFacultyAccess(faculty, "target-1")).rejects.toBeInstanceOf(
+        AuthorizationError,
+      );
       await expect(deleteFaculty(faculty, "target-1")).rejects.toBeInstanceOf(AuthorizationError);
       expect(mocks.transaction).not.toHaveBeenCalled();
     });

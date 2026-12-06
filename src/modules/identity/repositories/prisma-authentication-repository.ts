@@ -15,6 +15,7 @@ export const prismaAuthenticationRepository: AuthenticationRepository = {
         role: true,
         status: true,
         mustChangePassword: true,
+        temporaryPasswordExpiresAt: true,
       },
     }),
   recordSuccessfulLogin: async (userId) => {

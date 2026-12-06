@@ -258,19 +258,18 @@ describe("Task 08 faculty support scope and actions", () => {
   });
 
   it("reuses delegated reset authorization and rejects out-of-scope or administrator targets", async () => {
-    await expect(
-      resetFacultyAccessDelegated(resetSupport, activeA.id, "TemporaryPass!2026"),
-    ).resolves.toMatchObject({ userId: activeA.id });
+    await expect(resetFacultyAccessDelegated(resetSupport, activeA.id)).resolves.toMatchObject({
+      userId: activeA.id,
+      notificationStatus: "PENDING",
+    });
     expect(
       await prisma.auditLog.count({
         where: { action: "faculty.access_reset_delegated", entityId: activeA.id },
       }),
     ).toBe(1);
+    await expect(resetFacultyAccessDelegated(resetSupport, targetB.id)).rejects.toBeTruthy();
     await expect(
-      resetFacultyAccessDelegated(resetSupport, targetB.id, "TemporaryPass!2026"),
-    ).rejects.toBeTruthy();
-    await expect(
-      resetFacultyAccessDelegated(resetSupport, administratorTarget.id, "TemporaryPass!2026"),
+      resetFacultyAccessDelegated(resetSupport, administratorTarget.id),
     ).rejects.toBeTruthy();
   });
 

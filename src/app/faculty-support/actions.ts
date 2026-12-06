@@ -43,11 +43,7 @@ export async function resetFacultyPasswordDelegatedAction(formData: FormData) {
   let error = "";
   try {
     if (userId === actor.id) throw new Error("You cannot reset your own access here.");
-    await resetFacultyAccessDelegated(
-      actor,
-      userId,
-      String(formData.get("temporaryPassword") ?? ""),
-    );
+    await resetFacultyAccessDelegated(actor, userId);
   } catch (cause) {
     error = message(cause, "Unable to reset the faculty password.");
   }

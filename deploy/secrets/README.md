@@ -9,18 +9,19 @@ install -d -m 700 /etc/hau-soc/secrets
 Each file must be owned by the deployment account (or UID `1001` for the signer key) with mode
 `0600`. The checkout only contains this documentation.
 
-| File                       | Contents                                                                         | Consumed by                |
-| -------------------------- | -------------------------------------------------------------------------------- | -------------------------- |
-| `database_url`             | `mysql://badging:<db-password>@db:3306/badging` (internal Compose hostname `db`) | web, worker, migrate, seed |
-| `db_password`              | MariaDB application-user password                                                | db                         |
-| `db_root_password`         | MariaDB root password                                                            | db                         |
-| `signer_token`             | Long random bearer token shared by web and signer                                | web, signer                |
-| `signing_key`              | Private signing key JSON: `{"privateKeyMultibase":"z..."}`                       | signer                     |
-| `brevo_smtp_password`      | Brevo SMTP password/API key                                                      | web, worker                |
-| `brevo_webhook_secret`     | Brevo webhook HMAC secret                                                        | web                        |
-| `bootstrap_admin_password` | One-time initial Administrator password                                          | seed                       |
-| `backup_agent_token`       | Long random bearer token shared by web, worker, and the host backup agent        | web, worker, systemd agent |
-| `backup_passphrase`        | Independent high-entropy passphrase for AES-256-GCM backup encryption            | systemd backup agent       |
+| File                             | Contents                                                                               | Consumed by                |
+| -------------------------------- | -------------------------------------------------------------------------------------- | -------------------------- |
+| `database_url`                   | `mysql://badging:<db-password>@db:3306/badging` (internal Compose hostname `db`)       | web, worker, migrate, seed |
+| `db_password`                    | MariaDB application-user password                                                      | db                         |
+| `db_root_password`               | MariaDB root password                                                                  | db                         |
+| `signer_token`                   | Long random bearer token shared by web and signer                                      | web, signer                |
+| `signing_key`                    | Private signing key JSON: `{"privateKeyMultibase":"z..."}`                             | signer                     |
+| `brevo_smtp_password`            | Brevo SMTP password/API key                                                            | web, worker                |
+| `brevo_webhook_secret`           | Brevo webhook HMAC secret                                                              | web                        |
+| `bootstrap_admin_password`       | One-time initial Administrator password                                                | seed                       |
+| `backup_agent_token`             | Long random bearer token shared by web, worker, and the host backup agent              | web, worker, systemd agent |
+| `backup_passphrase`              | Independent high-entropy passphrase for AES-256-GCM backup encryption                  | systemd backup agent       |
+| `faculty_reset_notification_key` | Base64-encoded 32-byte AES-256-GCM key for encrypted temporary-password reset payloads | web, worker                |
 
 Generate independent random values, for example:
 
@@ -32,6 +33,7 @@ openssl rand -base64 48 > /etc/hau-soc/secrets/brevo_webhook_secret
 openssl rand -base64 48 > /etc/hau-soc/secrets/bootstrap_admin_password
 openssl rand -base64 48 > /etc/hau-soc/secrets/backup_agent_token
 openssl rand -base64 64 > /etc/hau-soc/secrets/backup_passphrase
+openssl rand -base64 32 > /etc/hau-soc/secrets/faculty_reset_notification_key
 chmod 600 /etc/hau-soc/secrets/*
 ```
 
@@ -60,6 +62,11 @@ credential. Compose mounts it at `/run/secrets/backup_agent_token`; the entrypoi
 inside the web/worker processes. The systemd unit uses `LoadCredential` to expose it at
 `/run/credentials/hau-soc-backup-agent.service/backup_agent_token`. The token is never placed in `production.env`,
 `backup-agent.env`, frontend JavaScript, command output, or health responses.
+
+`faculty_reset_notification_key` protects temporary passwords and reset tokens while a faculty
+password-reset email is queued for delivery. It is mounted only into web and worker. Keep an
+independent recovery copy under the institution's key-escrow procedure; losing it prevents queued
+reset notifications from being delivered and requires a fresh authorized reset.
 
 `backup_passphrase` is used only by the host systemd agent and is mounted at
 `/run/credentials/hau-soc-backup-agent.service/backup_passphrase`. Keep an independently protected recovery copy according to the
