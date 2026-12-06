@@ -25,7 +25,10 @@ Playwright (desktop + mobile)
   duplicate institutional email is prevented.
 - e2e/stage8-roles.spec.ts: 3 passed (delegated role assignment on faculty creation
   without a temporary password).
-- Playwright total: 5 tests passed.
+- Regression coverage: e2e/password-reset.spec.ts (desktop + mobile) and
+  e2e/v1.1.4-staff-recovery.spec.ts = 6 passed (Student activation/reset and Staff
+  password recovery remain functional).
+- Playwright total: 11 tests passed.
 
 Static/build gates
 - npm run format: passed.
