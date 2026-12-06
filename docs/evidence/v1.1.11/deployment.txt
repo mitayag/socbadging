@@ -1,0 +1,10 @@
+Production deployment — v1.1.11
+Project: hau_soc_badging_stage2
+Source commit: db1452d
+Web: hau-soc-badging-web:v1.1.11-db1452d (linux/amd64)
+Worker: hau-soc-badging-worker:v1.1.9-7e800cc (unchanged)
+Unchanged: db, mailpit, signer, migrate
+Rollback: web v1.1.10-695d57e; worker v1.1.9-7e800cc
+Migrations: 39 (unchanged; no schema change)
+Override: /etc/hau-soc/compose/v1.1.11-images.override.yaml
+Deployment mode: web-only, --no-deps --no-build

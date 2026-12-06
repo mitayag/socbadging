@@ -1,0 +1,14 @@
+v1.1.11 validation summary
+
+Commit: db1452d
+Unit and component tests: 142 files, 1003 tests passed
+Targeted shared-dialog tests: 2 files, 4 tests passed
+Playwright dialog-layout suite: 18 passed (9 desktop, 9 mobile)
+Covered dialogs: faculty edit/reset/status/delete, faculty support details/reset/resend/suspend/reactivate, student edit/suspend/delete/password reset/direct and email confirmations, class edit/status, roster edit/remove/resend/details/password reset/bulk remove, shared confirmation, dialog focus/Escape/scroll lock/focus restoration
+Pre-fix reproduction: detected the original clipped-left defect on desktop
+Post-fix geometry: no horizontal form scroll, no descendant text outside content bounds, no viewport overflow at 1440x900, 1366x768, 390x844, and 320x568
+Formatting: passed
+ESLint: passed (0 warnings)
+TypeScript: passed
+Production build: passed
+GitHub Actions Quality: passed

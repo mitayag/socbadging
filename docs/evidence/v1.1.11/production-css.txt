@@ -1,0 +1,4 @@
+Production CSS asset: /_next/static/css/0bcefe9d817cf3a0.css
+.faculty-dialog contains: white-space:normal;text-align:left
+.faculty-dialog-form contains: grid-template-columns:minmax(0,1fr);min-width:0
+.faculty-dialog .dialog-heading>div contains: min-width:0
