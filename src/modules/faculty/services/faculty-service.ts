@@ -1,5 +1,7 @@
 import "server-only";
 
+import { randomBytes } from "node:crypto";
+
 import { Prisma } from "@prisma/client";
 import { hash } from "argon2";
 import { z } from "zod";
@@ -19,7 +21,6 @@ const profileFields = {
 const createSchema = z.object({
   name: z.string().trim().min(2).max(191),
   email: z.email().transform((value) => value.trim().toLowerCase()),
-  temporaryPassword: z.string().min(14).max(200),
   roleIds: z.array(z.string()).optional().default([]),
   permissions: z.array(z.string()).optional().default([]),
   delegationScope: z
@@ -164,7 +165,9 @@ export async function createFaculty(actor: Actor, raw: unknown) {
     }
   }
   const departmentId = await validateDepartmentAssignment(input.departmentId);
-  const passwordHash = await hash(input.temporaryPassword, { type: 2 });
+  // Faculty create their own password through activation. Store an inaccessible
+  // placeholder hash whose plaintext is discarded so login cannot succeed before activation.
+  const passwordHash = await hash(randomBytes(32).toString("base64url"), { type: 2 });
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
       data: {

@@ -109,13 +109,15 @@ export async function processFacultyNotifications(
             id: string;
             status: string;
             loginStatus: "CONFIRMED_NEVER" | "PREVIOUSLY_LOGGED_IN" | "UNKNOWN";
+            mustChangePassword: boolean;
           }>
-        >`SELECT id, status, login_status AS loginStatus FROM users WHERE id = ${row.userId} FOR UPDATE`;
+        >`SELECT id, status, login_status AS loginStatus, must_change_password AS mustChangePassword FROM users WHERE id = ${row.userId} FOR UPDATE`;
         if (!locked) return { kind: "fail" as const, code: "USER_NOT_FOUND" };
         if (locked.status !== "ACTIVE") return { kind: "none" as const };
         if (locked.loginStatus === "PREVIOUSLY_LOGGED_IN" || locked.loginStatus === "UNKNOWN") {
           return { kind: "none" as const };
         }
+        if (!locked.mustChangePassword) return { kind: "none" as const };
         if (row.type === "ACTIVATION_RESEND") {
           await tx.facultyActivationToken.updateMany({
             where: { userId: locked.id, usedAt: null },

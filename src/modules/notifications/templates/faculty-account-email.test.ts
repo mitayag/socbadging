@@ -10,6 +10,28 @@ const base = {
   portalUrl: "https://badges.example.edu/login",
 };
 
+describe("faculty welcome activation email", () => {
+  it("sends activation instructions without any temporary password", () => {
+    const email = renderFacultyAccountEmail({
+      ...base,
+      kind: "WELCOME",
+      activationUrl: "https://socbadging.hausoc.org/faculty/activate/sample-token",
+      activationExpiresAt: new Date("2026-12-08T02:00:00Z"),
+      timeZone: "Asia/Manila",
+    });
+    expect(email.subject).toBe("HAU SOC Digital Badging System – Faculty Account Activation");
+    expect(email.text).toContain("https://socbadging.hausoc.org/faculty/activate/sample-token");
+    expect(email.text).toContain("Activate Faculty Account");
+    expect(email.text).toContain("Registered login username: faculty@example.test");
+    expect(email.text).toContain("Department: School of Computing");
+    expect(email.text).toContain("Assigned roles: Faculty");
+    expect(email.text).toContain("Philippine time");
+    expect(email.text.toLowerCase()).not.toContain("temporary password");
+    expect(email.html).toContain('data-direct-url-fallback="true"');
+    expect(email.html).not.toContain("localhost");
+  });
+});
+
 describe("faculty account expiration email", () => {
   it("uses the approved restoration subject and safe body", () => {
     const email = renderFacultyAccountEmail({ ...base, kind: "EXPIRED" });

@@ -269,15 +269,15 @@ describe("FR-S8-010 faculty lifecycle", () => {
 });
 
 describe("FR-S8-010 faculty onboarding", () => {
-  it("creates welcome notification and 48-hour activation token through the worker", async () => {
+  it("creates a pending account without an operator password and activates it through a single-use link", async () => {
+    const assignedRole = await roleWith(["class.create"]);
     const created = await createFaculty(admin, {
       name: "S8J5A Onboarded Faculty",
       email: `s8j5a-onboarded-${suffix}@example.test`,
-      temporaryPassword: "Temporary-Pass!2026",
       departmentId: targetDeptId,
-      roleIds: [],
+      roleIds: [assignedRole.id],
       permissions: [],
-      delegationScope: "OWN",
+      delegationScope: "SCHOOL",
       delegationCourseId: "",
       delegationClassId: "",
       employeeId: `S8J5A-ONB-${suffix}`,
@@ -288,44 +288,76 @@ describe("FR-S8-010 faculty onboarding", () => {
     const user = await prisma.user.findUniqueOrThrow({ where: { id: created.id } });
     expect(user.loginStatus).toBe("CONFIRMED_NEVER");
     expect(user.mustChangePassword).toBe(true);
-    const queued = await prisma.facultyNotification.findFirstOrThrow({
-      where: { userId: created.id, type: "WELCOME" },
-    });
-    expect(queued.status).toBe("PENDING");
-    const sent: Array<{ to: string; text: string }> = [];
-    await processFacultyNotifications(
-      prisma,
-      {
-        send: async ({ to, email }) => {
-          sent.push({ to, text: email.text });
-          return { messageId: "faculty-welcome-1" };
+    expect(user.status).toBe("ACTIVE");
+    expect(await verify(user.passwordHash, "Temporary-Pass!2026")).toBe(false);
+
+    const rateLimitStartedAt = new Date(Date.now() - 1000);
+    const appUrl = process.env.APP_URL ?? "http://localhost:3000";
+    const attemptLogin = (password: string) =>
+      login(
+        new Request(`${appUrl}/api/auth/login`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: new URL(appUrl).origin },
+          body: JSON.stringify({ email: user.email, password, portal: "staff" }),
+        }),
+      );
+
+    try {
+      expect((await attemptLogin("Temporary-Pass!2026")).status).toBe(401);
+      expect((await attemptLogin("Any-Other-Password!2026")).status).toBe(401);
+
+      const queued = await prisma.facultyNotification.findFirstOrThrow({
+        where: { userId: created.id, type: "WELCOME" },
+      });
+      expect(queued.status).toBe("PENDING");
+      const sent: Array<{ to: string; text: string }> = [];
+      await processFacultyNotifications(
+        prisma,
+        {
+          send: async ({ to, email }) => {
+            sent.push({ to, text: email.text });
+            return { messageId: "faculty-welcome-1" };
+          },
         },
-      },
-      {
-        batchSize: 20,
-        claimLeaseSeconds: 120,
-        maxAttempts: 3,
-        retryBaseDelaySeconds: 60,
-        deliveryChannel: "mailpit",
-        recipientPolicy: "local",
-        externalEnabled: false,
-        controlledAcceptanceOnly: false,
-        allowlist: [],
-      },
-    );
-    const message = sent.find((item) => item.to === user.email);
-    expect(message?.text).toContain("S8J5A Dept " + suffix);
-    expect(message?.text).toContain("/faculty/activate/");
-    const token = await prisma.facultyActivationToken.findFirst({
-      where: { userId: created.id, usedAt: null },
-    });
-    expect(token).not.toBeNull();
-    expect(token?.expiresAt.getTime()).toBeGreaterThan(Date.now());
-    const raw = message?.text.match(/faculty\/activate\/([A-Za-z0-9_-]+)/)?.[1];
-    expect(raw).toBeTruthy();
-    await activateFacultyAccount(raw!, "Onboarded-Permanent!2026");
-    const activated = await prisma.user.findUniqueOrThrow({ where: { id: created.id } });
-    expect(activated.mustChangePassword).toBe(false);
-    expect(await verify(activated.passwordHash, "Onboarded-Permanent!2026")).toBe(true);
+        {
+          batchSize: 20,
+          claimLeaseSeconds: 120,
+          maxAttempts: 3,
+          retryBaseDelaySeconds: 60,
+          deliveryChannel: "mailpit",
+          recipientPolicy: "local",
+          externalEnabled: false,
+          controlledAcceptanceOnly: false,
+          allowlist: [],
+        },
+      );
+      const message = sent.find((item) => item.to === user.email);
+      expect(message?.text).toContain("S8J5A Dept " + suffix);
+      expect(message?.text.toLowerCase()).not.toContain("temporary password");
+      expect(message?.text).toContain("/faculty/activate/");
+      const token = await prisma.facultyActivationToken.findFirst({
+        where: { userId: created.id, usedAt: null },
+      });
+      expect(token).not.toBeNull();
+      expect(token?.expiresAt.getTime()).toBeGreaterThan(Date.now());
+      const raw = message?.text.match(/faculty\/activate\/([A-Za-z0-9_-]+)/)?.[1];
+      expect(raw).toBeTruthy();
+      await activateFacultyAccount(raw!, "Onboarded-Permanent!2026");
+      const activated = await prisma.user.findUniqueOrThrow({ where: { id: created.id } });
+      expect(activated.mustChangePassword).toBe(false);
+      expect(await verify(activated.passwordHash, "Onboarded-Permanent!2026")).toBe(true);
+      expect(
+        await prisma.facultyRoleAssignment.count({
+          where: { userId: created.id, roleId: assignedRole.id, scope: "SCHOOL" },
+        }),
+      ).toBe(1);
+      const response = await attemptLogin("Onboarded-Permanent!2026");
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ ok: true, role: "FACULTY" });
+    } finally {
+      await prisma.rateLimitBucket.deleteMany({
+        where: { policy: "login", createdAt: { gte: rateLimitStartedAt } },
+      });
+    }
   });
 });

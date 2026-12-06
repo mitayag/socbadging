@@ -114,7 +114,6 @@ test.describe.serial("Stage 8 roles and permissions", () => {
     await createPanel.getByLabel("Full Name").fill(`Stage 8 Created Faculty ${suffix}`);
     await createPanel.getByLabel("Email").fill(`stage8-created-${suffix}@example.test`);
     await createPanel.getByLabel("Employee ID").fill(`S8C1-EMP-${suffix}`);
-    await createPanel.getByLabel("Temporary Password").fill("TemporaryPass!2026");
     await createPanel.getByLabel(new RegExp(roleName)).check();
     await createPanel.getByLabel("Delegation Scope").selectOption("SCHOOL");
     await createPanel.getByRole("button", { name: "Create Faculty" }).click();

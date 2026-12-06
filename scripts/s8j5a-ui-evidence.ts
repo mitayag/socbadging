@@ -15,7 +15,6 @@ await create.locator("summary").click();
 await create.getByLabel("Full Name").fill("S8J5A UI Faculty");
 await create.getByLabel("Email").fill(email);
 await create.getByLabel("Employee ID").fill(`S8J5A-UI-${randomUUID().slice(0, 5)}`);
-await create.getByLabel("Temporary Password").fill("Temporary-Faculty!2026");
 await create.getByLabel("Delegation Scope").selectOption("OWN");
 await create.getByRole("button", { name: "Create Faculty" }).click();
 await page.getByText("Faculty account created successfully.").waitFor();

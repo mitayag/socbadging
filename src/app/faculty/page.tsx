@@ -157,17 +157,6 @@ export default async function FacultyPage({
               <input maxLength={100} name="employeeId" />
             </label>
             <label className="field">
-              Temporary Password
-              <input
-                autoComplete="new-password"
-                maxLength={200}
-                minLength={14}
-                name="temporaryPassword"
-                required
-                type="password"
-              />
-            </label>
-            <label className="field">
               Department
               <DepartmentSelect departments={departments} />
             </label>
@@ -181,6 +170,10 @@ export default async function FacultyPage({
               departments={departments}
               roles={roles}
             />
+            <p className="form-guidance">
+              An activation email will automatically be sent to the faculty member. They will create
+              their personal password when activating their account.
+            </p>
             <button className="primary-button form-submit">Create Faculty</button>
           </form>
         </details>

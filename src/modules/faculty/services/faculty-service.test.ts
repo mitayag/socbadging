@@ -56,7 +56,6 @@ const validInput = {
   departmentId: "",
   title: "Instructor",
   bio: "",
-  temporaryPassword: "TemporaryPass!2026",
 };
 
 describe("faculty service", () => {

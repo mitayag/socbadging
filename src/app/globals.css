@@ -123,6 +123,13 @@ select {
   padding: 0 22px;
   justify-self: start;
 }
+.form-guidance {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
 .filters {
   display: flex;
   gap: 10px;

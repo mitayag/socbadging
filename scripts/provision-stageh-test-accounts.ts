@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdir, open, stat } from "node:fs/promises";
 import { dirname, isAbsolute, resolve } from "node:path";
 
@@ -6,6 +6,7 @@ import { bootstrapAdministrator } from "../src/modules/identity/services/bootstr
 import type { Actor, Role } from "../src/modules/identity/types";
 import { createClass } from "../src/modules/classes/services/class-service";
 import { createFaculty } from "../src/modules/faculty/services/faculty-service";
+import { activateFacultyAccount } from "../src/modules/faculty/services/faculty-lifecycle-service";
 import { addStudent } from "../src/modules/rosters/services/roster-service";
 import { prisma } from "../src/platform/db/prisma";
 import {
@@ -143,11 +144,21 @@ async function main() {
   const facultyRow = await createFaculty(adminActor, {
     name: "STAGEH Test Faculty",
     email: FACULTY_EMAIL,
-    temporaryPassword: facultyPassword,
     employeeId: EMPLOYEE_ID,
     title: "STAGEH Temporary Test Account",
   });
   const facultyActor = actorFor({ ...facultyRow, role: "FACULTY" });
+
+  const activationToken = randomBytes(32).toString("base64url");
+  await prisma.facultyActivationToken.create({
+    data: {
+      userId: facultyRow.id,
+      tokenHash: createHash("sha256").update(activationToken).digest("hex"),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      createdByUserId: adminActor.id,
+    },
+  });
+  await activateFacultyAccount(activationToken, facultyPassword);
 
   const classRow = await createClass(facultyActor, {
     courseCode: CLASS_CODE,

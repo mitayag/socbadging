@@ -8,7 +8,7 @@ import { createSmtpTransport } from "@/modules/notifications/services/smtp-clien
 
 import { expireFacultySuspensionForUser } from "./faculty-suspension-expiration-service";
 import { processFacultyNotifications } from "./faculty-notification-worker";
-import { queueFacultyNotification } from "./faculty-notification-queue";
+import { createFaculty } from "./faculty-service";
 import { activateFacultyAccount, suspendFaculty } from "./faculty-lifecycle-service";
 
 const smtpHost = process.env.MAILPIT_SMTP_HOST;
@@ -21,7 +21,6 @@ const userIds: string[] = [];
 let departmentId = "";
 let admin: Actor;
 let target: Actor;
-let welcomeTarget: Actor;
 
 async function clearMailpit() {
   await fetch(new URL("/api/v1/messages", mailpitApiUrl), { method: "DELETE" });
@@ -92,29 +91,6 @@ describe.skipIf(!mailpitEnabled)("FR-S8-010 expiration Mailpit delivery", () => 
       email: `${targetId}@example.test`,
       role: "FACULTY",
     };
-    const welcomeTargetId = `s8j-mailpit-welcome-${suffix}`;
-    await prisma.user.create({
-      data: {
-        id: welcomeTargetId,
-        name: "S8J Mailpit Welcome",
-        email: `${welcomeTargetId}@example.test`,
-        normalizedEmail: `${welcomeTargetId}@example.test`,
-        passwordHash: "synthetic-password-hash",
-        role: "FACULTY",
-        status: "ACTIVE",
-        loginStatus: "CONFIRMED_NEVER",
-        facultyProfile: {
-          create: { departmentId, employeeId: `S8J-WELCOME-${suffix}` },
-        },
-      },
-    });
-    userIds.push(welcomeTargetId);
-    welcomeTarget = {
-      id: welcomeTargetId,
-      name: "S8J Mailpit Welcome",
-      email: `${welcomeTargetId}@example.test`,
-      role: "FACULTY",
-    };
     await clearMailpit();
   });
 
@@ -183,14 +159,26 @@ describe.skipIf(!mailpitEnabled)("FR-S8-010 expiration Mailpit delivery", () => 
   });
 
   it("delivers the faculty activation email with the canonical production URL", async () => {
-    await queueFacultyNotification(prisma, {
-      userId: welcomeTarget.id,
-      type: "WELCOME",
-      actorUserId: admin.id,
-      dedupeKey: `s8j-mailpit-welcome-${suffix}`,
-      departmentName: "S8J Mailpit Department",
-      roleSummary: "Faculty",
+    const welcomeCreated = await createFaculty(admin, {
+      name: "S8J Mailpit Welcome",
+      email: `s8j-mailpit-welcome-${suffix}@example.test`,
+      employeeId: `S8J-WELCOME-${suffix}`,
+      departmentId,
+      title: "Instructor",
+      bio: "",
+      roleIds: [],
+      permissions: [],
+      delegationScope: "OWN",
+      delegationCourseId: "",
+      delegationClassId: "",
     });
+    userIds.push(welcomeCreated.id);
+    const welcomeTarget = {
+      id: welcomeCreated.id,
+      name: welcomeCreated.name,
+      email: welcomeCreated.email,
+      role: "FACULTY" as const,
+    };
     const transport = createSmtpTransport({
       host: smtpHost!,
       port: Number(process.env.MAILPIT_SMTP_PORT ?? 1025),
@@ -218,6 +206,7 @@ describe.skipIf(!mailpitEnabled)("FR-S8-010 expiration Mailpit delivery", () => 
     const detail = (await detailResponse.json()) as { Text?: string; HTML?: string };
     const combined = `${detail.Text ?? ""}\n${detail.HTML ?? ""}`;
     expect(combined).not.toContain("localhost");
+    expect(combined.toLowerCase()).not.toContain("temporary password");
     const links = [...combined.matchAll(/https?:\/\/[^\s"'<>]+/g)].map(
       (match) => new URL(match[0]),
     );

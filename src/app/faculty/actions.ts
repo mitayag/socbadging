@@ -100,7 +100,6 @@ export async function createFacultyAction(form: FormData) {
     await createFaculty(actor, {
       ...fields(form),
       ...delegationFields(form),
-      temporaryPassword: String(form.get("temporaryPassword") ?? ""),
     });
   } catch (error) {
     fail(form, error, { create: "1" });
