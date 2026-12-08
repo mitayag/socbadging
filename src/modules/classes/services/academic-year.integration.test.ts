@@ -8,7 +8,7 @@ import { createClass, deleteClass, editClass } from "./class-service";
 
 const prefix = "hf02-integration-";
 
-type Fixture = { faculty: Actor };
+type Fixture = { faculty: Actor; courseId: string };
 
 let fixture: Fixture;
 
@@ -30,14 +30,25 @@ async function createFixture(): Promise<Fixture> {
       status: "ACTIVE",
     },
   });
+  const course = await prisma.course.create({
+    data: {
+      id: uniqueId("course"),
+      code: "2019",
+      normalizedCode: uniqueId("2019"),
+      title: "6IMAN",
+      status: "ACTIVE",
+    },
+  });
   return {
     faculty: { id: facultyId, name: "HF-02 Faculty", email: facultyEmail, role: "FACULTY" },
+    courseId: course.id,
   };
 }
 
 async function removeFixture() {
   await prisma.auditLog.deleteMany({ where: { actorUserId: fixture.faculty.id } });
   await prisma.class.deleteMany({ where: { ownerUserId: fixture.faculty.id } });
+  await prisma.course.deleteMany({ where: { id: fixture.courseId } });
   await prisma.user.deleteMany({ where: { id: fixture.faculty.id } });
 }
 
@@ -46,6 +57,7 @@ function classInput(
   overrides: Partial<{ title: string; term: string }> = {},
 ) {
   return {
+    courseId: fixture.courseId,
     courseCode: "2019",
     title: overrides.title ?? "6IMAN",
     section: "CS201",

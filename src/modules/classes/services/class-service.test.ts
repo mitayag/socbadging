@@ -36,6 +36,14 @@ describe("class service authorization", () => {
   });
 });
 
+describe("class service course association", () => {
+  it("requires a centralized course for every new class", async () => {
+    await expect(createClass(faculty, classInput("2026-2027"))).rejects.toThrow(
+      "Select an authorized course",
+    );
+  });
+});
+
 describe("class service academic year validation", () => {
   it.each(["2026-2028", "2027-2026", "2026", "26-27", "ABCD-EFGH", "", "2026/2027"])(
     "rejects server-side bypass with an invalid academic year %j",

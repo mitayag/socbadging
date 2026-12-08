@@ -189,27 +189,24 @@ export async function createClass(actor: Actor, raw: unknown) {
   const input = classSchema.parse(raw);
   assertAcademicPeriodInputShape(input, { forCreate: true });
   const requestedCourseId = input.courseId?.trim() ?? "";
-  const legacyCourseCode = input.courseCode?.trim() ?? "";
-  if (!requestedCourseId && legacyCourseCode.length < 2) {
-    throw new Error("Select a course from the catalog, or enter a course code for a legacy class.");
+  if (!requestedCourseId) {
+    throw new Error(
+      "Select an authorized course from the centralized catalog before creating a class.",
+    );
   }
   return prisma.$transaction(async (tx) => {
     const period = await resolveClassAcademicPeriod(tx, input, { forCreate: true });
     if (!period) throw new Error("Select an academic period for the new class.");
-    let courseId: string | null = null;
-    let courseCode = legacyCourseCode;
-    if (requestedCourseId) {
-      const course = await tx.course.findUnique({
-        where: { id: requestedCourseId },
-        select: { id: true, code: true, status: true },
-      });
-      if (!course) throw new Error("Select a course that exists in the centralized catalog.");
-      if (course.status !== "ACTIVE") {
-        throw new Error("Archived courses cannot be assigned to a new class.");
-      }
-      courseId = course.id;
-      courseCode = course.code;
+    const course = await tx.course.findUnique({
+      where: { id: requestedCourseId },
+      select: { id: true, code: true, status: true },
+    });
+    if (!course) throw new Error("Select a course that exists in the centralized catalog.");
+    if (course.status !== "ACTIVE") {
+      throw new Error("Archived courses cannot be assigned to a new class.");
     }
+    const courseId = course.id;
+    const courseCode = course.code;
     const item = await tx.class.create({
       data: {
         courseId,
@@ -261,27 +258,29 @@ export async function editClass(actor: Actor, classId: string, raw: unknown) {
     });
     let courseData: { courseId: string | null; courseCode: string } | null = null;
     let courseChanged = false;
-    if (courseIdProvided) {
-      if (requestedCourseId) {
-        const course = await tx.course.findUnique({
-          where: { id: requestedCourseId },
-          select: { id: true, code: true, status: true },
-        });
-        if (!course) throw new Error("Select a course that exists in the centralized catalog.");
-        if (course.status !== "ACTIVE" && course.id !== existing.courseId) {
-          throw new Error("Archived courses cannot be newly assigned to a class.");
-        }
-        courseData = { courseId: course.id, courseCode: course.code };
-        courseChanged = existing.courseId !== course.id;
-      } else {
-        courseData = {
-          courseId: null,
-          courseCode: legacyCourseCode || existing.courseCode,
-        };
-        courseChanged = existing.courseId !== null;
+    if (existing.courseId) {
+      if (courseIdProvided && requestedCourseId !== existing.courseId) {
+        throw new Error(
+          "A mapped class must keep its centralized course association. Contact an administrator for controlled correction.",
+        );
       }
-    } else if (legacyCourseCode) {
-      courseData = { courseId: existing.courseId, courseCode: legacyCourseCode };
+      courseData = { courseId: existing.courseId, courseCode: existing.courseCode };
+    } else if (requestedCourseId) {
+      const course = await tx.course.findUnique({
+        where: { id: requestedCourseId },
+        select: { id: true, code: true, status: true },
+      });
+      if (!course) throw new Error("Select a course that exists in the centralized catalog.");
+      if (course.status !== "ACTIVE") {
+        throw new Error("Archived courses cannot be newly assigned to a class.");
+      }
+      courseData = { courseId: course.id, courseCode: course.code };
+      courseChanged = true;
+    } else {
+      courseData = {
+        courseId: null,
+        courseCode: legacyCourseCode || existing.courseCode,
+      };
     }
     const item = await tx.class.update({
       where: { id: classId },

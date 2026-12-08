@@ -110,19 +110,18 @@ export default async function ClassesPage({
               <CourseCombobox
                 className="field full combobox-field"
                 courses={courseOptions}
-                helperText={
-                  courseOptions.length
-                    ? "Select the centralized course this class teaches so it can participate in badge proposals. If the course is missing, an administrator must add it to the Course Catalog first."
-                    : "No centralized courses exist yet. An administrator must add a course to the Course Catalog before this class can participate in badge proposals."
-                }
-                optional={courseOptions.length === 0}
-                optionalLabel="Legacy class without a catalog course"
-                required={courseOptions.length > 0}
+                helperText="Select the centralized course this class teaches so it can participate in badge proposals. If the course is missing, an administrator must add it to the Course Catalog first."
+                required
                 syncInputName="courseCode"
               />
               <label className="field">
                 Course Code
-                <input maxLength={100} name="courseCode" placeholder="e.g. 6ETHACKING" />
+                <input
+                  maxLength={100}
+                  name="courseCode"
+                  placeholder="Set by the selected catalog course"
+                  readOnly
+                />
               </label>
               <label className="field">
                 Class Title
@@ -142,7 +141,15 @@ export default async function ClassesPage({
                 Description
                 <input maxLength={4000} name="description" />
               </label>
-              <button className="primary-button form-submit">Create Class</button>
+              {courseOptions.length === 0 ? (
+                <p className="notice error full" role="alert">
+                  No centralized courses are available. An administrator must add a course to the
+                  Course Catalog before classes can be created.
+                </p>
+              ) : null}
+              <button className="primary-button form-submit" disabled={courseOptions.length === 0}>
+                Create Class
+              </button>
             </form>
           </details>
         ) : null}

@@ -147,8 +147,13 @@ export function ClassRowActions({
               className="field full combobox-field"
               courses={courseOptions}
               defaultValue={classItem.courseId ?? ""}
-              helperText="Link this class to its authoritative centralized course. Leave blank only for legacy classes that cannot yet be mapped."
-              optional
+              disabled={Boolean(classItem.courseId)}
+              helperText={
+                classItem.courseId
+                  ? "This class is mapped to an authoritative centralized course. Only an administrator can change the association."
+                  : "Link this legacy class to its authoritative centralized course so it can participate in badge proposals."
+              }
+              optional={!classItem.courseId}
               optionalLabel="Unmapped (legacy)"
               syncInputName="courseCode"
             />
@@ -159,6 +164,7 @@ export function ClassRowActions({
                 defaultValue={classItem.courseCode}
                 maxLength={100}
                 name="courseCode"
+                readOnly={Boolean(classItem.courseId)}
                 required
               />
             </label>

@@ -30,6 +30,7 @@ export default async function ClassSettingsPage({
     listCourseOptions(actor),
     prisma.class.findUnique({ where: { id: classId }, select: { courseId: true } }),
   ]);
+  const canChangeAssociation = actor.role === "ADMIN" || !classRecord?.courseId;
 
   return (
     <AppShell actor={actor} title={item.courseCode}>
@@ -71,11 +72,19 @@ export default async function ClassSettingsPage({
               className="field full combobox-field"
               courses={courses}
               defaultValue={classRecord?.courseId ?? ""}
+              disabled={!canChangeAssociation}
+              helperText={
+                canChangeAssociation
+                  ? "Map a legacy class to its authoritative centralized course, or unmap it only where safe."
+                  : "This class is already mapped. Only an administrator can change its centralized course association."
+              }
               label="Catalog Course"
-              optional
+              optional={canChangeAssociation}
               optionalLabel="Unmapped (legacy)"
             />
-            <button className="secondary-button form-submit">Save Course Mapping</button>
+            <button className="secondary-button form-submit" disabled={!canChangeAssociation}>
+              Save Course Mapping
+            </button>
           </form>
         </section>
         <section className="panel credential-panel">

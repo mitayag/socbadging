@@ -21,6 +21,7 @@ import {
   createCourse,
   isCourseEligibleForActor,
   listEligibleCourseOptions,
+  mapClassToCourse,
 } from "@/modules/catalog/services/course-service";
 
 const suffix = crypto.randomUUID().slice(0, 8);
@@ -103,13 +104,16 @@ afterAll(async () => {
 describe("HF-04 class-to-course association", () => {
   it("reproduces the missing-course defect and exposes it only after association", async () => {
     const course = await makeCourse(`6DEFECT-${suffix}`, "Defect Reproduction Course");
-    const legacy = await createClass(faculty, {
-      courseCode: course.code,
-      title: "Defect Legacy Class",
-      section: "D1",
-      term: "First Semester",
-      academicYear: "2026-2027",
-      description: "",
+    const legacy = await prisma.class.create({
+      data: {
+        ownerUserId: faculty.id,
+        courseCode: course.code,
+        title: "Defect Legacy Class",
+        section: "D1",
+        term: "First Semester",
+        academicYear: "2026-2027",
+        status: "ACTIVE",
+      },
     });
     classIds.push(legacy.id);
 
@@ -180,6 +184,50 @@ describe("HF-04 class-to-course association", () => {
     expect(await prisma.course.findUnique({ where: { id: course.id } })).not.toBeNull();
   });
 
+  it("prevents faculty from unmapping a mapped class while allowing controlled admin correction", async () => {
+    const course = await makeCourse(`6LOCK-${suffix}`, "Locked Course");
+    const item = await makeClass(faculty, course.id);
+
+    await expect(
+      editClass(faculty, item.id, {
+        courseId: "",
+        courseCode: course.code,
+        title: "Locked Class",
+        section: "A",
+        term: "First Semester",
+        academicYear: "2026-2027",
+        description: "",
+      }),
+    ).rejects.toThrow("must keep its centralized course association");
+    await expect(mapClassToCourse(faculty, item.id, null)).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+
+    const unmapped = await mapClassToCourse(admin, item.id, null);
+    expect(unmapped.courseId).toBeNull();
+    expect(await prisma.course.findUnique({ where: { id: course.id } })).not.toBeNull();
+  });
+
+  it("allows faculty to map an unmapped legacy class through class settings", async () => {
+    const course = await makeCourse(`6LEGACY-MAP-${suffix}`, "Legacy Mapping Course");
+    const legacy = await prisma.class.create({
+      data: {
+        ownerUserId: faculty.id,
+        courseCode: `LEGACY-${suffix}`,
+        title: "Legacy Mapping Class",
+        section: "LM",
+        term: "First Semester",
+        academicYear: "2026-2027",
+        status: "ACTIVE",
+      },
+    });
+    classIds.push(legacy.id);
+
+    const mapped = await mapClassToCourse(faculty, legacy.id, course.id);
+    expect(mapped.courseId).toBe(course.id);
+    expect(mapped.courseCode).toBe(course.code);
+  });
+
   it("accepts an authorized proposal and rejects unauthorized or invalid course ids", async () => {
     const course = await makeCourse(`6PROPOSE-${suffix}`, "Proposal Course");
     await makeClass(faculty, course.id);
@@ -205,26 +253,32 @@ describe("HF-04 class-to-course association", () => {
 
   it("applies only unique authoritative legacy code mappings", async () => {
     const course = await makeCourse(`6LEGACY-${suffix}`, "Legacy Course");
-    const legacy = await createClass(faculty, {
-      courseCode: course.code,
-      title: "Legacy Unmapped Class",
-      section: "L1",
-      term: "First Semester",
-      academicYear: "2026-2027",
-      description: "",
+    const legacy = await prisma.class.create({
+      data: {
+        ownerUserId: faculty.id,
+        courseCode: course.code,
+        title: "Legacy Unmapped Class",
+        section: "L1",
+        term: "First Semester",
+        academicYear: "2026-2027",
+        status: "ACTIVE",
+      },
     });
     classIds.push(legacy.id);
 
     const titleA = await makeCourse(`6AMB-A-${suffix}`, `Ambiguous Title ${suffix}`);
     const titleB = await makeCourse(`6AMB-B-${suffix}`, `Ambiguous Title ${suffix}`);
     expect(titleA.id).not.toBe(titleB.id);
-    const ambiguous = await createClass(faculty, {
-      courseCode: `UNKNOWN-${suffix}`,
-      title: `Ambiguous Title ${suffix}`,
-      section: "L2",
-      term: "First Semester",
-      academicYear: "2026-2027",
-      description: "",
+    const ambiguous = await prisma.class.create({
+      data: {
+        ownerUserId: faculty.id,
+        courseCode: `UNKNOWN-${suffix}`,
+        title: `Ambiguous Title ${suffix}`,
+        section: "L2",
+        term: "First Semester",
+        academicYear: "2026-2027",
+        status: "ACTIVE",
+      },
     });
     classIds.push(ambiguous.id);
 

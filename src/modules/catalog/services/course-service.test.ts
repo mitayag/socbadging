@@ -72,6 +72,18 @@ describe("course catalog authorization", () => {
     );
   });
 
+  it("blocks faculty from unmapping a mapped class", async () => {
+    mocks.findClass.mockResolvedValue({
+      id: "class-1",
+      ownerUserId: "faculty-1",
+      courseId: "course-1",
+      deletedAt: null,
+    });
+    await expect(mapClassToCourse(faculty, "class-1", null)).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+  });
+
   it("maps an owned class to an active course", async () => {
     await mapClassToCourse(faculty, "class-1", "course-1");
     expect(mocks.updateClass).toHaveBeenCalledWith({

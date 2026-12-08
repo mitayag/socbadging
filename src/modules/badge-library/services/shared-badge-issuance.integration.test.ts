@@ -7,7 +7,14 @@ import {
   reviewBadgeDefinition,
 } from "@/modules/badge-library/services/badge-library-service";
 import { assignBadgeToClass } from "@/modules/badge-library/services/class-badge-assignment-service";
-import { createClass } from "@/modules/classes/services/class-service";
+import {
+  ClassDeletionBlockedError,
+  createClass,
+  deleteClass,
+  listClasses,
+  restoreClass,
+  setClassStatus,
+} from "@/modules/classes/services/class-service";
 import { createCourse, mapClassToCourse } from "@/modules/catalog/services/course-service";
 import type { Actor } from "@/modules/identity/types";
 import { issueDirectBadge } from "@/modules/issuance/services/direct-issuance-service";
@@ -89,6 +96,7 @@ async function setup(): Promise<Fixture> {
     programs: "BS Computer Science",
   });
   const classARecord = await createClass(facultyA, {
+    courseId: course.id,
     courseCode: course.code,
     title: course.title,
     section: "1",
@@ -97,6 +105,7 @@ async function setup(): Promise<Fixture> {
     description: "",
   });
   const classBRecord = await createClass(facultyB, {
+    courseId: course.id,
     courseCode: course.code,
     title: course.title,
     section: "2",
@@ -500,6 +509,40 @@ describe("shared badge assignment and issuance", () => {
     });
     expect(definition.status).toBe("APPROVED");
     expect(definition.versions[0]?.version).toBe(2);
+  });
+
+  it("blocks class deletion after issuance and preserves course and credential across archive and restore", async () => {
+    const issued = await issueBadgeForTest(
+      fixture.facultyA,
+      {
+        classId: fixture.classA,
+        badgeTemplateId: fixture.templateA,
+        studentId: fixture.studentA,
+      },
+      signer(fixture.keyUrl),
+    );
+    const before = await prisma.badgeIssuance.findUniqueOrThrow({
+      where: { id: issued.issuanceId },
+      select: { signedCredentialJson: true, publicId: true, status: true },
+    });
+
+    await expect(deleteClass(fixture.facultyA, fixture.classA)).rejects.toBeInstanceOf(
+      ClassDeletionBlockedError,
+    );
+    await setClassStatus(fixture.facultyA, fixture.classA, "ARCHIVED");
+    const active = await listClasses(fixture.facultyA, "", 1, { pageSize: 50 });
+    expect(active.items.map((item) => item.id)).not.toContain(fixture.classA);
+
+    await restoreClass(fixture.facultyA, fixture.classA);
+    const restored = await listClasses(fixture.facultyA, "", 1, { pageSize: 50 });
+    expect(restored.items.map((item) => item.id)).toContain(fixture.classA);
+
+    const after = await prisma.badgeIssuance.findUniqueOrThrow({
+      where: { id: issued.issuanceId },
+      select: { signedCredentialJson: true, publicId: true, status: true },
+    });
+    expect(after).toEqual(before);
+    expect(await prisma.course.findUnique({ where: { id: fixture.courseId } })).not.toBeNull();
   });
 
   it("preserves historical credentials and blocks new issuance after archival", async () => {

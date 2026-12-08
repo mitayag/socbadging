@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 
 import {
+  AuthorizationError,
   requireClassOwner,
   requireRole,
   requireStaff,
@@ -308,13 +309,39 @@ export async function setCourseStatus(actor: Actor, courseId: string, rawStatus:
 }
 
 export async function mapClassToCourse(actor: Actor, classId: string, courseId: string | null) {
-  requireStaff(actor);
+  const staff = requireStaff(actor);
   const classRecord = await prisma.class.findUniqueOrThrow({
     where: { id: classId },
-    select: { id: true, ownerUserId: true },
+    select: { id: true, ownerUserId: true, courseId: true, deletedAt: true },
   });
-  if (actor.role === "FACULTY") requireClassOwner(actor, classRecord.ownerUserId);
-  if (!courseId) {
+  if (staff.role === "FACULTY") {
+    requireClassOwner(staff, classRecord.ownerUserId);
+    if (classRecord.courseId && classRecord.courseId !== (courseId ?? "")) {
+      throw new AuthorizationError(
+        "Only an administrator can change a mapped class's course association.",
+      );
+    }
+  }
+  if (classRecord.deletedAt) throw new Error("Deleted classes cannot be mapped.");
+
+  const nextCourseId = courseId?.trim() || null;
+  const changing = classRecord.courseId !== nextCourseId;
+  if (staff.role === "ADMIN" && classRecord.courseId && changing) {
+    const [activeAssignments, issuances] = await Promise.all([
+      prisma.classBadgeAssignment.count({ where: { classId, status: "ACTIVE" } }),
+      prisma.badgeIssuance.count({ where: { classId } }),
+    ]);
+    if (activeAssignments > 0 || issuances > 0) {
+      throw new Error(
+        "This class has badge assignments or issuance history. Archive it instead of changing its course association.",
+      );
+    }
+  }
+
+  if (!nextCourseId) {
+    if (!classRecord.courseId) {
+      return prisma.class.findUniqueOrThrow({ where: { id: classId } });
+    }
     return prisma.$transaction(async (tx) => {
       const updated = await tx.class.update({
         where: { id: classId },
@@ -326,13 +353,20 @@ export async function mapClassToCourse(actor: Actor, classId: string, courseId: 
           action: "class.course_unmapped",
           entityType: "Class",
           entityId: classId,
+          contextJson: {
+            previousCourseId: classRecord.courseId,
+            source: "class_settings",
+          },
         },
       });
       return updated;
     });
   }
-  const course = await prisma.course.findUniqueOrThrow({ where: { id: courseId } });
-  if (course.status !== "ACTIVE") throw new Error("Archived courses cannot be newly assigned.");
+
+  const course = await prisma.course.findUniqueOrThrow({ where: { id: nextCourseId } });
+  if (course.status !== "ACTIVE" && course.id !== classRecord.courseId) {
+    throw new Error("Archived courses cannot be newly assigned.");
+  }
   return prisma.$transaction(async (tx) => {
     const updated = await tx.class.update({
       where: { id: classId },
@@ -344,7 +378,12 @@ export async function mapClassToCourse(actor: Actor, classId: string, courseId: 
         action: "class.course_mapped",
         entityType: "Class",
         entityId: classId,
-        contextJson: { courseId: course.id, code: course.code },
+        contextJson: {
+          courseId: course.id,
+          code: course.code,
+          previousCourseId: classRecord.courseId,
+          source: "class_settings",
+        },
       },
     });
     return updated;

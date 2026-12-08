@@ -68,6 +68,7 @@ beforeAll(async () => {
   });
   courseId = course.id;
   const createdClass = await createClass(faculty, {
+    courseId: course.id,
     courseCode: course.code,
     title: course.title,
     section: "1",
@@ -180,7 +181,7 @@ describe("enrollment notifications", () => {
       (message) => message.to === `s8f-existing-${suffix}@example.test`,
     );
     const activationMessage = existingMessages.find((message) =>
-      message.text.includes("Activate your student account"),
+      message.text.includes("Activate Student Account"),
     );
     expect(activationMessage).toBeDefined();
     const token = activationMessage?.text.match(/activate\/([A-Za-z0-9_-]+)/)?.[1];
@@ -251,8 +252,8 @@ describe("enrollment notifications", () => {
       config,
     );
     const message = sent.find((item) => item.to === `s8f-unknown-${suffix}@example.test`);
-    expect(message?.text).toContain("existing account");
-    expect(message?.text).not.toContain("Activate your student account");
+    expect(message?.text).toContain("An account already exists for this student record");
+    expect(message?.text).not.toContain("Activate Student Account");
     expect(
       await prisma.studentToken.count({
         where: { studentId: student.id, type: "ACTIVATION" },
@@ -309,7 +310,7 @@ describe("enrollment notifications", () => {
     expect(tokens).toHaveLength(2);
     expect(tokens.filter((token) => token.usedAt === null)).toHaveLength(1);
     expect(tokens[0]?.usedAt).not.toBeNull();
-    expect(sent.some((text) => text.includes("Activate your student account"))).toBe(true);
+    expect(sent.some((text) => text.includes("Activate Student Account"))).toBe(true);
   });
 
   it("preserves a still-valid activation link after ambiguous SMTP failure", async () => {

@@ -22,6 +22,7 @@ const prefix = "hf03-integration-";
 type Fixture = {
   admin: Actor;
   faculty: Actor;
+  courseId: string;
   semestralId: string;
   trimestralId: string;
   semestralTermIds: Record<string, string>;
@@ -64,9 +65,19 @@ async function createFixture(): Promise<Fixture> {
     where: { code: "TRIMESTRAL" },
     include: { terms: true },
   });
+  const course = await prisma.course.create({
+    data: {
+      id: uniqueId("course"),
+      code: "2019",
+      normalizedCode: uniqueId("2019"),
+      title: "6IMAN",
+      status: "ACTIVE",
+    },
+  });
   return {
     admin,
     faculty,
+    courseId: course.id,
     semestralId: semestral.id,
     trimestralId: trimestral.id,
     semestralTermIds: Object.fromEntries(semestral.terms.map((term) => [term.name, term.id])),
@@ -78,6 +89,7 @@ async function removeFixture() {
   const userIds = [fixture.admin.id, fixture.faculty.id];
   await prisma.auditLog.deleteMany({ where: { actorUserId: { in: userIds } } });
   await prisma.class.deleteMany({ where: { ownerUserId: fixture.faculty.id } });
+  await prisma.course.deleteMany({ where: { id: fixture.courseId } });
   await prisma.academicCalendar.updateMany({ data: { currentPeriodId: null } });
   if (createdYearIds.length) {
     await prisma.academicPeriod.deleteMany({ where: { academicYearId: { in: createdYearIds } } });
@@ -99,6 +111,7 @@ async function academicYear(label: string) {
 
 function classInput(overrides: Record<string, unknown> = {}) {
   return {
+    courseId: fixture.courseId,
     courseCode: "2019",
     title: "6IMAN",
     section: "CS201",

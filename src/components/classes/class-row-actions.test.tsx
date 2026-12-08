@@ -88,6 +88,13 @@ describe("ClassRowActions edit dialog", () => {
     expect(screen.getByLabelText("Section")).toHaveValue("CS201");
   });
 
+  it("locks the course association for an already mapped class", () => {
+    renderActions({ ...classItem, courseId: "course-1" });
+
+    expect(screen.getByLabelText("Associated Course")).toBeDisabled();
+    expect(screen.getByLabelText("Course Code")).toHaveAttribute("readonly");
+  });
+
   it("preserves an unresolved legacy period by default", () => {
     renderActions({ ...classItem, academicPeriod: null, term: "First", academicYear: "2026-2027" });
 
