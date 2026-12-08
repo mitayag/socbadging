@@ -1,0 +1,18 @@
+# Public and authorization smoke checks
+captured_at=2026-12-08T15:10:37Z
+=== public health ===
+{"status":"ok","service":"hau-soc-badging-system","readiness":"ready","database":{"status":"ready"},"notifications":{"status":"ready","workerHeartbeat":"fresh"},"signer":{"status":"ready","keyId":"https://socbadging.hausoc.org/api/issuers/hau-soc/keys/staging-2026-11","cryptosuite":"eddsa-rdfc-2022"},"backupAgent":{"status":"ready","reachable":true,"checks":{"configuration":"ready","dependencies":"ready","storage":"ready","offsite":"not_configured"}}}
+=== login page ===
+200
+=== protected route responses ===
+/academic-years 307 https://socbadging.hausoc.org/login
+/academic-terms 307 https://socbadging.hausoc.org/login
+/catalog 307 https://socbadging.hausoc.org/login
+/library 307 https://socbadging.hausoc.org/login
+/classes 200 
+/classes/archived 200 
+=== existing credential public verification ===
+{"publicId":"z3CvhTwkbtk7up7Q3HISiD2uYplEQ8lQ","type":["VerifiableCredential","OpenBadgeCredential"],"proofType":"DataIntegrityProof","verificationMethod":"https://socbadging.hausoc.org/api/issuers/hau-soc/keys/staging-2026-11","issuer":"https://socbadging.hausoc.org/api/issuers/hau-soc","credentialStatus":"BitstringStatusListEntry","hasSubject":true,"hasProofValue":true}
+{"publicId":"9d_wLVrr2OOD4zlKngdGmQJbauEGbXYk","type":["VerifiableCredential","OpenBadgeCredential"],"proofType":"DataIntegrityProof","verificationMethod":"https://socbadging.hausoc.org/api/issuers/hau-soc/keys/staging-2026-11","issuer":"https://socbadging.hausoc.org/api/issuers/hau-soc","credentialStatus":"BitstringStatusListEntry","hasSubject":true,"hasProofValue":true}
+=== status list ===
+{"type":["VerifiableCredential","BitstringStatusListCredential"],"proofType":"DataIntegrityProof","vm":"https://socbadging.hausoc.org/api/issuers/hau-soc/keys/staging-2026-11","hasEncodedList":true,"statusPurpose":"revocation"}

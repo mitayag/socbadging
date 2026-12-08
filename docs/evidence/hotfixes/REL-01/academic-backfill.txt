@@ -1,0 +1,25 @@
+migrations_applied	42
+migrations_failed	0
+academic_years	1
+academic_calendars	2
+academic_terms	6
+academic_periods	6
+configured_current_periods	0
+classes_mapped_period	22
+classes_unmapped_period	3
+classes_deleted_at_set	0
+year	2026-2027	2026	2027	1
+calendar	SEMESTRAL	Semestral	1	<none>
+calendar	TRIMESTRAL	Trimestral	1	<none>
+term	SEMESTRAL	1st Semester	1	1
+term	SEMESTRAL	2nd Semester	2	1
+term	SEMESTRAL	Summer / Midyear	3	0
+term	TRIMESTRAL	1st Trimester	1	1
+term	TRIMESTRAL	2nd Trimester	2	1
+term	TRIMESTRAL	3rd Trimester	3	1
+unresolved_term	STAGE7 Test	2
+unresolved_term	2ND	1
+mapped_term	Second Semester	8
+mapped_term	First Semester	6
+mapped_term	1ST SEMESTER	5
+mapped_term	2nd Semester	3

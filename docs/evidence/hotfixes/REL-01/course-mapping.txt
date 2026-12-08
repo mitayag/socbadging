@@ -1,0 +1,6 @@
+course_record	cmxetzm0c00000jnrzfk3rcx7	6ETHACKING	6ETHACKING	Ethical Hacking	ACTIVE	2026-12-08 15:05:24.017
+class_association	cmxcv2fbb007001pehncv51ru	6ETHACKING	cmxetzm0c00000jnrzfk3rcx7	6ETHACKING	Ethical Hacking	ARCHIVED	NULL	period-2026-2027-SEMESTRAL-1
+audit	course.created	Course	cmxetzm0c00000jnrzfk3rcx7	{"code":"6ETHACKING"}	2026-12-08 15:05:24.038
+audit	class.course_mapped	Class	cmxcv2fbb007001pehncv51ru	{"source":"hf04_legacy_mapping","courseId":"cmxetzm0c00000jnrzfk3rcx7","courseCode":"6ETHACKING","previousCourseId":null}	2026-12-08 15:05:48.327
+other_unmapped_classes	20
+total_courses	6

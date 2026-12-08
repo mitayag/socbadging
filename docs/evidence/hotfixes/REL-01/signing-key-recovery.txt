@@ -1,0 +1,18 @@
+# Signing-key backup and recovery verification
+backup_dir=/var/backups/hau-soc/rel01-v1.2.0-20261208T150000Z/signing-key
+total 12
+-rw------- 1 root root  94 Dec  8 14:59 backup.properties
+-rw------- 1 root root 173 Dec  8 14:59 SHA256SUMS
+-rw------- 1 root root 416 Dec  8 14:59 signing-key.tar.gz.enc
+format=hau-soc-signing-key-backup-v1
+created_at=2026-12-08T14:59:37Z
+key_filename=signing_key
+=== checksum verification ===
+signing-key.tar.gz.enc: OK
+backup.properties: OK
+=== live vs recovered private key comparison ===
+private_key_sha256=<redacted>
+recovered_private_key_sha256=<redacted>
+result=KEY_RECOVERY_MATCH
+=== active signing key identity ===
+cmw3a5v7k00000jmg13bywo4h	z6Mkggc2kqVvuj68G3aVvewPZbcv69GgDkQ8SuyyhYqgag8x	Ed25519	eddsa-rdfc-2022	ACTIVE

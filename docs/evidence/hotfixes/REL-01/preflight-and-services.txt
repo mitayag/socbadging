@@ -1,0 +1,39 @@
+# REL-01 Production Preflight and Final Service State
+captured_at=2026-12-08T15:08:38Z
+hostname=badging-server
+kernel=Linux 5.15.0-203-generic x86_64
+os=Ubuntu 22.04.5 LTS
+app_dir=/opt/socbadging
+git_head=5833188260a118735ca871682c08ed27bf377e21
+git_describe=v1.1.13-15-g5833188
+git_status:
+?? deploy/staging-healthfix.override.yaml
+compose_project=hau_soc_badging_stage2
+=== containers ===
+hau_soc_badging_stage2-web-1|hau-soc-badging-web:v1.2.0-5833188|Up 6 minutes (healthy)
+hau_soc_badging_stage2-worker-1|hau-soc-badging-worker:v1.2.0-5833188|Up 6 minutes (healthy)
+hau_soc_badging_stage2-migrate-1|hau-soc-badging-migrate:v1.2.0-5833188|Exited (0) 6 minutes ago
+hau_soc_badging_stage2-signer-1|hau-soc-badging-signer:v1.1.0-b73dfbd|Up 3 days (healthy)
+hau_soc_badging_stage2-media-init-1|alpine:3.22|Exited (0) 6 minutes ago
+hau_soc_badging_stage2-mailpit-1|axllent/mailpit:v1.27|Up 5 days (healthy)
+hau_soc_badging_stage2-db-1|mariadb:11.8|Up 5 days (healthy)
+hau_soc_badging_stage2-db-init-1|alpine:3.22|Exited (0) 6 minutes ago
+=== volumes (production) ===
+hau_soc_badging_stage2_mariadb_binlogs
+hau_soc_badging_stage2_mariadb_data
+hau_soc_badging_stage2_media_data
+=== disk ===
+/dev/mapper/ubuntu--vg-ubuntu--lv   30G   23G  5.3G  82% /
+=== memory ===
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.5Gi       516Mi       1.0Mi       1.8Gi       2.0Gi
+=== public health ===
+{"status":"ok","service":"hau-soc-badging-system","readiness":"ready","database":{"status":"ready"},"notifications":{"status":"ready","workerHeartbeat":"fresh"},"signer":{"status":"ready","keyId":"https://socbadging.hausoc.org/api/issuers/hau-soc/keys/staging-2026-11","cryptosuite":"eddsa-rdfc-2022"},"backupAgent":{"status":"ready","reachable":true,"checks":{"configuration":"ready","dependencies":"ready","storage":"ready","offsite":"not_configured"}}}
+=== staging isolation ===
+hau_soc_staging-worker-1|Up 5 days (healthy)
+hau_soc_staging-web-1|Up 5 days (healthy)
+hau_soc_staging-mailpit-1|Up 5 days (healthy)
+hau_soc_staging-signer-1|Up 5 days (healthy)
+hau_soc_staging-db-1|Up 5 days (healthy)
+=== adcms ===
+none

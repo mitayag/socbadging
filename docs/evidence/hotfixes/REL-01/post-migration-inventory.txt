@@ -1,0 +1,108 @@
+users_total	26
+users_admin	2
+users_faculty	17
+users_student	7
+users_status_active	21
+users_status_inactive	0
+users_status_suspended	3
+users_status_deleted	2
+faculty_profiles	17
+student_accounts	7
+students	50
+departments	4
+courses_total	5
+courses_active	2
+courses_archived	3
+classes_total	25
+classes_active	20
+classes_archived	5
+classes_course_null	21
+classes_course_set	4
+enrollments_total	50
+enrollments_active	45
+enrollments_removed	5
+delegated_role_assignments	10
+delegated_permission_grants	2
+badge_definitions	17
+badge_definition_versions	24
+class_badge_assignments	16
+issuances_total	8
+issuances_active	7
+issuances_revoked	1
+issuances_expired	0
+notification_deliveries	9
+notification_deliveries_pending	0
+notification_deliveries_sent	7
+notification_deliveries_failed	2
+audit_records	782
+academic_years	1
+academic_calendars	1
+academic_terms	1
+academic_periods	1
+migrations_applied	42
+fp_users_credentials	8093cb4667a18e79b92416e0963e485103192d524bcabaedd14f473781ad69e1
+fp_user_ids	336e3c798e902830568b393b13824f2945ccfb969ec8d9cc0eace9c6cec3b272
+fp_student_ids	018b5bac1a7199bb90579ae9984d45305ac952ee534dc660fe1a689374285ff7
+fp_enrollments	8d86b60eae3de51de13ce3c5d3e0b302a4d1ad39181f9fff7d09a8bf147a3308
+fp_class_ids	9129c15bab62316b3c46806edf036f5fdd1529b8f87482e1a85d3a631fae53cd
+fp_class_identity	cd28e5e7938575f16939003a14090122729734216b9995591ebdf37ed99edc1c
+fp_badge_definitions	bd6936a8408a8abe961acef0b0250e7793242db300603666452455610a7750ee
+fp_badge_versions	8cae6296846f4b3e77c3c98f7e8ee40be244aae9c8b277ab513a69820fa7c357
+fp_issuances	afd4c113f8a78573567d850618069e1af85f89d8a7411d4e817ec3360eafce0e
+fp_issuance_public_ids	919eba975948d6faf5f7ebd0b77ee24cfde4778cec51571d2cddb350eaaa6cb9
+fp_signed_payloads	db7dbd54a028823a204a2b3d2f734bcc7f83e98e003cbf536fe9ebfdd4a8b691
+fp_signing_keys	25291bf8fc973275c32b6e550a972aa921f7ad872e7f8a0b04a04587bd9a712c
+fp_signing_public_keys	834beb310ca0cbb2531898d27bb6c895f45d3f33c16c4ad32af2f9aded802a8f
+signing_key_id	cmw3a5v7k00000jmg13bywo4h
+signing_key_fingerprint	z6Mkggc2kqVvuj68G3aVvewPZbcv69GgDkQ8SuyyhYqgag8x
+signing_key_algorithm	Ed25519
+signing_key_cryptosuite	eddsa-rdfc-2022
+classes_missing_owner	0
+classes_bad_course_ref	0
+enrollments_missing_class	0
+enrollments_missing_student	0
+issuances_missing_student	0
+issuances_missing_class	0
+issuances_missing_signing_key	0
+definitions_bad_course_ref	0
+academic_year_value	2026-2027|ACTIVE|20
+academic_year_value	2026-2027|ARCHIVED|5
+academic_term_value	1ST SEMESTER|ACTIVE|4
+academic_term_value	1ST SEMESTER|ARCHIVED|1
+academic_term_value	2ND|ACTIVE|1
+academic_term_value	2nd Semester|ACTIVE|2
+academic_term_value	2nd Semester|ARCHIVED|1
+academic_term_value	First Semester|ACTIVE|6
+academic_term_value	Second Semester|ACTIVE|7
+academic_term_value	Second Semester|ARCHIVED|1
+academic_term_value	STAGE7 Test|ARCHIVED|2
+course_catalog	2292|6ADET|ACTIVE|2292
+course_catalog	6IOTSEC|IoT Security|ACTIVE|6IOTSEC
+course_catalog	STAGE7-CAP-001|STAGE7 Test Application Development|ARCHIVED|STAGE7-CAP-001
+course_catalog	STAGE7-E2E-1829993-DESKTOP|STAGE7 E2E Course Edited|ARCHIVED|STAGE7-E2E-1829993-DESKTOP
+course_catalog	STAGE7-E2E-1840931-MOBILE|STAGE7 E2E Course Edited|ARCHIVED|STAGE7-E2E-1840931-MOBILE
+class_course_association	cmwuayeut000k01p3l8zji9dr|6IOTSEC|cmx03k6te00010hnww3i7an3y|6IOTSEC|ARCHIVED|IoT Security
+class_course_association	cmwyeyu5u000d01k92ubxp50g|2292|cmx03k6sp00000hnwcr1lp9mg|2292|ACTIVE|6ADET
+class_course_association	cmx02wwle00060hnib7kfsxw9|STAGE7-CAP-001|cmx03k6tu00020hnwphn3l57v|STAGE7-CAP-001|ARCHIVED|STAGE7 Test Application Development
+class_course_association	cmx02wwli00080hniyuofi2d3|STAGE7-CAP-001|cmx03k6tu00020hnwphn3l57v|STAGE7-CAP-001|ARCHIVED|STAGE7 Test Application Development
+class_course_association	cmxcv076w006k01pez8tazb4s|6ENSA|<NULL>|<NO-COURSE>|ACTIVE|Enterprise Network, Security and Automation
+class_course_association	cmxcv2fbb007001pehncv51ru|6ETHACKING|<NULL>|<NO-COURSE>|ARCHIVED|ETHICAL HACKING SEM 1ST 2026
+class_course_association	cmxcv3y2t007401peavovrcpo|2315|<NULL>|<NO-COURSE>|ACTIVE|6BLOCKTECH
+class_course_association	cmxcv4kvs007701pes9cd0y9m|2019|<NULL>|<NO-COURSE>|ACTIVE|Information Management
+class_course_association	cmxcv5ipj007i01pe4bzayr7q|2316|<NULL>|<NO-COURSE>|ACTIVE|6BLOCKTECH
+class_course_association	cmxcv8lu3007q01peoqvz6lrw|63DANIMP|<NULL>|<NO-COURSE>|ACTIVE|PRINCIPLES OF 3D ANIMATION
+class_course_association	cmxcvciwj008001pepwysh4y3|2141|<NULL>|<NO-COURSE>|ACTIVE|6IMAN
+class_course_association	cmxcvdm3k008301peu2dcsi3b|2208|<NULL>|<NO-COURSE>|ARCHIVED|6LIGHTX
+class_course_association	cmxcvhnej008j01pe5ozmi3bi|2276|<NULL>|<NO-COURSE>|ACTIVE|6IMAN
+class_course_association	cmxcvka4f008u01pepkz85u67|2013|<NULL>|<NO-COURSE>|ACTIVE|6WBCS
+class_course_association	cmxcvtibn009501pesgwse8k0|2267|<NULL>|<NO-COURSE>|ACTIVE|6PROGSDATS
+class_course_association	cmxcw5poc009h01peddk1kgbz|6DESKPUB|<NULL>|<NO-COURSE>|ACTIVE|Desktop Publishing
+class_course_association	cmxcw606g009j01pejibfhx1q|63DANIMP|<NULL>|<NO-COURSE>|ACTIVE|PRINCIPLES OF 3D ANIMATION
+class_course_association	cmxcw6h2d009l01perq3fvlu4|6DESKPUB|<NULL>|<NO-COURSE>|ACTIVE|Desktop Publishing
+class_course_association	cmxcw7mze009n01pel5pujfz8|6COMREN|<NULL>|<NO-COURSE>|ACTIVE|Compositing and Rendering
+class_course_association	cmxcw8f8u009p01pe7zk54cy1|6COMREN|<NULL>|<NO-COURSE>|ACTIVE|Compositing and Rendering
+class_course_association	cmxcw8wox009r01pe5yfqmesw|6COMREN|<NULL>|<NO-COURSE>|ACTIVE|Compositing and Rendering
+class_course_association	cmxcw9ks5009t01peza9a2q92|6TMAP|<NULL>|<NO-COURSE>|ACTIVE|Texture and Mapping
+class_course_association	cmxcwax8w009w01pe3wiau1yw|6LIGHTX|<NULL>|<NO-COURSE>|ACTIVE|Lighting and Effects
+class_course_association	cmxcwjml2009y01pephp6e9aw|6LIGHTX|<NULL>|<NO-COURSE>|ACTIVE|LIGHTING AND EFFECTS
+class_course_association	cmxcwktqh00a001pezbtquae7|6LIGHTX|<NULL>|<NO-COURSE>|ACTIVE|LIGHTING AND EFFECTS

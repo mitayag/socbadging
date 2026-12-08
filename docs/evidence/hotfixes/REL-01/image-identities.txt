@@ -1,0 +1,10 @@
+# Release image identities and rollback preservation
+hau-soc-badging-web:v1.2.0-5833188|Arch=amd64|OS=linux|ID=sha256:aba9b689058f7265d02638c661899029eb86a6fe9cc4ffdf5e15b173fa35e017|Size=430489613
+hau-soc-badging-worker:v1.2.0-5833188|Arch=amd64|OS=linux|ID=sha256:0d16fd3cc9976d38c53ab94da8157a9340e8f24f12b5290a1a81e72c8d670412|Size=2578798659
+hau-soc-badging-migrate:v1.2.0-5833188|Arch=amd64|OS=linux|ID=sha256:ac3401129eea00450b5397817e8b452faee8399a8a0eeebde4e3dcb1c7ec0b73|Size=2578798119
+hau-soc-badging-web:v1.1.14-bd0af0e|Arch=amd64|OS=linux|ID=sha256:28debc6ad631682c0aa5a4c1344ac8c8380e4f60cc05eaa37f7bdec145dbbe65|Size=430033483
+hau-soc-badging-worker:v1.1.13-d2d7c2d|Arch=amd64|OS=linux|ID=sha256:97c176dcd4e6eeafefc52a450065cff0089647ff42497f56c30c2b8319e17227|Size=2334336714
+hau-soc-badging-migrate:v1.1.13-d2d7c2d|Arch=amd64|OS=linux|ID=sha256:3b0c7fa5254bee9c3b40b68b6244435bfaeca2358fa8255a5f4d253b3cd96e82|Size=2334336174
+hau-soc-badging-signer:v1.1.0-b73dfbd|Arch=amd64|OS=linux|ID=sha256:69877ec9937cb72f17a43c69c55fb581bed25d63bc1c730281e4a6af5cd73713|Size=2332991207
+=== candidate source hash in migrate image ===
+eb7428bd04058544bcf5bbfea69660dcb06432daaf7f919a61359bd9c8874e98  -

@@ -1,0 +1,12 @@
+# Prisma migration status
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": MySQL database "badging" at "db:3306"
+
+42 migrations found in prisma/migrations
+
+Database schema is up to date!
+=== applied v1.2.0 migrations ===
+20261208120000_hf01_class_soft_delete	2026-12-08 15:00:22.521
+20261208130000_hf03_academic_catalog	2026-12-08 15:00:26.379

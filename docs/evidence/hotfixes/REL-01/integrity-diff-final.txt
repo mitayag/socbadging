@@ -1,0 +1,37 @@
+# Baseline vs final production inventory diff (intentional additive changes only)
+13,14c13,14
+< courses_total	5
+< courses_active	2
+---
+> courses_total	6
+> courses_active	3
+19,20c19,20
+< classes_course_null	21
+< classes_course_set	4
+---
+> classes_course_null	20
+> classes_course_set	5
+37,42c37,42
+< audit_records	782
+< academic_years	0
+< academic_calendars	0
+< academic_terms	0
+< academic_periods	0
+< migrations_applied	40
+---
+> audit_records	784
+> academic_years	1
+> academic_calendars	1
+> academic_terms	1
+> academic_periods	1
+> migrations_applied	42
+48c48
+< fp_class_identity	cd28e5e7938575f16939003a14090122729734216b9995591ebdf37ed99edc1c
+---
+> fp_class_identity	5ad6850284edca9d01c8159bda2ee98a065032f27a360e08b98fd0b20f95449c
+79a80
+> course_catalog	6ETHACKING|Ethical Hacking|ACTIVE|6ETHACKING
+89c90
+< class_course_association	cmxcv2fbb007001pehncv51ru|6ETHACKING|<NULL>|<NO-COURSE>|ARCHIVED|ETHICAL HACKING SEM 1ST 2026
+---
+> class_course_association	cmxcv2fbb007001pehncv51ru|6ETHACKING|cmxetzm0c00000jnrzfk3rcx7|6ETHACKING|ARCHIVED|ETHICAL HACKING SEM 1ST 2026

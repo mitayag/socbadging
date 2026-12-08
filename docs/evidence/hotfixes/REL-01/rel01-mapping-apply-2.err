@@ -1,0 +1,4 @@
+time="2026-12-08T15:05:49Z" level=warning msg="Found orphan containers (hau_soc_badging_stage2-mailpit-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container hau_soc_badging_stage2-migrate-run-2207e37b5f0e Creating 
+ Container hau_soc_badging_stage2-migrate-run-2207e37b5f0e Created 
+Applied 0 unique code-based class-to-course mapping(s).
