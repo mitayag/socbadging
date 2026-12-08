@@ -54,9 +54,10 @@ async function removeFixture() {
 
 function classInput(
   academicYear: string,
-  overrides: Partial<{ title: string; term: string }> = {},
+  overrides: Partial<{ title: string; term: string; classCode: string }> = {},
 ) {
   return {
+    classCode: overrides.classCode ?? uniqueId("class"),
     courseId: fixture.courseId,
     courseCode: "2019",
     title: overrides.title ?? "6IMAN",
@@ -134,7 +135,7 @@ describe("HF-02 academic year integration", () => {
     expect(after.id).toBe(before.id);
     expect(after.ownerUserId).toBe(before.ownerUserId);
     expect(after.createdAt).toEqual(before.createdAt);
-    expect(after.title).toBe("6IMAN Updated");
+    expect(after.title).toBe("6IMAN");
     expect(after.term).toBe("1st Semester");
     expect(after.academicYear).toBe("2026-2027");
   });
@@ -176,7 +177,7 @@ describe("HF-02 academic year integration", () => {
 
     const stored = await prisma.class.findUniqueOrThrow({ where: { id: created.id } });
     expect(stored.term).toBe("1st Trimester");
-    expect(stored.title).toBe("Graduate 6IMAN");
+    expect(stored.title).toBe("6IMAN");
   });
 
   it("continues to reject edits to a soft-deleted class", async () => {
@@ -190,5 +191,56 @@ describe("HF-02 academic year integration", () => {
 
     const after = await prisma.class.findUniqueOrThrow({ where: { id: created.id } });
     expect(after.title).toBe(deleted.title);
+  });
+});
+
+describe("HF-05 class code and course code separation", () => {
+  it("stores a scheduled class code separately from the authoritative course code and title", async () => {
+    await ensureAcademicYear("2026-2027");
+    const classCode = uniqueId("scheduled");
+    const created = await createClass(
+      fixture.faculty,
+      classInput("2026-2027", {
+        classCode,
+        title: "must-not-be-used",
+      }),
+    );
+    const stored = await prisma.class.findUniqueOrThrow({ where: { id: created.id } });
+
+    expect(stored.classCode).toBe(classCode);
+    expect(stored.courseCode).toBe("2019");
+    expect(stored.title).toBe("6IMAN");
+    expect(stored.courseId).toBe(fixture.courseId);
+  });
+
+  it("prevents duplicate class codes within the same academic period", async () => {
+    await ensureAcademicYear("2026-2027");
+    const classCode = uniqueId("duplicate");
+    await createClass(fixture.faculty, classInput("2026-2027", { classCode }));
+
+    await expect(
+      createClass(fixture.faculty, classInput("2026-2027", { classCode })),
+    ).rejects.toThrow("already exists for the selected academic period");
+  });
+
+  it("edits class code and section without disconnecting the centralized course", async () => {
+    await ensureAcademicYear("2026-2027");
+    const created = await createClass(fixture.faculty, classInput("2026-2027"));
+    const nextClassCode = uniqueId("corrected");
+
+    await editClass(
+      fixture.faculty,
+      created.id,
+      classInput("2026-2027", {
+        classCode: nextClassCode,
+        title: "ignored-title",
+      }),
+    );
+    const stored = await prisma.class.findUniqueOrThrow({ where: { id: created.id } });
+
+    expect(stored.classCode).toBe(nextClassCode);
+    expect(stored.courseId).toBe(fixture.courseId);
+    expect(stored.courseCode).toBe("2019");
+    expect(stored.title).toBe("6IMAN");
   });
 });

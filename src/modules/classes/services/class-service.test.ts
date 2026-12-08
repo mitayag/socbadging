@@ -21,6 +21,7 @@ const faculty: Actor = {
 
 function classInput(academicYear: string) {
   return {
+    classCode: "2019",
     courseCode: "2019",
     title: "6IMAN",
     section: "CS201",

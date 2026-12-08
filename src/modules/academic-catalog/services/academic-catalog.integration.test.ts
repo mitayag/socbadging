@@ -111,6 +111,7 @@ async function academicYear(label: string) {
 
 function classInput(overrides: Record<string, unknown> = {}) {
   return {
+    classCode: uniqueId("class"),
     courseId: fixture.courseId,
     courseCode: "2019",
     title: "6IMAN",
@@ -202,7 +203,7 @@ describe("HF-03 academic catalog integration", () => {
       }),
     );
     const updated = await prisma.class.findUniqueOrThrow({ where: { id: created.id } });
-    expect(updated.title).toBe("6IMAN Updated");
+    expect(updated.title).toBe("6IMAN");
     expect(updated.term).toBe("3rd Trimester");
     expect(updated.academicPeriodId).not.toBe(stored.academicPeriodId);
   });

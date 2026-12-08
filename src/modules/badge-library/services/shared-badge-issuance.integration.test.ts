@@ -96,6 +96,7 @@ async function setup(): Promise<Fixture> {
     programs: "BS Computer Science",
   });
   const classARecord = await createClass(facultyA, {
+    classCode: "S7-A",
     courseId: course.id,
     courseCode: course.code,
     title: course.title,
@@ -105,6 +106,7 @@ async function setup(): Promise<Fixture> {
     description: "",
   });
   const classBRecord = await createClass(facultyB, {
+    classCode: "S7-B",
     courseId: course.id,
     courseCode: course.code,
     title: course.title,

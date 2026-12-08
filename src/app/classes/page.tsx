@@ -107,25 +107,28 @@ export default async function ClassesPage({
             <summary className="panel-summary">Create Class</summary>
             <form action={createClassAction} className="form-grid">
               <HiddenQuery params={params} />
+              <label className="field">
+                Class Code
+                <input maxLength={100} name="classCode" placeholder="e.g. 2018" required />
+              </label>
               <CourseCombobox
-                className="field full combobox-field"
+                className="field combobox-field"
                 courses={courseOptions}
-                helperText="Select the centralized course this class teaches so it can participate in badge proposals. If the course is missing, an administrator must add it to the Course Catalog first."
+                emptyMessage="Course not found. Contact the Administrator to add it to the Course Catalog."
+                helperText="Search by Course Code or Course Title. The official title is filled automatically."
+                label="Course Code"
                 required
-                syncInputName="courseCode"
+                syncInputNames={["title"]}
               />
               <label className="field">
-                Course Code
+                Course Title
                 <input
-                  maxLength={100}
-                  name="courseCode"
-                  placeholder="Set by the selected catalog course"
+                  maxLength={191}
+                  name="title"
+                  placeholder="Populated from the selected Course"
                   readOnly
+                  required
                 />
-              </label>
-              <label className="field">
-                Class Title
-                <input maxLength={191} name="title" required />
               </label>
               <label className="field">
                 Section
@@ -157,6 +160,11 @@ export default async function ClassesPage({
         <DataTable
           caption="Active classes"
           columns={[
+            {
+              key: "classCode",
+              header: "Class Code",
+              render: (item) => item.classCode ?? <span className="muted">Unassigned</span>,
+            },
             {
               key: "course",
               header: "Course",
@@ -204,6 +212,7 @@ export default async function ClassesPage({
                   classItem={{
                     id: item.id,
                     courseId: item.courseId,
+                    classCode: item.classCode,
                     courseCode: item.courseCode,
                     title: item.title,
                     section: item.section,
@@ -249,7 +258,7 @@ export default async function ClassesPage({
                 aria-label="Search classes"
                 defaultValue={params.q}
                 name="q"
-                placeholder="Search code, title, or section"
+                placeholder="Search class code, course code, title, or section"
               />
               <select aria-label="Sort by" defaultValue={sort} name="sort">
                 <option value="updated">Recently updated</option>

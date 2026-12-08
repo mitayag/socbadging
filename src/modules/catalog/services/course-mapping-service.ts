@@ -49,7 +49,7 @@ export async function applyLegacyCourseMapping(actor: Actor, report: CourseMappi
     for (const suggestion of applicable) {
       const course = await tx.course.findUnique({
         where: { id: suggestion.proposedCourseId! },
-        select: { id: true, code: true, status: true },
+        select: { id: true, code: true, title: true, status: true },
       });
       if (!course || course.status !== "ACTIVE") continue;
       const current = await tx.class.findUnique({
@@ -59,7 +59,7 @@ export async function applyLegacyCourseMapping(actor: Actor, report: CourseMappi
       if (!current || current.courseId || current.deletedAt) continue;
       await tx.class.update({
         where: { id: current.id },
-        data: { courseId: course.id, courseCode: course.code },
+        data: { courseId: course.id, courseCode: course.code, title: course.title },
       });
       await tx.auditLog.create({
         data: {

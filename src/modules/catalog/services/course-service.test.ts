@@ -88,7 +88,7 @@ describe("course catalog authorization", () => {
     await mapClassToCourse(faculty, "class-1", "course-1");
     expect(mocks.updateClass).toHaveBeenCalledWith({
       where: { id: "class-1" },
-      data: { courseId: "course-1", courseCode: "CS101" },
+      data: { courseId: "course-1", courseCode: "CS101", title: "Intro" },
     });
   });
 });

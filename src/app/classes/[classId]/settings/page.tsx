@@ -38,7 +38,7 @@ export default async function ClassSettingsPage({
         <div className="page-heading">
           <div>
             <span className="eyebrow">
-              {item.courseCode} · {item.section}
+              {item.classCode ?? "No class code"} · {item.courseCode} · {item.section}
             </span>
             <h1>Class Settings</h1>
             <p>Review this class’s current configuration.</p>
@@ -90,6 +90,18 @@ export default async function ClassSettingsPage({
         <section className="panel credential-panel">
           <h2>{item.title}</h2>
           <dl className="credential-facts">
+            <div>
+              <dt>Class Code</dt>
+              <dd>{item.classCode ?? "Unassigned (legacy)"}</dd>
+            </div>
+            <div>
+              <dt>Course Code</dt>
+              <dd>{item.courseCode}</dd>
+            </div>
+            <div>
+              <dt>Course Title</dt>
+              <dd>{item.title}</dd>
+            </div>
             <div>
               <dt>Academic Calendar</dt>
               <dd>{item.academicPeriod?.term.calendar.name ?? "Legacy / unresolved"}</dd>

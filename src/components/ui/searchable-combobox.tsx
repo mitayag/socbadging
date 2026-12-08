@@ -8,6 +8,7 @@ export type SearchableComboboxOption = {
   label: string;
   searchText?: string;
   syncValue?: string;
+  syncValues?: Record<string, string>;
 };
 
 export type SearchableComboboxProps = {
@@ -21,6 +22,7 @@ export type SearchableComboboxProps = {
   optionalLabel?: string;
   helperText?: string;
   syncInputName?: string;
+  syncInputNames?: string[];
   disabled?: boolean;
   emptyMessage?: string;
   className?: string;
@@ -41,6 +43,7 @@ export function SearchableCombobox({
   optionalLabel = "No selection",
   helperText,
   syncInputName,
+  syncInputNames,
   disabled = false,
   emptyMessage = "No matching results.",
   className = "field combobox-field",
@@ -110,11 +113,14 @@ export function SearchableCombobox({
   }, [activeIndex, open]);
 
   function syncSiblingInput(option: SearchableComboboxOption) {
-    if (!syncInputName || !containerRef.current) return;
+    const names = syncInputNames?.length ? syncInputNames : syncInputName ? [syncInputName] : [];
+    if (!names.length || !containerRef.current) return;
     const form = containerRef.current.closest("form");
-    const target = form?.elements.namedItem(syncInputName);
-    if (target instanceof HTMLInputElement) {
-      target.value = option.syncValue ?? option.value;
+    for (const inputName of names) {
+      const target = form?.elements.namedItem(inputName);
+      if (target instanceof HTMLInputElement) {
+        target.value = option.syncValues?.[inputName] ?? option.syncValue ?? option.value;
+      }
     }
   }
 
@@ -139,10 +145,13 @@ export function SearchableCombobox({
 
   function clearSelection() {
     setSelected("");
-    if (syncInputName && containerRef.current) {
+    const names = syncInputNames?.length ? syncInputNames : syncInputName ? [syncInputName] : [];
+    if (names.length && containerRef.current) {
       const form = containerRef.current.closest("form");
-      const target = form?.elements.namedItem(syncInputName);
-      if (target instanceof HTMLInputElement) target.value = "";
+      for (const inputName of names) {
+        const target = form?.elements.namedItem(inputName);
+        if (target instanceof HTMLInputElement) target.value = "";
+      }
     }
     closeList();
     inputRef.current?.focus();

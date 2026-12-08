@@ -69,6 +69,7 @@ async function makeClass(
   overrides: Partial<{ title: string; section: string; term: string }> = {},
 ) {
   const item = await createClass(actor, {
+    classCode: crypto.randomUUID(),
     courseId,
     courseCode: "ignored-by-authoritative-course",
     title: overrides.title ?? "ETHICAL HACKING SEM 1ST 2026",
@@ -122,6 +123,7 @@ describe("HF-04 class-to-course association", () => {
     expect(await isCourseEligibleForActor(faculty, course.id)).toBe(false);
 
     await editClass(faculty, legacy.id, {
+      classCode: "DEFECT-1",
       courseId: course.id,
       courseCode: course.code,
       title: "Defect Legacy Class",
@@ -145,7 +147,7 @@ describe("HF-04 class-to-course association", () => {
     const stored = await prisma.class.findUniqueOrThrow({ where: { id: item.id } });
     expect(stored.courseId).toBe(course.id);
     expect(stored.courseCode).toBe(course.code);
-    expect(stored.title).toBe("ETHICAL HACKING SEM 1ST 2026");
+    expect(stored.title).toBe("Ethical Hacking");
 
     const eligible = await listEligibleCourseOptions(faculty);
     expect(eligible.map((option) => option.id)).toContain(course.id);
@@ -190,6 +192,7 @@ describe("HF-04 class-to-course association", () => {
 
     await expect(
       editClass(faculty, item.id, {
+        classCode: item.classCode ?? "LOCKED-1",
         courseId: "",
         courseCode: course.code,
         title: "Locked Class",
@@ -293,7 +296,7 @@ describe("HF-04 class-to-course association", () => {
     expect(result.classIds).not.toContain(ambiguous.id);
     const storedLegacy = await prisma.class.findUniqueOrThrow({ where: { id: legacy.id } });
     expect(storedLegacy.courseId).toBe(course.id);
-    expect(storedLegacy.title).toBe("Legacy Unmapped Class");
+    expect(storedLegacy.title).toBe("Legacy Course");
     const storedAmbiguous = await prisma.class.findUniqueOrThrow({ where: { id: ambiguous.id } });
     expect(storedAmbiguous.courseId).toBeNull();
   });

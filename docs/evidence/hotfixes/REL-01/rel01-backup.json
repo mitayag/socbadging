@@ -1,1 +1,7 @@
-{"artifactName":"backup-2026-12-08T14-56-35-981Z-f153d600.enc","checksumSha256":"2277db1c2e501e39e3ea4d86cb30744e06abeb9847d93cadde0e872eb8faf8f9","sizeBytes":6621507,"offsiteReplication":{"status":"not_configured"},"offsiteReplicationFailed":false}
+{
+  "artifactName": "backup-2026-12-08T14-56-35-981Z-f153d600.enc",
+  "checksumSha256": "2277db1c2e501e39e3ea4d86cb30744e06abeb9847d93cadde0e872eb8faf8f9",
+  "sizeBytes": 6621507,
+  "offsiteReplication": { "status": "not_configured" },
+  "offsiteReplicationFailed": false
+}

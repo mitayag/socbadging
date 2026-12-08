@@ -90,6 +90,11 @@ export default async function ArchivedClassesPage({
           caption="Archived classes"
           columns={[
             {
+              key: "classCode",
+              header: "Class Code",
+              render: (item) => item.classCode ?? <span className="muted">Unassigned</span>,
+            },
+            {
               key: "course",
               header: "Course",
               render: (item) => (
@@ -129,8 +134,10 @@ export default async function ArchivedClassesPage({
                   canManage={canManage}
                   classItem={{
                     id: item.id,
+                    classCode: item.classCode,
                     courseCode: item.courseCode,
                     title: item.title,
+                    section: item.section,
                     issuanceCount: item._count.badgeIssuances,
                   }}
                 />
@@ -159,7 +166,7 @@ export default async function ArchivedClassesPage({
                 aria-label="Search archived classes"
                 defaultValue={params.q}
                 name="q"
-                placeholder="Search code, title, or section"
+                placeholder="Search class code, course code, title, or section"
               />
               <input
                 aria-label="Filter by academic year"

@@ -546,6 +546,7 @@ model Class {
   monitoringReasons       MonitoringNonIssuanceReason[]
   ownerUserId             String                        @map("owner_user_id")
   courseId                String?                       @map("course_id")
+  classCode               String?                       @map("class_code") @db.VarChar(100)
   courseCode              String                        @map("course_code") @db.VarChar(100)
   title                   String                        @db.VarChar(191)
   section                 String                        @db.VarChar(100)
@@ -571,6 +572,8 @@ model Class {
 
   @@index([ownerUserId, status])
   @@index([ownerUserId, status, deletedAt])
+  @@index([classCode])
+  @@unique([classCode, academicPeriodId])
   @@index([courseId])
   @@index([courseCode])
   @@index([title])

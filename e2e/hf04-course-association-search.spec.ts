@@ -32,10 +32,8 @@ function courseTitleFor(project: string) {
   return project === "desktop" ? "Ethical Hacking" : `Ethical Hacking ${project}`;
 }
 
-function classTitleFor(project: string) {
-  return project === "desktop"
-    ? "ETHICAL HACKING SEM 1ST 2026"
-    : `ETHICAL HACKING SEM 1ST 2026 ${project.toUpperCase()}`;
+function classCodeFor(project: string) {
+  return `E2E-${project === "desktop" ? "D" : "M"}-${suffix}`;
 }
 const artwork = resolve(process.cwd(), "public/images/hausoclogo.png");
 
@@ -85,30 +83,33 @@ test.describe.serial("HF-04 badge proposal course association and search", () =>
     const project = test.info().project.name;
     const courseCode = courseCodeFor(project);
     const courseTitle = courseTitleFor(project);
-    const classTitle = classTitleFor(project);
+    const classCode = classCodeFor(project);
     await login(page, fixture.E2E_FACULTY_EMAIL, fixture.E2E_FACULTY_PASSWORD);
     await page.goto("/classes");
 
     const panel = page.locator("details", { hasText: "Create Class" }).first();
     await panel.locator("summary").click();
-    await chooseCourse(panel, "Associated Course", courseCode);
-    await panel.getByLabel("Class Title").fill(classTitle);
+    await panel.getByLabel("Class Code").fill(classCode);
+    await chooseCourse(panel, "Course Code", courseCode);
+    await expect(panel.getByLabel("Course Title")).toHaveValue(courseTitle);
     await panel.getByLabel("Section").fill("EH1");
     await selectAcademicPeriod(panel);
     await panel.getByRole("button", { name: "Create Class" }).click();
     await expect(page.getByText("Class created successfully.")).toBeVisible({ timeout: 15_000 });
 
-    const row = page.locator(".class-table tbody tr").filter({ hasText: classTitle });
+    const row = page.locator(".class-table tbody tr").filter({ hasText: classCode });
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(courseCode);
-    await expect(row).toContainText(classTitle);
+    await expect(row).toContainText(courseTitle);
 
-    await row.getByRole("button", { name: new RegExp(`^Edit ${courseCode}`) }).click();
+    await row.getByRole("button", { name: new RegExp(`^Edit ${classCode}`) }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("combobox", { name: "Associated Course" })).toHaveValue(
+    await expect(dialog.getByLabel("Class Code")).toHaveValue(classCode);
+    await expect(dialog.getByRole("combobox", { name: "Course Code" })).toHaveValue(
       new RegExp(`${courseCode} — ${courseTitle}`),
     );
+    await expect(dialog.getByLabel("Course Title")).toHaveValue(courseTitle);
     await expectWithinViewport(page, dialog);
     await page.screenshot({
       path: resolve(evidenceDir, `edit-class-course-${project}.png`),

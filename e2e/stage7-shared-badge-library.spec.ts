@@ -41,9 +41,9 @@ async function createClass(page: Page, section: string) {
   await page.goto("/classes");
   const panel = page.locator("details", { hasText: "Create Class" });
   await panel.locator("summary").click();
-  await panel.getByLabel("Class Title").fill(courseTitle);
+  await panel.getByLabel("Class Code").fill(`S7-${section}-${suffix}`);
   await panel.getByLabel("Section").fill(section);
-  await chooseCourse(panel, "Associated Course", courseCode);
+  await chooseCourse(panel, "Course Code", courseCode);
   await selectAcademicPeriod(panel);
   await panel.getByRole("button", { name: "Create Class" }).click();
   await expect(page.getByText("Class created successfully.")).toBeVisible();

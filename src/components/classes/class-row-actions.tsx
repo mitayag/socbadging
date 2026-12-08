@@ -20,6 +20,7 @@ export type ClassRowActionsProps = {
   classItem: {
     id: string;
     courseId: string | null;
+    classCode: string | null;
     courseCode: string;
     title: string;
     section: string;
@@ -57,7 +58,9 @@ export function ClassRowActions({
   actions,
 }: ClassRowActionsProps) {
   const editDialog = useRef<HTMLDialogElement>(null);
-  const title = `${classItem.courseCode} · ${classItem.title}`;
+  const title = [classItem.classCode ?? "No class code", classItem.courseCode, classItem.section]
+    .filter(Boolean)
+    .join(" · ");
   const deleteBlocked = classItem.issuanceCount > 0;
 
   function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>, close: () => void) {
@@ -143,34 +146,41 @@ export function ClassRowActions({
           </div>
           <input name="classId" type="hidden" value={classItem.id} />
           <div className="form-grid">
+            <label className="field">
+              Class Code
+              <input
+                autoFocus
+                defaultValue={classItem.classCode ?? ""}
+                maxLength={100}
+                name="classCode"
+                required
+              />
+            </label>
             <CourseCombobox
-              className="field full combobox-field"
+              className="field combobox-field"
               courses={courseOptions}
               defaultValue={classItem.courseId ?? ""}
               disabled={Boolean(classItem.courseId)}
+              emptyMessage="Course not found. Contact the Administrator to add it to the Course Catalog."
               helperText={
                 classItem.courseId
                   ? "This class is mapped to an authoritative centralized course. Only an administrator can change the association."
                   : "Link this legacy class to its authoritative centralized course so it can participate in badge proposals."
               }
+              label="Course Code"
               optional={!classItem.courseId}
               optionalLabel="Unmapped (legacy)"
-              syncInputName="courseCode"
+              syncInputNames={["title"]}
             />
             <label className="field">
-              Course Code
+              Course Title
               <input
-                autoFocus
-                defaultValue={classItem.courseCode}
-                maxLength={100}
-                name="courseCode"
-                readOnly={Boolean(classItem.courseId)}
+                defaultValue={classItem.title}
+                maxLength={191}
+                name="title"
+                readOnly
                 required
               />
-            </label>
-            <label className="field">
-              Class Title
-              <input defaultValue={classItem.title} maxLength={191} name="title" required />
             </label>
             <label className="field">
               Section

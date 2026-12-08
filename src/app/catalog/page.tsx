@@ -155,7 +155,7 @@ export default async function CatalogPage({
               <select name="classId" required>
                 {classOptions.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.courseCode} · {item.title} · {item.section}
+                    {item.classCode ?? "No class code"} · {item.courseCode} · {item.section}
                   </option>
                 ))}
               </select>
@@ -213,6 +213,23 @@ export default async function CatalogPage({
                   {row.description ? <p className="muted">{row.description}</p> : null}
                 </div>
               ),
+            },
+            {
+              key: "classes",
+              header: "Associated Classes",
+              render: (row) =>
+                row.classes.length ? (
+                  <div className="stacked-meta">
+                    {row.classes.map((item) => (
+                      <span key={item.id}>
+                        {item.classCode ?? item.courseCode} / {item.section}
+                        {item.status === "ARCHIVED" ? " (archived)" : ""}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="muted">No classes</span>
+                ),
             },
             {
               key: "programs",

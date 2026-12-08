@@ -22,6 +22,8 @@ export type CourseComboboxProps = {
   optionalLabel?: string;
   helperText?: string;
   syncInputName?: string;
+  syncInputNames?: string[];
+  emptyMessage?: string;
   disabled?: boolean;
   className?: string;
 };
@@ -41,6 +43,8 @@ export function CourseCombobox({
   optionalLabel = "No course selected",
   helperText,
   syncInputName,
+  syncInputNames,
+  emptyMessage = "No courses match your search.",
   disabled = false,
   className,
 }: CourseComboboxProps) {
@@ -49,6 +53,7 @@ export function CourseCombobox({
     label: formatCourseLabel(course),
     searchText: `${course.code} ${course.title}`,
     syncValue: course.code,
+    syncValues: { courseCode: course.code, title: course.title },
   }));
 
   return (
@@ -56,7 +61,7 @@ export function CourseCombobox({
       className={className}
       defaultValue={defaultValue}
       disabled={disabled}
-      emptyMessage="No courses match your search."
+      emptyMessage={emptyMessage}
       helperText={helperText}
       label={label}
       name={name}
@@ -66,6 +71,7 @@ export function CourseCombobox({
       placeholder={placeholder}
       required={required}
       syncInputName={syncInputName}
+      syncInputNames={syncInputNames}
     />
   );
 }

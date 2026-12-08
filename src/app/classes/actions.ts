@@ -12,6 +12,7 @@ import {
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import { requireAuthenticated } from "@/modules/identity/policies/authorization";
 const fields = (form: FormData) => ({
+  classCode: String(form.get("classCode") ?? ""),
   courseId: form.has("courseId") ? String(form.get("courseId")) : undefined,
   courseCode: String(form.get("courseCode") ?? ""),
   title: String(form.get("title") ?? ""),

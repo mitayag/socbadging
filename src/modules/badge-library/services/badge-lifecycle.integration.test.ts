@@ -99,6 +99,7 @@ beforeAll(async () => {
   });
   courseId = course.id;
   const createdClass = await createClass(faculty, {
+    classCode: `S8D-${suffix}`,
     courseId: course.id,
     courseCode: course.code,
     title: course.title,

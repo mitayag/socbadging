@@ -75,7 +75,7 @@ export default async function IssuedClassPage({
         <div className="page-heading">
           <div>
             <span className="eyebrow">
-              {item.courseCode} · {item.section}
+              {item.classCode ?? "No class code"} · {item.courseCode} · {item.section}
             </span>
             <h1>{item.title}</h1>
             <p>Issue and inspect credential records for this class.</p>

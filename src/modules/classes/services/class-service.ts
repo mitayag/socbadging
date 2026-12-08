@@ -19,9 +19,10 @@ import {
 import { prisma } from "@/platform/db/prisma";
 
 const classSchema = z.object({
+  classCode: z.string().trim().min(1).max(100),
   courseId: z.string().trim().max(191).optional(),
   courseCode: z.string().trim().max(100).optional().or(z.literal("")),
-  title: z.string().trim().min(2).max(191),
+  title: z.string().trim().max(191).optional().or(z.literal("")),
   section: z.string().trim().min(1).max(100),
   description: z.string().trim().max(4000).optional().or(z.literal("")),
   academicPeriodMode: z.enum(["period", "preserve"]).optional(),
@@ -90,6 +91,7 @@ export async function listClasses(
     ...(query
       ? {
           OR: [
+            { classCode: { contains: query } },
             { courseCode: { contains: query } },
             { title: { contains: query } },
             { section: { contains: query } },
@@ -147,6 +149,7 @@ export async function listArchivedClasses(
     ...(query
       ? {
           OR: [
+            { classCode: { contains: query } },
             { courseCode: { contains: query } },
             { title: { contains: query } },
             { section: { contains: query } },
@@ -184,6 +187,15 @@ export async function listArchivedClasses(
   };
 }
 
+function normalizeClassCodeConflict(error: unknown) {
+  if (error && typeof error === "object" && (error as { code?: unknown }).code === "P2002") {
+    return new Error(
+      "A class with this class code already exists for the selected academic period.",
+    );
+  }
+  return error;
+}
+
 export async function createClass(actor: Actor, raw: unknown) {
   requireRole(actor, "FACULTY");
   const input = classSchema.parse(raw);
@@ -194,43 +206,52 @@ export async function createClass(actor: Actor, raw: unknown) {
       "Select an authorized course from the centralized catalog before creating a class.",
     );
   }
-  return prisma.$transaction(async (tx) => {
-    const period = await resolveClassAcademicPeriod(tx, input, { forCreate: true });
-    if (!period) throw new Error("Select an academic period for the new class.");
-    const course = await tx.course.findUnique({
-      where: { id: requestedCourseId },
-      select: { id: true, code: true, status: true },
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const period = await resolveClassAcademicPeriod(tx, input, { forCreate: true });
+      if (!period) throw new Error("Select an academic period for the new class.");
+      const course = await tx.course.findUnique({
+        where: { id: requestedCourseId },
+        select: { id: true, code: true, title: true, status: true },
+      });
+      if (!course) throw new Error("Select a course that exists in the centralized catalog.");
+      if (course.status !== "ACTIVE") {
+        throw new Error("Archived courses cannot be assigned to a new class.");
+      }
+      const courseId = course.id;
+      const courseCode = course.code;
+      const item = await tx.class.create({
+        data: {
+          classCode: input.classCode,
+          courseId,
+          courseCode,
+          title: course.title,
+          section: input.section,
+          description: input.description || null,
+          ownerUserId: actor.id,
+          academicPeriodId: period.academicPeriodId,
+          academicYear: period.academicYear,
+          term: period.term,
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          action: "class.created",
+          entityType: "Class",
+          entityId: item.id,
+          contextJson: {
+            classCode: item.classCode,
+            academicPeriodId: period.academicPeriodId,
+            courseId,
+          },
+        },
+      });
+      return item;
     });
-    if (!course) throw new Error("Select a course that exists in the centralized catalog.");
-    if (course.status !== "ACTIVE") {
-      throw new Error("Archived courses cannot be assigned to a new class.");
-    }
-    const courseId = course.id;
-    const courseCode = course.code;
-    const item = await tx.class.create({
-      data: {
-        courseId,
-        courseCode,
-        title: input.title,
-        section: input.section,
-        description: input.description || null,
-        ownerUserId: actor.id,
-        academicPeriodId: period.academicPeriodId,
-        academicYear: period.academicYear,
-        term: period.term,
-      },
-    });
-    await tx.auditLog.create({
-      data: {
-        actorUserId: actor.id,
-        action: "class.created",
-        entityType: "Class",
-        entityId: item.id,
-        contextJson: { academicPeriodId: period.academicPeriodId, courseId },
-      },
-    });
-    return item;
-  });
+  } catch (error) {
+    throw normalizeClassCodeConflict(error);
+  }
 }
 
 export async function editClass(actor: Actor, classId: string, raw: unknown) {
@@ -243,7 +264,9 @@ export async function editClass(actor: Actor, classId: string, raw: unknown) {
       deletedAt: true,
       academicPeriodId: true,
       courseId: true,
+      classCode: true,
       courseCode: true,
+      title: true,
     },
   });
   requireClassOwner(actor, existing.ownerUserId);
@@ -251,67 +274,77 @@ export async function editClass(actor: Actor, classId: string, raw: unknown) {
   const courseIdProvided = input.courseId !== undefined;
   const requestedCourseId = input.courseId?.trim() ?? "";
   const legacyCourseCode = input.courseCode?.trim() ?? "";
-  return prisma.$transaction(async (tx) => {
-    const period = await resolveClassAcademicPeriod(tx, input, {
-      existingPeriodId: existing.academicPeriodId,
-      forCreate: false,
-    });
-    let courseData: { courseId: string | null; courseCode: string } | null = null;
-    let courseChanged = false;
-    if (existing.courseId) {
-      if (courseIdProvided && requestedCourseId !== existing.courseId) {
-        throw new Error(
-          "A mapped class must keep its centralized course association. Contact an administrator for controlled correction.",
-        );
-      }
-      courseData = { courseId: existing.courseId, courseCode: existing.courseCode };
-    } else if (requestedCourseId) {
-      const course = await tx.course.findUnique({
-        where: { id: requestedCourseId },
-        select: { id: true, code: true, status: true },
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const period = await resolveClassAcademicPeriod(tx, input, {
+        existingPeriodId: existing.academicPeriodId,
+        forCreate: false,
       });
-      if (!course) throw new Error("Select a course that exists in the centralized catalog.");
-      if (course.status !== "ACTIVE") {
-        throw new Error("Archived courses cannot be newly assigned to a class.");
+      let courseData: { courseId: string | null; courseCode: string; title?: string } | null = null;
+      let courseChanged = false;
+      if (existing.courseId) {
+        if (courseIdProvided && requestedCourseId !== existing.courseId) {
+          throw new Error(
+            "A mapped class must keep its centralized course association. Contact an administrator for controlled correction.",
+          );
+        }
+        courseData = {
+          courseId: existing.courseId,
+          courseCode: existing.courseCode,
+          title: existing.title,
+        };
+      } else if (requestedCourseId) {
+        const course = await tx.course.findUnique({
+          where: { id: requestedCourseId },
+          select: { id: true, code: true, title: true, status: true },
+        });
+        if (!course) throw new Error("Select a course that exists in the centralized catalog.");
+        if (course.status !== "ACTIVE") {
+          throw new Error("Archived courses cannot be newly assigned to a class.");
+        }
+        courseData = { courseId: course.id, courseCode: course.code, title: course.title };
+        courseChanged = true;
+      } else {
+        courseData = {
+          courseId: null,
+          courseCode: legacyCourseCode || existing.courseCode,
+          title: existing.title,
+        };
       }
-      courseData = { courseId: course.id, courseCode: course.code };
-      courseChanged = true;
-    } else {
-      courseData = {
-        courseId: null,
-        courseCode: legacyCourseCode || existing.courseCode,
-      };
-    }
-    const item = await tx.class.update({
-      where: { id: classId },
-      data: {
-        title: input.title,
-        section: input.section,
-        description: input.description || null,
-        ...(courseData ?? {}),
-        ...(period
-          ? {
-              academicPeriodId: period.academicPeriodId,
-              academicYear: period.academicYear,
-              term: period.term,
-            }
-          : {}),
-      },
-    });
-    await tx.auditLog.create({
-      data: {
-        actorUserId: actor.id,
-        action: courseChanged ? "class.course_mapped" : "class.updated",
-        entityType: "Class",
-        entityId: classId,
-        contextJson: {
-          ...(period ? { academicPeriodId: period.academicPeriodId } : {}),
-          ...(courseData ? { courseId: courseData.courseId } : {}),
+      const item = await tx.class.update({
+        where: { id: classId },
+        data: {
+          classCode: input.classCode,
+          section: input.section,
+          description: input.description || null,
+          ...(courseData ?? {}),
+          ...(period
+            ? {
+                academicPeriodId: period.academicPeriodId,
+                academicYear: period.academicYear,
+                term: period.term,
+              }
+            : {}),
         },
-      },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId: actor.id,
+          action: courseChanged ? "class.course_mapped" : "class.updated",
+          entityType: "Class",
+          entityId: classId,
+          contextJson: {
+            classCode: input.classCode,
+            ...(period ? { academicPeriodId: period.academicPeriodId } : {}),
+            ...(courseData ? { courseId: courseData.courseId } : {}),
+          },
+        },
+      });
+      return item;
     });
-    return item;
-  });
+  } catch (error) {
+    throw normalizeClassCodeConflict(error);
+  }
 }
 
 export async function setClassStatus(actor: Actor, classId: string, status: "ACTIVE" | "ARCHIVED") {

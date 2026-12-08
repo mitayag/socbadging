@@ -42,8 +42,9 @@ const periodOptions = {
 const classItem: ClassRowActionsProps["classItem"] = {
   id: "class-2019",
   courseId: null,
-  courseCode: "2019",
-  title: "6IMAN",
+  classCode: "2019",
+  courseCode: "6IMAN",
+  title: "Information Management",
   section: "CS201",
   term: "1st Semester",
   academicYear: "2026-2027",
@@ -58,13 +59,16 @@ const classItem: ClassRowActionsProps["classItem"] = {
   issuanceCount: 0,
 };
 
-function renderActions(item = classItem) {
+function renderActions(
+  item = classItem,
+  courseOptions: { id: string; code: string; title: string }[] = [],
+) {
   return render(
     <ClassRowActions
       actions={{ edit: vi.fn(), archive: vi.fn(), delete: vi.fn() }}
       canManage
       classItem={item}
-      courseOptions={[]}
+      courseOptions={courseOptions}
       periodOptions={periodOptions}
     />,
   );
@@ -80,19 +84,22 @@ describe("ClassRowActions edit dialog", () => {
     expect(screen.queryByLabelText("Keep the existing legacy academic period")).toBeNull();
   });
 
-  it("keeps unrelated class information visible", () => {
+  it("keeps class and course information visible", () => {
     renderActions();
 
-    expect(screen.getByLabelText("Course Code")).toHaveValue("2019");
-    expect(screen.getByLabelText("Class Title")).toHaveValue("6IMAN");
+    expect(screen.getByLabelText("Class Code")).toHaveValue("2019");
+    expect(screen.getByLabelText("Course Title")).toHaveValue("Information Management");
+    expect(screen.getByLabelText("Course Title")).toHaveAttribute("readonly");
     expect(screen.getByLabelText("Section")).toHaveValue("CS201");
   });
 
   it("locks the course association for an already mapped class", () => {
-    renderActions({ ...classItem, courseId: "course-1" });
+    renderActions({ ...classItem, courseId: "course-1" }, [
+      { id: "course-1", code: "6IMAN", title: "Information Management" },
+    ]);
 
-    expect(screen.getByLabelText("Associated Course")).toBeDisabled();
-    expect(screen.getByLabelText("Course Code")).toHaveAttribute("readonly");
+    expect(screen.getByLabelText("Course Code")).toBeDisabled();
+    expect(screen.getByLabelText("Course Title")).toHaveAttribute("readonly");
   });
 
   it("preserves an unresolved legacy period by default", () => {

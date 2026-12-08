@@ -11,8 +11,10 @@ type ClassAction = (formData: FormData) => void | Promise<void>;
 export type ArchivedClassRowActionsProps = {
   classItem: {
     id: string;
+    classCode: string | null;
     courseCode: string;
     title: string;
+    section: string;
     issuanceCount: number;
   };
   canManage: boolean;
@@ -27,7 +29,9 @@ export function ArchivedClassRowActions({
   canManage,
   actions,
 }: ArchivedClassRowActionsProps) {
-  const title = `${classItem.courseCode} · ${classItem.title}`;
+  const title = [classItem.classCode ?? "No class code", classItem.courseCode, classItem.section]
+    .filter(Boolean)
+    .join(" · ");
   const deleteBlocked = classItem.issuanceCount > 0;
 
   return (

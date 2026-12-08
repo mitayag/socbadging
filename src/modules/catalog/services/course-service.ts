@@ -83,6 +83,18 @@ export async function listCourses(
   const items = await prisma.course.findMany({
     where,
     include: {
+      classes: {
+        where: { deletedAt: null },
+        select: {
+          id: true,
+          classCode: true,
+          courseCode: true,
+          title: true,
+          section: true,
+          status: true,
+        },
+        orderBy: [{ classCode: "asc" }, { section: "asc" }],
+      },
       _count: {
         select: { classes: { where: { deletedAt: null } }, badgeDefinitions: true },
       },
@@ -190,6 +202,18 @@ export async function getCourse(actor: Actor, courseId: string) {
   return prisma.course.findUniqueOrThrow({
     where: { id: courseId },
     include: {
+      classes: {
+        where: { deletedAt: null },
+        select: {
+          id: true,
+          classCode: true,
+          courseCode: true,
+          title: true,
+          section: true,
+          status: true,
+        },
+        orderBy: [{ classCode: "asc" }, { section: "asc" }],
+      },
       _count: {
         select: { classes: { where: { deletedAt: null } }, badgeDefinitions: true },
       },
@@ -208,13 +232,14 @@ export async function listClassOptions(actor: Actor) {
     select: {
       id: true,
       courseId: true,
+      classCode: true,
       courseCode: true,
       title: true,
       section: true,
       academicYear: true,
       status: true,
     },
-    orderBy: [{ courseCode: "asc" }, { section: "asc" }],
+    orderBy: [{ classCode: "asc" }, { courseCode: "asc" }, { section: "asc" }],
     take: 500,
   });
 }
@@ -370,7 +395,7 @@ export async function mapClassToCourse(actor: Actor, classId: string, courseId: 
   return prisma.$transaction(async (tx) => {
     const updated = await tx.class.update({
       where: { id: classId },
-      data: { courseId: course.id, courseCode: course.code },
+      data: { courseId: course.id, courseCode: course.code, title: course.title },
     });
     await tx.auditLog.create({
       data: {
