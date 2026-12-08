@@ -190,9 +190,10 @@ No remaining release blockers were found. Accepted advisories are listed in sect
 ## 9. Release candidate
 
 - Version: **v1.2.0**
-- Candidate commit: `5833188` (updated after final QA-01 documentation commit)
+- Release candidate code commit: `5833188`
+- Final documentation HEAD: `c35d9bf`
 - Branch: `hotfix/consolidated-class-academic-catalog`
-- GitHub Quality CI: pending — recorded in the completion report
+- GitHub Quality CI: **success** (run `48074310279`, 2026-12-08)
 
 ## 10. Production safety
 
