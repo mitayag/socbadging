@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-08T12:08:10.355Z",
+  "totals": {
+    "classes": 1,
+    "alreadyMapped": 0,
+    "uniqueCodeMatches": 1,
+    "uniqueTitleMatches": 0,
+    "ambiguous": 0,
+    "unmapped": 0,
+    "invalid": 0,
+    "deletedClasses": 0
+  },
+  "suggestions": [
+    {
+      "classId": "repro-cls-eth",
+      "courseCode": "6ETHACKING",
+      "classTitle": "ETHICAL HACKING SEM 1ST 2026",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": "repro-c-eth",
+      "proposedCourseLabel": "6ETHACKING — Ethical Hacking",
+      "confidence": "HIGH",
+      "status": "UNIQUE_CODE_MATCH",
+      "reason": "Unique normalized course-code match."
+    }
+  ]
+}

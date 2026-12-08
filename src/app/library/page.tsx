@@ -12,7 +12,7 @@ import {
   type BadgeLibraryScope,
   type BadgeLibrarySort,
 } from "@/modules/badge-library/services/badge-library-service";
-import { listCourseOptions } from "@/modules/catalog/services/course-service";
+import { listEligibleCourseOptions } from "@/modules/catalog/services/course-service";
 import { hasPermission } from "@/modules/access/services/faculty-permission-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import { createBadgeDefinitionAction } from "./actions";
@@ -92,7 +92,7 @@ export default async function LibraryPage({
       page,
       pageSize,
     }),
-    listCourseOptions(actor),
+    listEligibleCourseOptions(actor),
     getLibrarySummary(actor),
   ]);
   const pageHref = (nextPage: number) => {
@@ -169,8 +169,9 @@ export default async function LibraryPage({
           </details>
         ) : (
           <p className="notice">
-            No active courses exist yet. An administrator must add a course to the catalog before
-            badges can be proposed.
+            {isAdmin
+              ? "No active courses exist yet. Add a course to the catalog before badges can be proposed."
+              : "No eligible courses are linked to your classes yet. Map a class to a centralized catalog course before proposing a badge."}
           </p>
         )}
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { CourseCombobox } from "@/components/courses/course-combobox";
 import { AppShell } from "@/components/layout/app-shell";
 import { getClassTabs } from "@/components/layout/navigation";
 import { listCourseOptions } from "@/modules/catalog/services/course-service";
@@ -66,17 +67,14 @@ export default async function ClassSettingsPage({
           </p>
           <form action={mapCourseAction} className="form-grid">
             <input name="classId" type="hidden" value={classId} />
-            <label className="field">
-              Catalog Course
-              <select defaultValue={classRecord?.courseId ?? ""} name="courseId">
-                <option value="">Unmapped (legacy)</option>
-                {courses.map((course) => (
-                  <option key={course.id} value={course.id}>
-                    {course.code} · {course.title}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CourseCombobox
+              className="field full combobox-field"
+              courses={courses}
+              defaultValue={classRecord?.courseId ?? ""}
+              label="Catalog Course"
+              optional
+              optionalLabel="Unmapped (legacy)"
+            />
             <button className="secondary-button form-submit">Save Course Mapping</button>
           </form>
         </section>

@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
 
 import { selectAcademicPeriod } from "./class-period-helper";
+import { chooseCourse } from "./course-combobox-helper";
 import { expect, test } from "./test-base";
 
 type Fixture = Record<
@@ -43,6 +44,7 @@ async function createClass(page: Page, section: string) {
   await panel.getByLabel("Course Code").fill(courseCode);
   await panel.getByLabel("Class Title").fill(courseTitle);
   await panel.getByLabel("Section").fill(section);
+  await chooseCourse(panel, "Associated Course", courseCode);
   await selectAcademicPeriod(panel);
   await panel.getByRole("button", { name: "Create Class" }).click();
   await expect(page.getByText("Class created successfully.")).toBeVisible();
@@ -57,7 +59,7 @@ async function createClass(page: Page, section: string) {
 
 async function mapCourse(page: Page, classId: string) {
   await page.goto(`/classes/${classId}/settings`);
-  await page.getByLabel("Catalog Course").selectOption({ label: `${courseCode} · ${courseTitle}` });
+  await chooseCourse(page, "Catalog Course", courseCode);
   await page.getByRole("button", { name: "Save Course Mapping" }).click();
   await expect(page.getByText("Course mapping updated.")).toBeVisible();
 }
@@ -96,9 +98,7 @@ test.describe.serial("Stage 7 shared badge library", () => {
     await page.goto("/library");
     const badgePanel = page.locator("details", { hasText: "Create Badge Definition" });
     await badgePanel.locator("summary").click();
-    await badgePanel
-      .getByLabel("Associated Course")
-      .selectOption({ label: `${courseCode} · ${courseTitle}` });
+    await chooseCourse(badgePanel, "Associated Course", courseCode);
     await badgePanel.getByLabel("Badge Name").fill(badgeName);
     await badgePanel.getByLabel("Grading Period").fill("Prelim");
     await badgePanel.getByLabel("Description").fill("Foundational application development skills");
@@ -157,9 +157,7 @@ test.describe.serial("Stage 7 shared badge library", () => {
     await page.goto("/library?scope=mine");
     const panel = page.locator("details", { hasText: "Propose a Badge" });
     await panel.locator("summary").click();
-    await panel
-      .getByLabel("Associated Course")
-      .selectOption({ label: `${courseCode} · ${courseTitle}` });
+    await chooseCourse(panel, "Associated Course", courseCode);
     await panel.getByLabel("Badge Name").fill(proposalName);
     await panel.getByLabel("Description").fill("Faculty-proposed shared badge");
     await panel.getByLabel("Competencies").fill("Applied problem solving");

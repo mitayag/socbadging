@@ -11,7 +11,10 @@ import {
   getBadgeDefinition,
   getBadgeUsage,
 } from "@/modules/badge-library/services/badge-library-service";
-import { listClassOptions, listCourseOptions } from "@/modules/catalog/services/course-service";
+import {
+  listClassOptions,
+  listEligibleCourseOptions,
+} from "@/modules/catalog/services/course-service";
 import { hasPermission } from "@/modules/access/services/faculty-permission-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import {
@@ -76,7 +79,7 @@ export default async function BadgeDefinitionPage({
     }));
   const isOwner = definition.createdByUserId === actor.id;
   const [courses, classes, usage, duplicates] = await Promise.all([
-    listCourseOptions(actor),
+    listEligibleCourseOptions(actor, { includeCourseId: definition.courseId }),
     listClassOptions(actor),
     isAdmin ? getBadgeUsage(actor, definitionId) : Promise.resolve(null),
     (async () => {

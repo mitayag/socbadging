@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./test-base";
+import { chooseCourse } from "./course-combobox-helper";
 
 type Fixture = Record<
   | "E2E_ADMIN_EMAIL"
@@ -129,9 +130,7 @@ test.describe.serial("v1.1.2 targeted acceptance", () => {
     await page.goto("/library");
     const panel = page.locator("details", { hasText: "Create Badge Definition" });
     await panel.locator("summary").click();
-    await panel
-      .getByLabel("Associated Course")
-      .selectOption({ label: `${courseCode} · ${courseTitle}` });
+    await chooseCourse(panel, "Associated Course", courseCode);
     await panel.getByLabel("Badge Name").fill(badgeName);
     await panel.getByLabel("Description").fill("Legacy badge overview that can be reformatted");
     await panel.getByLabel("Competencies").fill("Debugging and testing");

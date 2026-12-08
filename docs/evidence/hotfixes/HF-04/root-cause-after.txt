@@ -1,0 +1,9 @@
+HF-04 corrected state after centralized course creation + authoritative association
+
+Class association:
+id	course_id	course_code	title
+repro-cls-eth	repro-c-eth	6ETHACKING	ETHICAL HACKING SEM 1ST 2026
+
+Eligible Associated Course options for this faculty (new scoped query) — 6ETHACKING present:
+code	title
+6ETHACKING	Ethical Hacking

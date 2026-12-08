@@ -41,6 +41,7 @@ const periodOptions = {
 
 const classItem: ClassRowActionsProps["classItem"] = {
   id: "class-2019",
+  courseId: null,
   courseCode: "2019",
   title: "6IMAN",
   section: "CS201",
@@ -63,6 +64,7 @@ function renderActions(item = classItem) {
       actions={{ edit: vi.fn(), archive: vi.fn(), delete: vi.fn() }}
       canManage
       classItem={item}
+      courseOptions={[]}
       periodOptions={periodOptions}
     />,
   );

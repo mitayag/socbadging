@@ -4349,3 +4349,121 @@ body {
     width: 100%;
   }
 }
+
+/* Searchable combobox (HF-04) */
+.combobox-field {
+  position: relative;
+  min-width: 0;
+}
+.combobox {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.combobox-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.combobox-control .combobox-input {
+  width: 100%;
+  padding-left: 38px;
+  padding-right: 38px;
+}
+.combobox-icon {
+  position: absolute;
+  left: 13px;
+  display: inline-flex;
+  color: var(--muted);
+  pointer-events: none;
+}
+.combobox-indicator {
+  position: absolute;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+.combobox-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.combobox-clear:hover,
+.combobox-clear:focus-visible {
+  color: var(--text);
+  background: #eef2f7;
+}
+.combobox-list {
+  position: static;
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  max-height: 260px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: white;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+.combobox-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.combobox-option-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.combobox-option-check {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+.combobox-option.active,
+.combobox-option:hover {
+  background: #eef4fb;
+}
+.combobox-option.selected {
+  font-weight: 700;
+}
+.combobox-empty {
+  padding: 12px 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.combobox-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.faculty-dialog .combobox-list {
+  max-height: 220px;
+}
+@media (max-width: 600px) {
+  .combobox-list {
+    max-height: 200px;
+  }
+}

@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   findVersion: vi.fn(),
   findCourse: vi.fn(),
   findManyDefinitions: vi.fn(),
+  classCount: vi.fn(),
 }));
 
 vi.mock("@/platform/db/prisma", () => ({
@@ -19,7 +20,8 @@ vi.mock("@/platform/db/prisma", () => ({
     facultyRoleAssignment: { findMany: vi.fn().mockResolvedValue([]) },
     facultyPermissionGrant: { findMany: vi.fn().mockResolvedValue([]) },
     user: { findUnique: vi.fn().mockResolvedValue({ facultyProfile: { departmentId: null } }) },
-    course: { findUniqueOrThrow: mocks.findCourse },
+    course: { findUnique: mocks.findCourse, findUniqueOrThrow: mocks.findCourse },
+    class: { count: mocks.classCount },
     $transaction: vi.fn(),
   },
 }));
@@ -44,6 +46,7 @@ describe("badge library lifecycle rules", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.findCourse.mockResolvedValue({ id: "course-1", status: "ACTIVE" });
+    mocks.classCount.mockResolvedValue(1);
   });
 
   it("rolls definition status up from approved versions even when a newer draft exists", () => {
@@ -122,6 +125,24 @@ describe("badge library lifecycle rules", () => {
         new File([], "badge.png"),
       ),
     ).rejects.toThrow("active courses");
+  });
+
+  it("rejects proposals for courses outside the faculty teaching scope", async () => {
+    mocks.classCount.mockResolvedValue(0);
+    await expect(
+      createBadgeDefinition(
+        faculty,
+        {
+          courseId: "course-1",
+          name: "Badge",
+          description: "Long enough description",
+          competencies: "Competency",
+          assessmentCriteria: "Assessment criteria long enough",
+          issuingInstitution: "HAU SOC",
+        },
+        new File([], "badge.png"),
+      ),
+    ).rejects.toBeInstanceOf(AuthorizationError);
   });
 
   it("reports duplicate candidates without merging", async () => {

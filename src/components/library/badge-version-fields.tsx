@@ -1,5 +1,6 @@
 import type { BadgeDefinitionVersion } from "@prisma/client";
 
+import { CourseCombobox } from "@/components/courses/course-combobox";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 
 export function BadgeVersionFields({
@@ -30,17 +31,18 @@ export function BadgeVersionFields({
       : "";
   return (
     <>
-      <label className="field">
-        Associated Course
-        <select defaultValue={item?.courseId ?? ""} name="courseId" required>
-          <option value="">Select a course</option>
-          {courses.map((course) => (
-            <option key={course.id} value={course.id}>
-              {course.code} · {course.title}
-            </option>
-          ))}
-        </select>
-      </label>
+      <CourseCombobox
+        className="field combobox-field"
+        courses={courses}
+        defaultValue={item?.courseId ?? ""}
+        disabled={Boolean(item)}
+        helperText={
+          item
+            ? "A badge version remains associated with its original centralized course."
+            : "Search the centralized course this badge belongs to."
+        }
+        required
+      />
       <label className="field">
         Badge Name
         <input defaultValue={item?.name} maxLength={191} name="name" required />

@@ -19,7 +19,8 @@ import {
 import { prisma } from "@/platform/db/prisma";
 
 const classSchema = z.object({
-  courseCode: z.string().trim().min(2).max(100),
+  courseId: z.string().trim().max(191).optional(),
+  courseCode: z.string().trim().max(100).optional().or(z.literal("")),
   title: z.string().trim().min(2).max(191),
   section: z.string().trim().min(1).max(100),
   description: z.string().trim().max(4000).optional().or(z.literal("")),
@@ -187,12 +188,32 @@ export async function createClass(actor: Actor, raw: unknown) {
   requireRole(actor, "FACULTY");
   const input = classSchema.parse(raw);
   assertAcademicPeriodInputShape(input, { forCreate: true });
+  const requestedCourseId = input.courseId?.trim() ?? "";
+  const legacyCourseCode = input.courseCode?.trim() ?? "";
+  if (!requestedCourseId && legacyCourseCode.length < 2) {
+    throw new Error("Select a course from the catalog, or enter a course code for a legacy class.");
+  }
   return prisma.$transaction(async (tx) => {
     const period = await resolveClassAcademicPeriod(tx, input, { forCreate: true });
     if (!period) throw new Error("Select an academic period for the new class.");
+    let courseId: string | null = null;
+    let courseCode = legacyCourseCode;
+    if (requestedCourseId) {
+      const course = await tx.course.findUnique({
+        where: { id: requestedCourseId },
+        select: { id: true, code: true, status: true },
+      });
+      if (!course) throw new Error("Select a course that exists in the centralized catalog.");
+      if (course.status !== "ACTIVE") {
+        throw new Error("Archived courses cannot be assigned to a new class.");
+      }
+      courseId = course.id;
+      courseCode = course.code;
+    }
     const item = await tx.class.create({
       data: {
-        courseCode: input.courseCode,
+        courseId,
+        courseCode,
         title: input.title,
         section: input.section,
         description: input.description || null,
@@ -208,7 +229,7 @@ export async function createClass(actor: Actor, raw: unknown) {
         action: "class.created",
         entityType: "Class",
         entityId: item.id,
-        contextJson: { academicPeriodId: period.academicPeriodId },
+        contextJson: { academicPeriodId: period.academicPeriodId, courseId },
       },
     });
     return item;
@@ -224,22 +245,51 @@ export async function editClass(actor: Actor, classId: string, raw: unknown) {
       ownerUserId: true,
       deletedAt: true,
       academicPeriodId: true,
+      courseId: true,
+      courseCode: true,
     },
   });
   requireClassOwner(actor, existing.ownerUserId);
   if (existing.deletedAt) throw new Error("Deleted classes cannot be edited.");
+  const courseIdProvided = input.courseId !== undefined;
+  const requestedCourseId = input.courseId?.trim() ?? "";
+  const legacyCourseCode = input.courseCode?.trim() ?? "";
   return prisma.$transaction(async (tx) => {
     const period = await resolveClassAcademicPeriod(tx, input, {
       existingPeriodId: existing.academicPeriodId,
       forCreate: false,
     });
+    let courseData: { courseId: string | null; courseCode: string } | null = null;
+    let courseChanged = false;
+    if (courseIdProvided) {
+      if (requestedCourseId) {
+        const course = await tx.course.findUnique({
+          where: { id: requestedCourseId },
+          select: { id: true, code: true, status: true },
+        });
+        if (!course) throw new Error("Select a course that exists in the centralized catalog.");
+        if (course.status !== "ACTIVE" && course.id !== existing.courseId) {
+          throw new Error("Archived courses cannot be newly assigned to a class.");
+        }
+        courseData = { courseId: course.id, courseCode: course.code };
+        courseChanged = existing.courseId !== course.id;
+      } else {
+        courseData = {
+          courseId: null,
+          courseCode: legacyCourseCode || existing.courseCode,
+        };
+        courseChanged = existing.courseId !== null;
+      }
+    } else if (legacyCourseCode) {
+      courseData = { courseId: existing.courseId, courseCode: legacyCourseCode };
+    }
     const item = await tx.class.update({
       where: { id: classId },
       data: {
-        courseCode: input.courseCode,
         title: input.title,
         section: input.section,
         description: input.description || null,
+        ...(courseData ?? {}),
         ...(period
           ? {
               academicPeriodId: period.academicPeriodId,
@@ -252,10 +302,13 @@ export async function editClass(actor: Actor, classId: string, raw: unknown) {
     await tx.auditLog.create({
       data: {
         actorUserId: actor.id,
-        action: "class.updated",
+        action: courseChanged ? "class.course_mapped" : "class.updated",
         entityType: "Class",
         entityId: classId,
-        ...(period ? { contextJson: { academicPeriodId: period.academicPeriodId } } : {}),
+        contextJson: {
+          ...(period ? { academicPeriodId: period.academicPeriodId } : {}),
+          ...(courseData ? { courseId: courseData.courseId } : {}),
+        },
       },
     });
     return item;

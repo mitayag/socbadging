@@ -110,6 +110,80 @@ export async function listCourseOptions(actor: Actor, includeArchived = false) {
   });
 }
 
+export type EligibleCourseOption = {
+  id: string;
+  code: string;
+  title: string;
+  status: "ACTIVE" | "ARCHIVED";
+};
+
+/**
+ * Courses a staff member may use in the badge proposal workflow.
+ *
+ * Administrators see the full active catalog. Faculty only see courses linked to
+ * classes they still own (active or archived, never soft-deleted), so courses
+ * outside their authorized teaching scope are never disclosed. A course remains
+ * eligible while at least one owned, non-deleted class references it.
+ */
+export async function listEligibleCourseOptions(
+  actor: Actor,
+  options: { includeCourseId?: string } = {},
+): Promise<EligibleCourseOption[]> {
+  const staff = requireStaff(actor);
+  const select = { id: true, code: true, title: true, status: true } as const;
+  const includeCourseId = options.includeCourseId?.trim() || null;
+
+  if (staff.role === "ADMIN") {
+    return prisma.course.findMany({
+      where: includeCourseId
+        ? { OR: [{ status: "ACTIVE" }, { id: includeCourseId }] }
+        : { status: "ACTIVE" },
+      select,
+      orderBy: [{ code: "asc" }, { id: "asc" }],
+    });
+  }
+  if (staff.role !== "FACULTY") return [];
+
+  const ownedClasses = await prisma.class.findMany({
+    where: {
+      ownerUserId: staff.id,
+      deletedAt: null,
+      courseId: { not: null },
+    },
+    select: { courseId: true },
+  });
+  const courseIds = new Set(
+    ownedClasses.map((item) => item.courseId).filter((value): value is string => Boolean(value)),
+  );
+  if (includeCourseId) courseIds.add(includeCourseId);
+  if (!courseIds.size) return [];
+
+  return prisma.course.findMany({
+    where: {
+      id: { in: [...courseIds] },
+      ...(includeCourseId
+        ? { OR: [{ status: "ACTIVE" }, { id: includeCourseId }] }
+        : { status: "ACTIVE" }),
+    },
+    select,
+    orderBy: [{ code: "asc" }, { id: "asc" }],
+  });
+}
+
+export async function isCourseEligibleForActor(actor: Actor, courseId: string) {
+  const staff = requireStaff(actor);
+  if (staff.role === "ADMIN") return true;
+  if (staff.role !== "FACULTY") return false;
+  const count = await prisma.class.count({
+    where: {
+      ownerUserId: staff.id,
+      deletedAt: null,
+      courseId,
+    },
+  });
+  return count > 0;
+}
+
 export async function getCourse(actor: Actor, courseId: string) {
   requireStaff(actor);
   return prisma.course.findUniqueOrThrow({
@@ -262,7 +336,7 @@ export async function mapClassToCourse(actor: Actor, classId: string, courseId: 
   return prisma.$transaction(async (tx) => {
     const updated = await tx.class.update({
       where: { id: classId },
-      data: { courseId: course.id, courseCode: course.code, title: course.title },
+      data: { courseId: course.id, courseCode: course.code },
     });
     await tx.auditLog.create({
       data: {

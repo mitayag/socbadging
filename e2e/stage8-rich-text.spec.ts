@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./test-base";
+import { chooseCourse } from "./course-combobox-helper";
 
 type Fixture = Record<
   "E2E_ADMIN_EMAIL" | "E2E_ADMIN_PASSWORD" | "E2E_FACULTY_EMAIL" | "E2E_FACULTY_PASSWORD",
@@ -34,9 +35,7 @@ async function openCreateBadge(page: Page) {
   await page.goto("/library");
   const panel = page.locator("details", { hasText: "Create Badge Definition" });
   await panel.locator("summary").click();
-  await panel
-    .getByLabel("Associated Course")
-    .selectOption({ label: `${courseCode} · ${courseTitle}` });
+  await chooseCourse(panel, "Associated Course", courseCode);
   await panel.getByLabel("Grading Period").fill("Prelim");
   return panel;
 }
@@ -126,9 +125,7 @@ test("rich text toolbar supports the required formatting and preview", async ({ 
   await page.goto("/library");
   const panel = page.locator("details", { hasText: "Create Badge Definition" });
   await panel.locator("summary").click();
-  await panel
-    .getByLabel("Associated Course")
-    .selectOption({ label: `${toolbarCourse} · ${toolbarTitle}` });
+  await chooseCourse(panel, "Associated Course", toolbarCourse);
   await panel.getByLabel("Badge Name").fill(`Toolbar Badge ${toolbarSuffix}`);
   await panel.getByLabel("Grading Period").fill("Prelim");
 

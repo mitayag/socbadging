@@ -1,0 +1,10 @@
+HF-04 root-cause reproduction (synthetic isolated fixture)
+
+My Classes row:
+id	course_id	course_code	title
+repro-cls-eth	NULL	6ETHACKING	ETHICAL HACKING SEM 1ST 2026
+
+Legacy Associated Course options (all ACTIVE courses) — 6ETHACKING missing:
+code	title
+2292	6ADET
+6IOTSEC	IoT Security

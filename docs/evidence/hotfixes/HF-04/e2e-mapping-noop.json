@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-08T12:07:35.778Z",
+  "totals": {
+    "classes": 2,
+    "alreadyMapped": 0,
+    "uniqueCodeMatches": 0,
+    "uniqueTitleMatches": 0,
+    "ambiguous": 0,
+    "unmapped": 2,
+    "invalid": 0,
+    "deletedClasses": 0
+  },
+  "suggestions": [
+    {
+      "classId": "phase6-e2e-class",
+      "courseCode": "E2E-600",
+      "classTitle": "Phase 6 E2E",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": null,
+      "proposedCourseLabel": null,
+      "confidence": "NONE",
+      "status": "UNMAPPED",
+      "reason": "No centralized course matches the class code or exact title."
+    },
+    {
+      "classId": "phase6-e2e-class-two",
+      "courseCode": "E2E-601",
+      "classTitle": "Phase 6 E2E Second",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": null,
+      "proposedCourseLabel": null,
+      "confidence": "NONE",
+      "status": "UNMAPPED",
+      "reason": "No centralized course matches the class code or exact title."
+    }
+  ]
+}

@@ -8,7 +8,12 @@ import {
   getReviewScope,
   requirePermission,
 } from "@/modules/access/services/faculty-permission-service";
-import { requireRole, requireStaff } from "@/modules/identity/policies/authorization";
+import {
+  AuthorizationError,
+  requireRole,
+  requireStaff,
+} from "@/modules/identity/policies/authorization";
+import { isCourseEligibleForActor } from "@/modules/catalog/services/course-service";
 import type { Actor } from "@/modules/identity/types";
 import { validateRichTextField, richTextToPlainText } from "@/modules/badge-library/rich-text";
 import { prisma } from "@/platform/db/prisma";
@@ -368,8 +373,14 @@ export async function getBadgeUsage(actor: Actor, definitionId: string) {
 export async function createBadgeDefinition(actor: Actor, raw: unknown, file?: File) {
   const staff = requireStaff(actor);
   const input = normalizeVersionContent(versionInputSchema.parse(raw));
-  const course = await prisma.course.findUniqueOrThrow({ where: { id: input.courseId } });
+  const course = await prisma.course.findUnique({ where: { id: input.courseId } });
+  if (!course) throw new Error("Select a course from the centralized catalog.");
   if (course.status !== "ACTIVE") throw new Error("Badges can only be created for active courses.");
+  if (!(await isCourseEligibleForActor(staff, course.id))) {
+    throw new AuthorizationError(
+      "You are not authorized to propose a badge for a course outside your teaching scope.",
+    );
+  }
   if (!file?.size) throw new Error("Badge artwork is required");
   const buffer = Buffer.from(await file.arrayBuffer());
   const image = await validateBadgeImage(buffer, file.name);

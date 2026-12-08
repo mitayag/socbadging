@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 
 import { ClassAcademicPeriodFields } from "@/components/classes/class-academic-period-fields";
 import { ClassRowActions } from "@/components/classes/class-row-actions";
+import { CourseCombobox } from "@/components/courses/course-combobox";
 import { AppShell } from "@/components/layout/app-shell";
 import { DataTable } from "@/components/ui/data-table";
 import { listClassAcademicPeriodOptions } from "@/modules/academic-catalog/services/academic-period-service";
+import { listCourseOptions } from "@/modules/catalog/services/course-service";
 import {
   classPageSizes,
   listClasses,
@@ -55,11 +57,12 @@ export default async function ClassesPage({
   const sort = parseSort(params.sort);
   const pageSize = parsePageSize(params.pageSize);
   const page = Math.max(1, Number(params.page) || 1);
-  const [result, periodOptions] = await Promise.all([
+  const [result, periodOptions, courseOptions] = await Promise.all([
     listClasses(actor, params.q ?? "", page, { pageSize, sort }),
     actor.role === "FACULTY"
       ? listClassAcademicPeriodOptions(actor)
       : Promise.resolve({ years: [], calendars: [], terms: [] }),
+    actor.role === "FACULTY" ? listCourseOptions(actor) : Promise.resolve([]),
   ]);
   const hasFilters = Boolean(params.q || params.sort || params.pageSize);
   const pageHref = (nextPage: number) => {
@@ -104,9 +107,22 @@ export default async function ClassesPage({
             <summary className="panel-summary">Create Class</summary>
             <form action={createClassAction} className="form-grid">
               <HiddenQuery params={params} />
+              <CourseCombobox
+                className="field full combobox-field"
+                courses={courseOptions}
+                helperText={
+                  courseOptions.length
+                    ? "Select the centralized course this class teaches so it can participate in badge proposals. If the course is missing, an administrator must add it to the Course Catalog first."
+                    : "No centralized courses exist yet. An administrator must add a course to the Course Catalog before this class can participate in badge proposals."
+                }
+                optional={courseOptions.length === 0}
+                optionalLabel="Legacy class without a catalog course"
+                required={courseOptions.length > 0}
+                syncInputName="courseCode"
+              />
               <label className="field">
                 Course Code
-                <input maxLength={100} name="courseCode" required />
+                <input maxLength={100} name="courseCode" placeholder="e.g. 6ETHACKING" />
               </label>
               <label className="field">
                 Class Title
@@ -180,6 +196,7 @@ export default async function ClassesPage({
                   canManage={canManage}
                   classItem={{
                     id: item.id,
+                    courseId: item.courseId,
                     courseCode: item.courseCode,
                     title: item.title,
                     section: item.section,
@@ -197,6 +214,7 @@ export default async function ClassesPage({
                     status: item.status,
                     issuanceCount: item._count.badgeIssuances,
                   }}
+                  courseOptions={courseOptions}
                   periodOptions={periodOptions}
                 />
               ),

@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-12-08T12:06:57.956Z",
+  "totals": {
+    "classes": 8,
+    "alreadyMapped": 1,
+    "uniqueCodeMatches": 4,
+    "uniqueTitleMatches": 1,
+    "ambiguous": 1,
+    "unmapped": 1,
+    "invalid": 0,
+    "deletedClasses": 1
+  },
+  "suggestions": [
+    {
+      "classId": "cls-adet",
+      "courseCode": "2292",
+      "classTitle": "6ADET",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": "c-adet",
+      "proposedCourseLabel": "2292 — 6ADET",
+      "confidence": "HIGH",
+      "status": "UNIQUE_CODE_MATCH",
+      "reason": "Unique normalized course-code match."
+    },
+    {
+      "classId": "cls-eth",
+      "courseCode": "6ETHACKING",
+      "classTitle": "ETHICAL HACKING SEM 1ST 2026",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": "c-eth",
+      "proposedCourseLabel": "6ETHACKING — Ethical Hacking",
+      "confidence": "HIGH",
+      "status": "UNIQUE_CODE_MATCH",
+      "reason": "Unique normalized course-code match."
+    },
+    {
+      "classId": "cls-mapped",
+      "courseCode": "6ETHACKING",
+      "classTitle": "Already Mapped Section",
+      "existingCourseId": "c-eth",
+      "existingCourseLabel": "6ETHACKING — Ethical Hacking",
+      "proposedCourseId": "c-eth",
+      "proposedCourseLabel": "6ETHACKING — Ethical Hacking",
+      "confidence": "HIGH",
+      "status": "ALREADY_MAPPED",
+      "reason": "Class already references a centralized course."
+    },
+    {
+      "classId": "cls-deleted",
+      "courseCode": "6IOTSEC",
+      "classTitle": "Deleted Legacy Class",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": "c-iot",
+      "proposedCourseLabel": "6IOTSEC — IoT Security",
+      "confidence": "HIGH",
+      "status": "UNIQUE_CODE_MATCH",
+      "reason": "Unique normalized course-code match."
+    },
+    {
+      "classId": "cls-iot",
+      "courseCode": "6IOTSEC",
+      "classTitle": "IOT SECURITY",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": "c-iot",
+      "proposedCourseLabel": "6IOTSEC — IoT Security",
+      "confidence": "HIGH",
+      "status": "UNIQUE_CODE_MATCH",
+      "reason": "Unique normalized course-code match."
+    },
+    {
+      "classId": "cls-title",
+      "courseCode": "LEGACY-TITLE",
+      "classTitle": "Unique Title Course",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": "c-title",
+      "proposedCourseLabel": "UNIQUE-TITLE — Unique Title Course",
+      "confidence": "MEDIUM",
+      "status": "UNIQUE_TITLE_MATCH",
+      "reason": "Unique exact title match only. Requires authorized review before applying."
+    },
+    {
+      "classId": "cls-unmapped",
+      "courseCode": "NOPE-999",
+      "classTitle": "No Match At All",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": null,
+      "proposedCourseLabel": null,
+      "confidence": "NONE",
+      "status": "UNMAPPED",
+      "reason": "No centralized course matches the class code or exact title."
+    },
+    {
+      "classId": "cls-amb",
+      "courseCode": "UNKNOWN-AMB",
+      "classTitle": "Shared Ambiguous Title",
+      "existingCourseId": null,
+      "existingCourseLabel": null,
+      "proposedCourseId": null,
+      "proposedCourseLabel": null,
+      "confidence": "NONE",
+      "status": "AMBIGUOUS",
+      "reason": "Multiple centralized courses share the exact title (2)."
+    }
+  ]
+}

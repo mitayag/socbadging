@@ -5,6 +5,8 @@ import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
 
+import { chooseCourse } from "../course-combobox-helper";
+
 type Stage7Credentials = {
   baseUrl: string;
   scope: "STAGEH";
@@ -78,9 +80,7 @@ async function createAndApproveBadge(page: Page, name: string) {
   await page.goto("/library");
   const panel = page.locator("details", { hasText: "Create Badge Definition" });
   await ensureOpen(panel);
-  await panel
-    .getByLabel("Associated Course")
-    .selectOption({ label: `${stage7!.course.code} · ${stage7!.course.title}` });
+  await chooseCourse(panel, "Associated Course", stage7!.course.code);
   await panel.getByLabel("Badge Name").fill(name);
   await panel.getByLabel("Grading Period").fill("Prelim");
   await panel.getByLabel("Description").fill("Stage 7 production acceptance shared badge");
@@ -181,9 +181,7 @@ test.describe.serial("Stage 7 production acceptance", () => {
       await pageB.goto("/library?scope=mine");
       const proposalPanel = pageB.locator("details", { hasText: "Propose a Badge" });
       await ensureOpen(proposalPanel);
-      await proposalPanel
-        .getByLabel("Associated Course")
-        .selectOption({ label: `${stage7!.course.code} · ${stage7!.course.title}` });
+      await chooseCourse(proposalPanel, "Associated Course", stage7!.course.code);
       await proposalPanel
         .getByLabel("Badge Name")
         .fill(`STAGE7 E2E Proposal ${suffix} ${test.info().project.name}`);

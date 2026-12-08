@@ -10,6 +10,7 @@ import {
   type AcademicTermOption,
   type AcademicYearOption,
 } from "@/components/classes/class-academic-period-fields";
+import { CourseCombobox, type CourseComboboxOption } from "@/components/courses/course-combobox";
 import { ConfirmDialogButton } from "@/components/ui/confirm-dialog-button";
 import { CLASS_DELETION_BLOCKED_MESSAGE } from "@/modules/classes/constants";
 
@@ -18,6 +19,7 @@ type ClassAction = (formData: FormData) => void | Promise<void>;
 export type ClassRowActionsProps = {
   classItem: {
     id: string;
+    courseId: string | null;
     courseCode: string;
     title: string;
     section: string;
@@ -39,6 +41,7 @@ export type ClassRowActionsProps = {
     calendars: AcademicCalendarOption[];
     terms: AcademicTermOption[];
   };
+  courseOptions: CourseComboboxOption[];
   actions: {
     edit: ClassAction;
     archive: ClassAction;
@@ -50,6 +53,7 @@ export function ClassRowActions({
   classItem,
   canManage,
   periodOptions,
+  courseOptions,
   actions,
 }: ClassRowActionsProps) {
   const editDialog = useRef<HTMLDialogElement>(null);
@@ -139,6 +143,15 @@ export function ClassRowActions({
           </div>
           <input name="classId" type="hidden" value={classItem.id} />
           <div className="form-grid">
+            <CourseCombobox
+              className="field full combobox-field"
+              courses={courseOptions}
+              defaultValue={classItem.courseId ?? ""}
+              helperText="Link this class to its authoritative centralized course. Leave blank only for legacy classes that cannot yet be mapped."
+              optional
+              optionalLabel="Unmapped (legacy)"
+              syncInputName="courseCode"
+            />
             <label className="field">
               Course Code
               <input
