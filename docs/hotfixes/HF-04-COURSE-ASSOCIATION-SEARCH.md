@@ -173,8 +173,10 @@ overflow. Screenshots are stored in `docs/evidence/hotfixes/HF-04/`.
 ## 12. Git commit and CI
 
 Implementation commit: `23e4383`.
+Documentation commit: `0ec61ce`.
 Branch pushed to `origin/hotfix/consolidated-class-academic-catalog`; not merged,
-tagged or deployed. GitHub Quality CI result recorded in the completion report.
+tagged or deployed. GitHub Quality CI: **success** (run `48057475669`,
+2026-12-08).
 
 ## 13. Advisories carried forward
 
