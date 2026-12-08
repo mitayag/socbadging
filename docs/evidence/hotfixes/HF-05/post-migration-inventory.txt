@@ -1,0 +1,27 @@
+users_total	26
+students	50
+courses_total_active	6	3
+classes_total_active_archived_deleted	25	21	4	0
+classes_mapped_centralized_course	5
+classes_with_class_code	9
+classes_class_code_numeric	9
+classes_class_code_unresolved	16
+enrollments	50
+badge_definitions	17
+badge_versions	24
+class_badge_assignments	16
+issuances_total_active_revoked_expired	8	7	1	0
+notification_deliveries	9
+audit_records	788
+hf05_correction_audits	2
+migrations	43
+fp_issuances	adba25cadfe280351f298951d96370d5
+fp_users_credentials	88615b95f590f4abaadd8a38c452d4d5
+fp_enrollments	789645cd51fad8822d00a5efb6e12a0b
+fp_class_ids	eb1e46b8cf6036b8d4faafed7a7767da
+fp_badge_definitions	1ce8e06682be2107b60f02d71f610cb1
+fp_badge_versions	5287a7b5192ea9e3efa06771e6012d82
+signing_key_ids	cmw3a5v7k00000jmg13bywo4h:ACTIVE
+course_2292_code_title	6ADET	6ADET
+class_2292_code_course	2292	6ADET	6ADET
+class_6ethacking_code_course	NULL	6ETHACKING	Ethical Hacking

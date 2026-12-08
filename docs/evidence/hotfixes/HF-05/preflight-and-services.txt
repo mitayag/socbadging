@@ -1,0 +1,25 @@
+=== HOST ===
+badging-server
+Ubuntu 22.04.5 LTS
+x86_64
+=== DISK ===
+/dev/mapper/ubuntu--vg-ubuntu--lv   30G   23G  5.4G  81% /
+=== SERVICES ===
+db mariadb:11.8@sha256:d9f7eb2637296652f24b484afd5d246f759f49f5babcadc6a9e344c9acb75fbf Up 5 days (healthy)
+mailpit axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68 Up 5 days (healthy)
+signer hau-soc-badging-signer:v1.1.0-b73dfbd Up 3 days (healthy)
+web hau-soc-badging-web:v1.2.1-1386909 Up 37 seconds (healthy)
+worker hau-soc-badging-worker:v1.2.1-1386909 Up 39 seconds (healthy)
+=== IMAGES ===
+hau-soc-badging-migrate:v1.2.0-5833188 ac3401129eea 2.58GB
+hau-soc-badging-migrate:v1.2.1-1386909 72815c1acb83 2.36GB
+hau-soc-badging-web:v1.2.0-5833188 aba9b689058f 430MB
+hau-soc-badging-web:v1.2.1-1386909 9d4cfdfe2162 430MB
+hau-soc-badging-worker:v1.2.0-5833188 0d16fd3cc997 2.58GB
+hau-soc-badging-worker:v1.2.1-1386909 a1fe6a759a72 2.36GB
+=== HEALTH ===
+{"status":"ok","service":"hau-soc-badging-system","readiness":"ready","database":{"status":"ready"},"notifications":{"status":"ready","workerHeartbeat":"fresh"},"signer":{"status":"ready","keyId":"https://socbadging.hausoc.org/api/issuers/hau-soc/keys/staging-2026-11","cryptosuite":"eddsa-rdfc-2022"},"backupAgent":{"status":"ready","reachable":true,"checks":{"configuration":"ready","dependencies":"ready","storage":"ready","offsite":"not_configured"}}}
+=== MIGRATIONS ===
+20261208120000_hf01_class_soft_delete	2026-12-08 15:00:22.521
+20261208130000_hf03_academic_catalog	2026-12-08 15:00:26.379
+20261209100000_hf05_class_course_separation	2026-12-08 22:42:38.808

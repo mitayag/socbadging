@@ -1,0 +1,11 @@
+production_url=https://socbadging.hausoc.org
+health_http=200
+readiness=ready
+database=ready
+signer=ready
+worker_heartbeat=fresh
+backup_agent=ready
+public_credential_1=DataIntegrityProof staging-2026-11
+public_credential_2=DataIntegrityProof staging-2026-11
+protected_/catalog=307 /login
+protected_/library=307 /login
