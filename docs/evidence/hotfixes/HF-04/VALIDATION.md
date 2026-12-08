@@ -21,6 +21,11 @@ with `course_id = NULL` and the legacy all-active-courses selector returning onl
 `root-cause-after.txt` shows the class associated to the centralized
 `6ETHACKING — Ethical Hacking` course and the new scoped eligibility query returning it.
 
+The pre-fix Associated Course control was a standard dropdown, so its defect state is
+captured as SQL output rather than a UI screenshot. The historical pre-fix library
+surface is visible in `docs/evidence/stage-8j/ui-audit/faculty-library.png`; the
+HF-04 screenshots capture the corrected searchable selector.
+
 ## Unit tests
 
 ```text
@@ -118,6 +123,13 @@ npm run build     -> production build passed
 
 The build used `DATABASE_URL=<badging_hf04_test>` and
 `APP_URL=http://127.0.0.1:3100`.
+
+## Supporting evidence files
+
+- `authorization-results.txt` — scope and server-side rejection results.
+- `database-migration-decision.txt` — no new migration; opt-in backfill only.
+- `class-to-course-mapping-*.json` — machine-readable mapping reports.
+- `credential-fingerprint-{before,after}.txt` — signed-credential integrity.
 
 ## Production safety
 

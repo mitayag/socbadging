@@ -1,0 +1,23 @@
+HF-04 database migration decision
+
+No new Prisma migration was required for HF-04.
+
+Reason:
+  - The centralized `courses` table and the nullable `classes.course_id` foreign key
+    already exist from earlier releases.
+  - HF-04 only changes application queries, forms, server-side validation and an
+    opt-in legacy mapping backfill.
+  - The legacy mapping script updates only `classes.course_id` and
+    `classes.course_code` for unique normalized course-code matches. It does not
+    create, merge or delete Course records and does not touch credentials,
+    issuances, badge definitions, versions or signing keys.
+
+Preserved pending migrations:
+  - 20261208120000_hf01_class_soft_delete
+  - 20261208130000_hf03_academic_catalog
+
+Rehearsal:
+  - All migrations were applied only to isolated local databases:
+    badging_hf04_test, badging_hf04_e2e, badging_hf04_mapping,
+    badging_hf04_repro and badging_hf04_repro_before.
+  - The production database was not accessed or modified.

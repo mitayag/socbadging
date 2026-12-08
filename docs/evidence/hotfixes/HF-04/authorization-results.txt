@@ -1,0 +1,29 @@
+HF-04 authorization and scope validation (sanitized)
+
+Unit tests (npm test targeted subset):
+  PASS  scopes faculty to courses linked to their non-deleted classes
+  PASS  does not query courses for faculty without mapped classes
+  PASS  treats a faculty course as eligible only while an owned class references it
+  PASS  always allows administrators
+  PASS  rejects proposals for courses outside the faculty teaching scope
+  PASS  prevents duplicate course options in the selector
+
+Integration tests (isolated MariaDB):
+  PASS  accepts an authorized proposal and rejects unauthorized or invalid course ids
+  PASS  reproduces the missing-course defect and exposes it only after association
+  PASS  keeps course eligibility through archive and while another class remains after delete
+  PASS  applies only unique authoritative legacy code mappings
+  PASS  administrator catalog mutations remain Administrator-only (HF-03 regression)
+
+Playwright:
+  PASS  faculty without an associated class cannot see or select the course (desktop)
+  PASS  faculty without an associated class cannot see or select the course (mobile)
+  PASS  faculty submits a proposal for the correct centralized course (desktop + mobile)
+  PASS  faculty cannot approve the proposal (Approve & Publish absent)
+
+Notes:
+  - The selector query returns only courses linked to the authenticated Faculty
+    member's own non-deleted classes (active or archived).
+  - The server re-validates the submitted Course ID; invalid, archived or
+    out-of-scope IDs are rejected even when the UI is bypassed.
+  - Administrator and delegated approval boundaries are unchanged.
