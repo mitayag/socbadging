@@ -12,6 +12,7 @@ export type ConfirmDialogButtonProps = {
   danger?: boolean;
   trigger?: ReactNode;
   triggerClassName?: string;
+  triggerTitle?: string;
   disabled?: boolean;
   disabledReason?: string;
 };
@@ -26,6 +27,7 @@ export function ConfirmDialogButton({
   danger = true,
   trigger,
   triggerClassName,
+  triggerTitle,
   disabled = false,
   disabledReason,
 }: ConfirmDialogButtonProps) {
@@ -67,6 +69,7 @@ export function ConfirmDialogButton({
         aria-label={trigger ? triggerLabel : undefined}
         className={triggerClass}
         onClick={() => dialog.current?.showModal()}
+        title={triggerTitle}
         type="button"
       >
         {trigger ?? triggerLabel}

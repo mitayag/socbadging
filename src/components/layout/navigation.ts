@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   LifeBuoy,
   BookMarked,
+  CalendarDays,
+  CalendarRange,
   Settings,
   UserRound,
   Users,
@@ -37,6 +39,8 @@ const dashboard: NavigationItem = {
 };
 const adminItems: NavigationItem[] = [
   { label: "Course Catalog", href: "/catalog", icon: BookMarked, phase: "available" },
+  { label: "Academic Years", href: "/academic-years", icon: CalendarDays, phase: "available" },
+  { label: "Academic Terms", href: "/academic-terms", icon: CalendarRange, phase: "available" },
   { label: "Badge Library", href: "/library", icon: Library, phase: "available" },
   {
     label: "Badge Issuance Monitoring",

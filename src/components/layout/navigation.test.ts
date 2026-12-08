@@ -10,6 +10,8 @@ describe("getNavigationItems", () => {
       "Archived Classes",
       "Issued Badges",
       "Course Catalog",
+      "Academic Years",
+      "Academic Terms",
       "Badge Library",
       "Badge Issuance Monitoring",
       "Departments",

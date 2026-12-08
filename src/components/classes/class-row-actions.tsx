@@ -4,7 +4,12 @@ import { Archive, Pencil, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRef, type MouseEvent } from "react";
 
-import { AcademicYearField } from "@/components/classes/academic-year-field";
+import {
+  ClassAcademicPeriodFields,
+  type AcademicCalendarOption,
+  type AcademicTermOption,
+  type AcademicYearOption,
+} from "@/components/classes/class-academic-period-fields";
 import { ConfirmDialogButton } from "@/components/ui/confirm-dialog-button";
 import { CLASS_DELETION_BLOCKED_MESSAGE } from "@/modules/classes/constants";
 
@@ -18,11 +23,22 @@ export type ClassRowActionsProps = {
     section: string;
     term: string;
     academicYear: string;
+    academicPeriod: {
+      id: string;
+      academicYearId: string;
+      academicCalendarId: string;
+      academicTermId: string;
+    } | null;
     description: string | null;
     status: "ACTIVE" | "ARCHIVED";
     issuanceCount: number;
   };
   canManage: boolean;
+  periodOptions: {
+    years: AcademicYearOption[];
+    calendars: AcademicCalendarOption[];
+    terms: AcademicTermOption[];
+  };
   actions: {
     edit: ClassAction;
     archive: ClassAction;
@@ -30,7 +46,12 @@ export type ClassRowActionsProps = {
   };
 };
 
-export function ClassRowActions({ classItem, canManage, actions }: ClassRowActionsProps) {
+export function ClassRowActions({
+  classItem,
+  canManage,
+  periodOptions,
+  actions,
+}: ClassRowActionsProps) {
   const editDialog = useRef<HTMLDialogElement>(null);
   const title = `${classItem.courseCode} · ${classItem.title}`;
   const deleteBlocked = classItem.issuanceCount > 0;
@@ -75,6 +96,7 @@ export function ClassRowActions({ classItem, canManage, actions }: ClassRowActio
             trigger={<Archive aria-hidden="true" size={16} />}
             triggerClassName="icon-button danger"
             triggerLabel={`Archive ${title}`}
+            triggerTitle="Archive class"
           />
           <ConfirmDialogButton
             action={actions.delete}
@@ -87,6 +109,7 @@ export function ClassRowActions({ classItem, canManage, actions }: ClassRowActio
             trigger={<Trash2 aria-hidden="true" size={16} />}
             triggerClassName="icon-button danger"
             triggerLabel={`Delete ${title}`}
+            triggerTitle="Delete class"
           />
         </>
       ) : (
@@ -134,11 +157,25 @@ export function ClassRowActions({ classItem, canManage, actions }: ClassRowActio
               Section
               <input defaultValue={classItem.section} maxLength={100} name="section" required />
             </label>
-            <label className="field">
-              Term
-              <input defaultValue={classItem.term} maxLength={100} name="term" required />
-            </label>
-            <AcademicYearField defaultValue={classItem.academicYear} />
+            <ClassAcademicPeriodFields
+              calendars={periodOptions.calendars}
+              defaultValue={
+                classItem.academicPeriod
+                  ? {
+                      academicYearId: classItem.academicPeriod.academicYearId,
+                      academicCalendarId: classItem.academicPeriod.academicCalendarId,
+                      academicTermId: classItem.academicPeriod.academicTermId,
+                    }
+                  : null
+              }
+              existingPeriodId={classItem.academicPeriod?.id ?? null}
+              legacyLabel={
+                classItem.academicPeriod ? null : `${classItem.term} · ${classItem.academicYear}`
+              }
+              mode="edit"
+              terms={periodOptions.terms}
+              years={periodOptions.years}
+            />
             <label className="field full">
               Description
               <input

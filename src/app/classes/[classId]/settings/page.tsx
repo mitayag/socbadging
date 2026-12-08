@@ -84,12 +84,24 @@ export default async function ClassSettingsPage({
           <h2>{item.title}</h2>
           <dl className="credential-facts">
             <div>
+              <dt>Academic Calendar</dt>
+              <dd>{item.academicPeriod?.term.calendar.name ?? "Legacy / unresolved"}</dd>
+            </div>
+            <div>
               <dt>Term</dt>
-              <dd>{item.term}</dd>
+              <dd>{item.academicPeriod?.term.name ?? item.term}</dd>
             </div>
             <div>
               <dt>Academic Year</dt>
-              <dd>{item.academicYear}</dd>
+              <dd>{item.academicPeriod?.academicYear.label ?? item.academicYear}</dd>
+            </div>
+            <div>
+              <dt>Period Status</dt>
+              <dd>
+                {item.academicPeriod
+                  ? item.academicPeriod.status
+                  : "Legacy values preserved — assign a catalog period to resolve"}
+              </dd>
             </div>
             <div>
               <dt>Status</dt>

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { AcademicYearField } from "@/components/classes/academic-year-field";
+import { ClassAcademicPeriodFields } from "@/components/classes/class-academic-period-fields";
 import { ClassRowActions } from "@/components/classes/class-row-actions";
 import { AppShell } from "@/components/layout/app-shell";
 import { DataTable } from "@/components/ui/data-table";
+import { listClassAcademicPeriodOptions } from "@/modules/academic-catalog/services/academic-period-service";
 import {
   classPageSizes,
   listClasses,
@@ -54,7 +55,12 @@ export default async function ClassesPage({
   const sort = parseSort(params.sort);
   const pageSize = parsePageSize(params.pageSize);
   const page = Math.max(1, Number(params.page) || 1);
-  const result = await listClasses(actor, params.q ?? "", page, { pageSize, sort });
+  const [result, periodOptions] = await Promise.all([
+    listClasses(actor, params.q ?? "", page, { pageSize, sort }),
+    actor.role === "FACULTY"
+      ? listClassAcademicPeriodOptions(actor)
+      : Promise.resolve({ years: [], calendars: [], terms: [] }),
+  ]);
   const hasFilters = Boolean(params.q || params.sort || params.pageSize);
   const pageHref = (nextPage: number) => {
     const next = new URLSearchParams();
@@ -110,12 +116,13 @@ export default async function ClassesPage({
                 Section
                 <input maxLength={100} name="section" required />
               </label>
-              <label className="field">
-                Term
-                <input maxLength={100} name="term" placeholder="First Semester" required />
-              </label>
-              <AcademicYearField />
-              <label className="field">
+              <ClassAcademicPeriodFields
+                calendars={periodOptions.calendars}
+                mode="create"
+                terms={periodOptions.terms}
+                years={periodOptions.years}
+              />
+              <label className="field full">
                 Description
                 <input maxLength={4000} name="description" />
               </label>
@@ -142,7 +149,10 @@ export default async function ClassesPage({
             {
               key: "term",
               header: "Term / Academic Year",
-              render: (item) => `${item.term} · ${item.academicYear}`,
+              render: (item) =>
+                item.academicPeriod
+                  ? `${item.academicPeriod.term.name} · ${item.academicPeriod.academicYear.label} (${item.academicPeriod.term.calendar.code})`
+                  : `${item.term} · ${item.academicYear} (legacy)`,
             },
             {
               key: "owner",
@@ -175,10 +185,19 @@ export default async function ClassesPage({
                     section: item.section,
                     term: item.term,
                     academicYear: item.academicYear,
+                    academicPeriod: item.academicPeriod
+                      ? {
+                          id: item.academicPeriod.id,
+                          academicYearId: item.academicPeriod.academicYear.id,
+                          academicCalendarId: item.academicPeriod.term.calendar.id,
+                          academicTermId: item.academicPeriod.term.id,
+                        }
+                      : null,
                     description: item.description,
                     status: item.status,
                     issuanceCount: item._count.badgeIssuances,
                   }}
+                  periodOptions={periodOptions}
                 />
               ),
             },

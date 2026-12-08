@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 import type { Page } from "@playwright/test";
 
+import { selectAcademicPeriod } from "./class-period-helper";
 import { expect, test } from "./test-base";
 
 type Fixture = Record<"E2E_FACULTY_EMAIL" | "E2E_FACULTY_PASSWORD", string>;
@@ -32,8 +33,7 @@ test("Faculty sees Direct Badge Issuance with search and multi-student selection
   await panel.getByLabel("Course Code").fill(`S8E-${suffix}`);
   await panel.getByLabel("Class Title").fill(`Stage 8E Direct Issuance ${suffix}`);
   await panel.getByLabel("Section").fill("A");
-  await panel.getByLabel("Term").fill("First Semester");
-  await panel.getByLabel("Academic Year").fill("2026-2027");
+  await selectAcademicPeriod(panel);
   await panel.getByRole("button", { name: "Create Class" }).click();
   await expect(page.getByText("Class created successfully.")).toBeVisible();
   const row = page.getByRole("row", { name: new RegExp(suffix) }).first();

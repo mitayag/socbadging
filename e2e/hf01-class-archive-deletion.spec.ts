@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 import type { Page } from "@playwright/test";
 
+import { selectAcademicPeriod } from "./class-period-helper";
 import { expect, test } from "./test-base";
 
 type Fixture = Record<"E2E_FACULTY_EMAIL" | "E2E_FACULTY_PASSWORD", string>;
@@ -55,8 +56,7 @@ test.describe.serial("HF-01 class archive, restore and deletion", () => {
     await createPanel.getByLabel("Course Code").fill(courseCode);
     await createPanel.getByLabel("Class Title").fill(classTitle);
     await createPanel.getByLabel("Section").fill("A");
-    await createPanel.getByLabel("Term").fill("First Semester");
-    await createPanel.getByLabel("Academic Year").fill("2026-2027");
+    await selectAcademicPeriod(createPanel);
     await createPanel.getByRole("button", { name: "Create Class" }).click();
     await expect(page.getByText("Class created successfully.")).toBeVisible({ timeout: 15_000 });
     await expect(activeRow(page, courseCode)).toHaveCount(1);

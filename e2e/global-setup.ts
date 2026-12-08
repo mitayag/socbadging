@@ -7,6 +7,8 @@ import argon2 from "argon2";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
+import { CANONICAL_ACADEMIC_CALENDARS } from "../src/modules/academic-catalog/academic-calendar-shared";
+
 const prefix = "phase6-e2e-";
 const activePublicId = "A".repeat(32);
 const expiredPublicId = "B".repeat(32);
@@ -43,6 +45,47 @@ function emptyRevocationList(): string {
   compressed[8] = 0;
   compressed[9] = 3;
   return `u${compressed.toString("base64url")}`;
+}
+
+async function seedAcademicCatalog(prisma: PrismaClient) {
+  const yearId = "year-2026-2027";
+  await prisma.academicYear.create({
+    data: {
+      id: yearId,
+      startYear: 2026,
+      endYear: 2027,
+      label: "2026-2027",
+      available: true,
+    },
+  });
+  const termIds: string[] = [];
+  for (const calendar of CANONICAL_ACADEMIC_CALENDARS) {
+    const calendarId = `calendar-${calendar.code.toLowerCase()}`;
+    await prisma.academicCalendar.create({
+      data: { id: calendarId, code: calendar.code, name: calendar.name, available: true },
+    });
+    for (const term of calendar.terms) {
+      const termId = `term-${calendar.code.toLowerCase()}-${term.sequence}`;
+      termIds.push(termId);
+      await prisma.academicTerm.create({
+        data: {
+          id: termId,
+          calendarId,
+          name: term.name,
+          sequence: term.sequence,
+          available: term.available,
+        },
+      });
+    }
+  }
+  await prisma.academicPeriod.createMany({
+    data: termIds.map((termId) => ({
+      id: `period-2026-2027-${termId}`,
+      academicYearId: yearId,
+      termId,
+      status: "OPEN" as const,
+    })),
+  });
 }
 
 async function signDocument(
@@ -322,6 +365,7 @@ export default async function globalSetup() {
   } finally {
     await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1");
   }
+  await seedAcademicCatalog(prisma);
   const passwordHash = await argon2.hash(password);
   await prisma.user.createMany({
     data: [

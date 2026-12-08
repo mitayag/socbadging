@@ -65,6 +65,7 @@ export function ArchivedClassRowActions({
             trigger={<RotateCcw aria-hidden="true" size={16} />}
             triggerClassName="icon-button"
             triggerLabel={`Restore ${title}`}
+            triggerTitle="Restore class"
           />
           <ConfirmDialogButton
             action={actions.delete}
@@ -77,6 +78,7 @@ export function ArchivedClassRowActions({
             trigger={<Trash2 aria-hidden="true" size={16} />}
             triggerClassName="icon-button danger"
             triggerLabel={`Delete ${title}`}
+            triggerTitle="Delete class"
           />
         </>
       ) : (

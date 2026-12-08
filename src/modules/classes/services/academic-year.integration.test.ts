@@ -55,6 +55,26 @@ function classInput(
   };
 }
 
+async function ensureAcademicYear(label: string) {
+  const startYear = Number(label.slice(0, 4));
+  const endYear = Number(label.slice(5));
+  const year = await prisma.academicYear.upsert({
+    where: { label },
+    create: { label, startYear, endYear, available: true },
+    update: {},
+  });
+  const terms = await prisma.academicTerm.findMany({ select: { id: true } });
+  for (const term of terms) {
+    await prisma.academicPeriod.upsert({
+      where: {
+        academicYearId_termId: { academicYearId: year.id, termId: term.id },
+      },
+      create: { academicYearId: year.id, termId: term.id, status: "OPEN" },
+      update: {},
+    });
+  }
+}
+
 beforeEach(async () => {
   fixture = await createFixture();
 });
@@ -71,6 +91,7 @@ describe("HF-02 academic year integration", () => {
     ["2026 - 2027", "2026-2027"],
     ["2026\u20142027", "2026-2027"],
   ])("creates a class from %j and stores the canonical %j", async (input, expected) => {
+    await ensureAcademicYear(expected);
     const created = await createClass(fixture.faculty, classInput(input));
     const stored = await prisma.class.findUniqueOrThrow({ where: { id: created.id } });
 
@@ -102,7 +123,7 @@ describe("HF-02 academic year integration", () => {
     expect(after.ownerUserId).toBe(before.ownerUserId);
     expect(after.createdAt).toEqual(before.createdAt);
     expect(after.title).toBe("6IMAN Updated");
-    expect(after.term).toBe("First Semester");
+    expect(after.term).toBe("1st Semester");
     expect(after.academicYear).toBe("2026-2027");
   });
 

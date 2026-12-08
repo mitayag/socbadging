@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 import type { Page } from "@playwright/test";
 
+import { selectAcademicPeriod } from "./class-period-helper";
 import { expect, test } from "./test-base";
 
 type Fixture = Record<"E2E_FACULTY_EMAIL" | "E2E_FACULTY_PASSWORD", string>;
@@ -13,7 +14,6 @@ const evidence = resolve(process.cwd(), "docs/evidence/hotfixes/HF-02");
 const suffix = `${Date.now()}`.slice(-8);
 const courseCode = `HF02-E2E-${suffix}`;
 const classTitle = `HF-02 Academic Year ${suffix}`;
-const academicYearMessage = "Enter two consecutive four-digit years, such as 2026-2027.";
 
 async function login(page: Page) {
   await page.goto("/login");
@@ -48,7 +48,7 @@ async function openEditDialog(page: Page) {
 }
 
 test.describe.serial("HF-02 academic year validation", () => {
-  test("accepts, normalizes and saves 2026-2027 in create and edit flows", async ({ page }) => {
+  test("accepts, preserves and edits a centralized 2026-2027 academic period", async ({ page }) => {
     mkdirSync(evidence, { recursive: true });
     const project = test.info().project.name;
 
@@ -60,33 +60,25 @@ test.describe.serial("HF-02 academic year validation", () => {
     await createPanel.getByLabel("Course Code").fill(courseCode);
     await createPanel.getByLabel("Class Title").fill(classTitle);
     await createPanel.getByLabel("Section").fill("CS201");
-    await createPanel.getByLabel("Term").fill("First Semester");
-    await createPanel.getByLabel("Academic Year").fill("2026-2027");
+    await selectAcademicPeriod(createPanel);
     await createPanel.getByRole("button", { name: "Create Class" }).click();
     await expect(page.getByText("Class created successfully.")).toBeVisible({ timeout: 15_000 });
 
     const createdRow = classRow(page, courseCode);
     await expect(createdRow).toHaveCount(1);
+    await expect(createdRow).toContainText("1st Semester");
     await expect(createdRow).toContainText("2026-2027");
 
     let dialog = await openEditDialog(page);
     await expectDialogWithinViewport(page);
-    const yearInput = dialog.getByLabel("Academic Year");
-    const browserState = await yearInput.evaluate((element: HTMLInputElement) => ({
-      pattern: element.pattern,
-      value: element.value,
-      patternMismatch: element.validity.patternMismatch,
-      valid: element.checkValidity(),
-    }));
-    expect(browserState.value).toBe("2026-2027");
-    expect(browserState.pattern).not.toContain("\\\\");
-    expect(browserState.patternMismatch).toBe(false);
-    expect(browserState.valid).toBe(true);
-    await page.screenshot({ path: resolve(evidence, `edit-dialog-${project}.png`) });
+    await expect(dialog.getByLabel("Academic Calendar")).toHaveValue(/.+/);
+    await expect(dialog.getByLabel("Academic Year")).toHaveValue(/.+/);
+    await expect(dialog.getByLabel("Academic Term")).toHaveValue(/.+/);
+    await page.screenshot({ path: resolve(evidence, `period-dialog-${project}.png`) });
 
     await dialog.getByRole("button", { name: "Save Changes" }).click();
     await expect(page.getByText("Class updated successfully.")).toBeVisible({ timeout: 15_000 });
-    await expect(classRow(page, courseCode)).toContainText("2026-2027");
+    await expect(classRow(page, courseCode)).toContainText("1st Semester");
 
     dialog = await openEditDialog(page);
     await dialog.getByLabel("Class Title").fill(`${classTitle} Updated`);
@@ -94,25 +86,7 @@ test.describe.serial("HF-02 academic year validation", () => {
     await expect(page.getByText("Class updated successfully.")).toBeVisible({ timeout: 15_000 });
     await expect(classRow(page, courseCode)).toContainText(`${classTitle} Updated`);
     await expect(classRow(page, courseCode)).toContainText("2026-2027");
-
-    dialog = await openEditDialog(page);
-    await dialog.getByLabel("Class Title").fill(`${classTitle} Guard`);
-    await dialog.getByLabel("Academic Year").fill("2026-2028");
-    await expect(dialog.getByText(academicYearMessage)).toBeVisible();
-    await dialog.getByRole("button", { name: "Save Changes" }).click();
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(academicYearMessage)).toBeVisible();
-    await page.screenshot({ path: resolve(evidence, `invalid-academic-year-${project}.png`) });
-
-    const invalidYear = dialog.getByLabel("Academic Year");
-    await invalidYear.fill("2026\u20132027");
-    await invalidYear.press("Tab");
-    await expect(invalidYear).toHaveValue("2026-2027");
-    await dialog.getByRole("button", { name: "Save Changes" }).click();
-    await expect(page.getByText("Class updated successfully.")).toBeVisible({ timeout: 15_000 });
-    await expect(classRow(page, courseCode)).toContainText(`${classTitle} Guard`);
-    await expect(classRow(page, courseCode)).toContainText("2026-2027");
-    await page.screenshot({ path: resolve(evidence, `saved-academic-year-${project}.png`) });
+    await page.screenshot({ path: resolve(evidence, `saved-period-${project}.png`) });
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

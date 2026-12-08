@@ -24,6 +24,11 @@ enum ClassStatus {
   ARCHIVED
 }
 
+enum AcademicPeriodStatus {
+  OPEN
+  CLOSED
+}
+
 enum EnrollmentStatus {
   ACTIVE
   REMOVED
@@ -448,6 +453,71 @@ model FacultyRoleAssignment {
   @@map("faculty_role_assignments")
 }
 
+model AcademicYear {
+  id        String           @id @default(cuid())
+  startYear Int              @map("start_year")
+  endYear   Int              @map("end_year")
+  label     String           @unique @db.VarChar(20)
+  available Boolean          @default(true)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+  periods   AcademicPeriod[]
+
+  @@unique([startYear, endYear])
+  @@index([available, label])
+  @@map("academic_years")
+}
+
+model AcademicCalendar {
+  id              String          @id @default(cuid())
+  code            String          @unique @db.VarChar(32)
+  name            String          @db.VarChar(100)
+  available       Boolean         @default(true)
+  currentPeriodId String?         @unique @map("current_period_id")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  currentPeriod   AcademicPeriod? @relation("AcademicCalendarCurrentPeriod", fields: [currentPeriodId], references: [id], onDelete: SetNull)
+  terms           AcademicTerm[]  @relation("AcademicTermCalendar")
+
+  @@index([available, code])
+  @@map("academic_calendars")
+}
+
+model AcademicTerm {
+  id         String           @id @default(cuid())
+  calendarId String           @map("calendar_id")
+  name       String           @db.VarChar(100)
+  sequence   Int
+  available  Boolean          @default(true)
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+  calendar   AcademicCalendar @relation("AcademicTermCalendar", fields: [calendarId], references: [id], onDelete: Restrict)
+  periods    AcademicPeriod[]
+
+  @@unique([calendarId, name])
+  @@unique([calendarId, sequence])
+  @@index([calendarId, available, sequence])
+  @@map("academic_terms")
+}
+
+model AcademicPeriod {
+  id             String               @id @default(cuid())
+  academicYearId String               @map("academic_year_id")
+  termId         String               @map("term_id")
+  status         AcademicPeriodStatus @default(OPEN)
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+  academicYear   AcademicYear         @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  term           AcademicTerm         @relation(fields: [termId], references: [id], onDelete: Restrict)
+  classes        Class[]
+  currentFor     AcademicCalendar?    @relation("AcademicCalendarCurrentPeriod")
+
+  @@unique([academicYearId, termId])
+  @@index([termId])
+  @@index([status])
+  @@map("academic_periods")
+}
+
 model Course {
   id               String                   @id @default(cuid())
   code             String                   @db.VarChar(100)
@@ -481,6 +551,7 @@ model Class {
   section                 String                        @db.VarChar(100)
   term                    String                        @db.VarChar(100)
   academicYear            String                        @map("academic_year") @db.VarChar(20)
+  academicPeriodId        String?                       @map("academic_period_id")
   description             String?                       @db.Text
   status                  ClassStatus                   @default(ACTIVE)
   deletedAt               DateTime?                     @map("deleted_at")
@@ -488,6 +559,7 @@ model Class {
   updatedAt               DateTime                      @updatedAt @map("updated_at")
   owner                   User                          @relation("ClassOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
   course                  Course?                       @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  academicPeriod          AcademicPeriod?               @relation(fields: [academicPeriodId], references: [id], onDelete: Restrict)
   enrollments             ClassStudent[]
   badgeTemplates          BadgeTemplate[]
   badgeAssignments        ClassBadgeAssignment[]
@@ -502,6 +574,7 @@ model Class {
   @@index([courseId])
   @@index([courseCode])
   @@index([title])
+  @@index([academicPeriodId])
   @@map("classes")
 }
 

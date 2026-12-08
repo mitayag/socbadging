@@ -8,7 +8,10 @@ import {
   requireStaff,
 } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
-import { ACADEMIC_YEAR_MESSAGE, normalizeAcademicYear } from "@/modules/classes/academic-year";
+import {
+  assertAcademicPeriodInputShape,
+  resolveClassAcademicPeriod,
+} from "@/modules/academic-catalog/services/academic-period-service";
 import {
   CLASS_DELETION_BLOCKED_MESSAGE,
   CLASS_DELETION_IN_PROGRESS_MESSAGE,
@@ -19,15 +22,13 @@ const classSchema = z.object({
   courseCode: z.string().trim().min(2).max(100),
   title: z.string().trim().min(2).max(191),
   section: z.string().trim().min(1).max(100),
-  term: z.string().trim().min(2).max(100),
-  academicYear: z
-    .string()
-    .trim()
-    .transform((value) => normalizeAcademicYear(value))
-    .refine((value): value is string => value !== null, {
-      message: ACADEMIC_YEAR_MESSAGE,
-    }),
   description: z.string().trim().max(4000).optional().or(z.literal("")),
+  academicPeriodMode: z.enum(["period", "preserve"]).optional(),
+  academicYearId: z.string().trim().optional(),
+  academicCalendarId: z.string().trim().optional(),
+  academicTermId: z.string().trim().optional(),
+  academicYear: z.string().trim().optional(),
+  term: z.string().trim().optional(),
 });
 
 export const classPageSizes = [5, 10, 25, 50] as const;
@@ -102,6 +103,12 @@ export async function listClasses(
     where,
     include: {
       owner: { select: { name: true, email: true } },
+      academicPeriod: {
+        include: {
+          academicYear: { select: { id: true, label: true } },
+          term: { include: { calendar: { select: { id: true, code: true, name: true } } } },
+        },
+      },
       _count: { select: { badgeIssuances: true } },
     },
     orderBy: classOrderBy(options.sort ?? "updated"),
@@ -153,6 +160,12 @@ export async function listArchivedClasses(
     where,
     include: {
       owner: { select: { name: true, email: true } },
+      academicPeriod: {
+        include: {
+          academicYear: { select: { id: true, label: true } },
+          term: { include: { calendar: { select: { id: true, code: true, name: true } } } },
+        },
+      },
       _count: { select: { badgeIssuances: true } },
     },
     orderBy: archivedOrderBy(options.sort ?? "updated"),
@@ -173,9 +186,21 @@ export async function listArchivedClasses(
 export async function createClass(actor: Actor, raw: unknown) {
   requireRole(actor, "FACULTY");
   const input = classSchema.parse(raw);
+  assertAcademicPeriodInputShape(input, { forCreate: true });
   return prisma.$transaction(async (tx) => {
+    const period = await resolveClassAcademicPeriod(tx, input, { forCreate: true });
+    if (!period) throw new Error("Select an academic period for the new class.");
     const item = await tx.class.create({
-      data: { ...input, description: input.description || null, ownerUserId: actor.id },
+      data: {
+        courseCode: input.courseCode,
+        title: input.title,
+        section: input.section,
+        description: input.description || null,
+        ownerUserId: actor.id,
+        academicPeriodId: period.academicPeriodId,
+        academicYear: period.academicYear,
+        term: period.term,
+      },
     });
     await tx.auditLog.create({
       data: {
@@ -183,6 +208,7 @@ export async function createClass(actor: Actor, raw: unknown) {
         action: "class.created",
         entityType: "Class",
         entityId: item.id,
+        contextJson: { academicPeriodId: period.academicPeriodId },
       },
     });
     return item;
@@ -191,16 +217,37 @@ export async function createClass(actor: Actor, raw: unknown) {
 
 export async function editClass(actor: Actor, classId: string, raw: unknown) {
   const input = classSchema.parse(raw);
+  assertAcademicPeriodInputShape(input, { forCreate: false });
   const existing = await prisma.class.findUniqueOrThrow({
     where: { id: classId },
-    select: { ownerUserId: true, deletedAt: true },
+    select: {
+      ownerUserId: true,
+      deletedAt: true,
+      academicPeriodId: true,
+    },
   });
   requireClassOwner(actor, existing.ownerUserId);
   if (existing.deletedAt) throw new Error("Deleted classes cannot be edited.");
   return prisma.$transaction(async (tx) => {
+    const period = await resolveClassAcademicPeriod(tx, input, {
+      existingPeriodId: existing.academicPeriodId,
+      forCreate: false,
+    });
     const item = await tx.class.update({
       where: { id: classId },
-      data: { ...input, description: input.description || null },
+      data: {
+        courseCode: input.courseCode,
+        title: input.title,
+        section: input.section,
+        description: input.description || null,
+        ...(period
+          ? {
+              academicPeriodId: period.academicPeriodId,
+              academicYear: period.academicYear,
+              term: period.term,
+            }
+          : {}),
+      },
     });
     await tx.auditLog.create({
       data: {
@@ -208,6 +255,7 @@ export async function editClass(actor: Actor, classId: string, raw: unknown) {
         action: "class.updated",
         entityType: "Class",
         entityId: classId,
+        ...(period ? { contextJson: { academicPeriodId: period.academicPeriodId } } : {}),
       },
     });
     return item;

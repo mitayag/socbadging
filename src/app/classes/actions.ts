@@ -15,8 +15,16 @@ const fields = (form: FormData) => ({
   courseCode: String(form.get("courseCode") ?? ""),
   title: String(form.get("title") ?? ""),
   section: String(form.get("section") ?? ""),
-  term: String(form.get("term") ?? ""),
-  academicYear: String(form.get("academicYear") ?? ""),
+  term: form.has("term") ? String(form.get("term")) : undefined,
+  academicYear: form.has("academicYear") ? String(form.get("academicYear")) : undefined,
+  academicPeriodMode: form.has("academicPeriodMode")
+    ? String(form.get("academicPeriodMode"))
+    : undefined,
+  academicYearId: form.has("academicYearId") ? String(form.get("academicYearId")) : undefined,
+  academicCalendarId: form.has("academicCalendarId")
+    ? String(form.get("academicCalendarId"))
+    : undefined,
+  academicTermId: form.has("academicTermId") ? String(form.get("academicTermId")) : undefined,
   description: String(form.get("description") ?? ""),
 });
 async function actor() {

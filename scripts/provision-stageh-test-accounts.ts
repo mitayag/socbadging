@@ -164,7 +164,7 @@ async function main() {
     courseCode: CLASS_CODE,
     title: "STAGEH Automated Testing — Isolated",
     section: "STAGEH",
-    term: "STAGEH",
+    term: "First Semester",
     academicYear: "2026-2027",
     description: "Isolated STAGEH production acceptance test class. Do not use for real students.",
   });

@@ -1,49 +1,96 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { ClassRowActions } from "./class-row-actions";
+import { ClassRowActions, type ClassRowActionsProps } from "./class-row-actions";
 
-const classItem = {
+const periodOptions = {
+  years: [{ id: "year-2026", label: "2026-2027", available: true, startYear: 2026, endYear: 2027 }],
+  calendars: [
+    {
+      id: "calendar-semestral",
+      code: "SEMESTRAL",
+      name: "Semestral",
+      available: true,
+      currentPeriod: null,
+    },
+    {
+      id: "calendar-trimestral",
+      code: "TRIMESTRAL",
+      name: "Trimestral",
+      available: true,
+      currentPeriod: null,
+    },
+  ],
+  terms: [
+    {
+      id: "term-semestral-1",
+      calendarId: "calendar-semestral",
+      name: "1st Semester",
+      sequence: 1,
+      available: true,
+    },
+    {
+      id: "term-trimestral-1",
+      calendarId: "calendar-trimestral",
+      name: "1st Trimester",
+      sequence: 1,
+      available: true,
+    },
+  ],
+};
+
+const classItem: ClassRowActionsProps["classItem"] = {
   id: "class-2019",
   courseCode: "2019",
   title: "6IMAN",
   section: "CS201",
-  term: "First Semester",
+  term: "1st Semester",
   academicYear: "2026-2027",
+  academicPeriod: {
+    id: "period-2026-1",
+    academicYearId: "year-2026",
+    academicCalendarId: "calendar-semestral",
+    academicTermId: "term-semestral-1",
+  },
   description: null,
   status: "ACTIVE" as const,
   issuanceCount: 0,
 };
 
-function renderActions() {
+function renderActions(item = classItem) {
   return render(
     <ClassRowActions
       actions={{ edit: vi.fn(), archive: vi.fn(), delete: vi.fn() }}
       canManage
-      classItem={classItem}
+      classItem={item}
+      periodOptions={periodOptions}
     />,
   );
 }
 
 describe("ClassRowActions edit dialog", () => {
-  it("renders an academic year pattern that accepts the reported 2026-2027 value", () => {
+  it("preselects the authoritative academic calendar, year and term", () => {
     renderActions();
 
-    const input = screen.getByLabelText("Academic Year") as HTMLInputElement;
-    const pattern = new RegExp(input.pattern);
-
-    expect(input).toHaveValue("2026-2027");
-    expect(input.pattern).not.toContain("\\\\");
-    expect(pattern.test("2026-2027")).toBe(true);
-    expect(new RegExp("\\\\d{4}-\\\\d{4}").test("2026-2027")).toBe(false);
+    expect(screen.getByLabelText("Academic Calendar")).toHaveValue("calendar-semestral");
+    expect(screen.getByLabelText("Academic Year")).toHaveValue("year-2026");
+    expect(screen.getByLabelText("Academic Term")).toHaveValue("term-semestral-1");
+    expect(screen.queryByLabelText("Keep the existing legacy academic period")).toBeNull();
   });
 
-  it("keeps existing class information visible in the edit dialog", () => {
+  it("keeps unrelated class information visible", () => {
     renderActions();
 
     expect(screen.getByLabelText("Course Code")).toHaveValue("2019");
     expect(screen.getByLabelText("Class Title")).toHaveValue("6IMAN");
     expect(screen.getByLabelText("Section")).toHaveValue("CS201");
-    expect(screen.getByLabelText("Term")).toHaveValue("First Semester");
+  });
+
+  it("preserves an unresolved legacy period by default", () => {
+    renderActions({ ...classItem, academicPeriod: null, term: "First", academicYear: "2026-2027" });
+
+    expect(screen.getByText("Legacy period: First · 2026-2027")).toBeInTheDocument();
+    expect(screen.getByLabelText("Keep the existing legacy academic period")).toBeChecked();
+    expect(screen.getByLabelText("Academic Calendar")).toBeDisabled();
   });
 });

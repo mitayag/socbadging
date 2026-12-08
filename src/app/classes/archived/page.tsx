@@ -104,7 +104,10 @@ export default async function ArchivedClassesPage({
             {
               key: "term",
               header: "Term / Academic Year",
-              render: (item) => `${item.term} · ${item.academicYear}`,
+              render: (item) =>
+                item.academicPeriod
+                  ? `${item.academicPeriod.term.name} · ${item.academicPeriod.academicYear.label} (${item.academicPeriod.term.calendar.code})`
+                  : `${item.term} · ${item.academicYear} (legacy)`,
             },
             {
               key: "owner",

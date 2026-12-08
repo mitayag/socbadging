@@ -38,7 +38,15 @@ export async function getClassWorkspace(actor: Actor, classId: string) {
   requireStaff(actor);
   const item = await prisma.class.findUniqueOrThrow({
     where: { id: classId },
-    include: { owner: { select: { name: true, email: true } } },
+    include: {
+      owner: { select: { name: true, email: true } },
+      academicPeriod: {
+        include: {
+          academicYear: { select: { id: true, label: true } },
+          term: { include: { calendar: { select: { id: true, code: true, name: true } } } },
+        },
+      },
+    },
   });
   if (actor.role === "FACULTY") requireClassOwner(actor, item.ownerUserId);
   return item;
