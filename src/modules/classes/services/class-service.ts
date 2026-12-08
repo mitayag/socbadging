@@ -8,6 +8,10 @@ import {
   requireStaff,
 } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
+import {
+  CLASS_DELETION_BLOCKED_MESSAGE,
+  CLASS_DELETION_IN_PROGRESS_MESSAGE,
+} from "@/modules/classes/constants";
 import { prisma } from "@/platform/db/prisma";
 
 const classSchema = z.object({
@@ -25,6 +29,16 @@ const classSchema = z.object({
 export const classPageSizes = [5, 10, 25, 50] as const;
 export type ClassPageSize = (typeof classPageSizes)[number];
 export type ClassSort = "updated" | "courseCode" | "title" | "status";
+export type ArchivedClassSort = "updated" | "courseCode" | "title" | "term" | "issuance";
+
+export { CLASS_DELETION_BLOCKED_MESSAGE };
+
+export class ClassDeletionBlockedError extends Error {
+  constructor(message = CLASS_DELETION_BLOCKED_MESSAGE) {
+    super(message);
+    this.name = "ClassDeletionBlockedError";
+  }
+}
 
 function classOrderBy(sort: ClassSort): Prisma.ClassOrderByWithRelationInput[] {
   if (sort === "courseCode") {
@@ -37,18 +51,36 @@ function classOrderBy(sort: ClassSort): Prisma.ClassOrderByWithRelationInput[] {
   return [{ updatedAt: "desc" }, { id: "desc" }];
 }
 
+function archivedOrderBy(sort: ArchivedClassSort): Prisma.ClassOrderByWithRelationInput[] {
+  if (sort === "courseCode") {
+    return [{ courseCode: "asc" }, { title: "asc" }, { id: "asc" }];
+  }
+  if (sort === "title") return [{ title: "asc" }, { courseCode: "asc" }, { id: "asc" }];
+  if (sort === "term") {
+    return [{ academicYear: "desc" }, { term: "asc" }, { courseCode: "asc" }, { id: "asc" }];
+  }
+  if (sort === "issuance") {
+    return [{ badgeIssuances: { _count: "desc" } }, { updatedAt: "desc" }, { id: "desc" }];
+  }
+  return [{ updatedAt: "desc" }, { id: "desc" }];
+}
+
+function classScope(actor: Actor): Prisma.ClassWhereInput {
+  return actor.role === "FACULTY" ? { ownerUserId: actor.id } : {};
+}
+
 export async function listClasses(
   actor: Actor,
   query = "",
-  status?: "ACTIVE" | "ARCHIVED",
   page = 1,
   options: { pageSize?: ClassPageSize; sort?: ClassSort } = {},
 ) {
   requireStaff(actor);
   const pageSize = classPageSizes.includes(options.pageSize ?? 5) ? (options.pageSize ?? 5) : 5;
   const where: Prisma.ClassWhereInput = {
-    ...(actor.role === "FACULTY" ? { ownerUserId: actor.id } : {}),
-    ...(status ? { status } : {}),
+    deletedAt: null,
+    status: "ACTIVE",
+    ...classScope(actor),
     ...(query
       ? {
           OR: [
@@ -64,8 +96,62 @@ export async function listClasses(
   const currentPage = Math.min(Math.max(1, page), pageCount);
   const rows = await prisma.class.findMany({
     where,
-    include: { owner: { select: { name: true, email: true } } },
+    include: {
+      owner: { select: { name: true, email: true } },
+      _count: { select: { badgeIssuances: true } },
+    },
     orderBy: classOrderBy(options.sort ?? "updated"),
+    skip: (currentPage - 1) * pageSize,
+    take: pageSize,
+  });
+  return {
+    items: rows,
+    page: currentPage,
+    pageSize,
+    pageCount,
+    total,
+    hasNext: currentPage < pageCount,
+    hasPrevious: currentPage > 1,
+  };
+}
+
+export async function listArchivedClasses(
+  actor: Actor,
+  filters: { query?: string; academicYear?: string; term?: string } = {},
+  page = 1,
+  options: { pageSize?: ClassPageSize; sort?: ArchivedClassSort } = {},
+) {
+  requireStaff(actor);
+  const pageSize = classPageSizes.includes(options.pageSize ?? 5) ? (options.pageSize ?? 5) : 5;
+  const query = filters.query?.trim() ?? "";
+  const academicYear = filters.academicYear?.trim() ?? "";
+  const term = filters.term?.trim() ?? "";
+  const where: Prisma.ClassWhereInput = {
+    deletedAt: null,
+    status: "ARCHIVED",
+    ...classScope(actor),
+    ...(academicYear ? { academicYear } : {}),
+    ...(term ? { term } : {}),
+    ...(query
+      ? {
+          OR: [
+            { courseCode: { contains: query } },
+            { title: { contains: query } },
+            { section: { contains: query } },
+          ],
+        }
+      : {}),
+  };
+  const total = await prisma.class.count({ where });
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const currentPage = Math.min(Math.max(1, page), pageCount);
+  const rows = await prisma.class.findMany({
+    where,
+    include: {
+      owner: { select: { name: true, email: true } },
+      _count: { select: { badgeIssuances: true } },
+    },
+    orderBy: archivedOrderBy(options.sort ?? "updated"),
     skip: (currentPage - 1) * pageSize,
     take: pageSize,
   });
@@ -103,9 +189,10 @@ export async function editClass(actor: Actor, classId: string, raw: unknown) {
   const input = classSchema.parse(raw);
   const existing = await prisma.class.findUniqueOrThrow({
     where: { id: classId },
-    select: { ownerUserId: true },
+    select: { ownerUserId: true, deletedAt: true },
   });
   requireClassOwner(actor, existing.ownerUserId);
+  if (existing.deletedAt) throw new Error("Deleted classes cannot be edited.");
   return prisma.$transaction(async (tx) => {
     const item = await tx.class.update({
       where: { id: classId },
@@ -124,12 +211,15 @@ export async function editClass(actor: Actor, classId: string, raw: unknown) {
 }
 
 export async function setClassStatus(actor: Actor, classId: string, status: "ACTIVE" | "ARCHIVED") {
-  const existing = await prisma.class.findUniqueOrThrow({
-    where: { id: classId },
-    select: { ownerUserId: true },
-  });
-  requireClassOwner(actor, existing.ownerUserId);
   return prisma.$transaction(async (tx) => {
+    const existing = await tx.class.findUniqueOrThrow({
+      where: { id: classId },
+      select: { ownerUserId: true, deletedAt: true },
+    });
+    requireClassOwner(actor, existing.ownerUserId);
+    if (existing.deletedAt) {
+      throw new Error("Deleted classes cannot be archived or restored.");
+    }
     const item = await tx.class.update({ where: { id: classId }, data: { status } });
     await tx.auditLog.create({
       data: {
@@ -137,6 +227,68 @@ export async function setClassStatus(actor: Actor, classId: string, status: "ACT
         action: status === "ACTIVE" ? "class.reopened" : "class.archived",
         entityType: "Class",
         entityId: classId,
+      },
+    });
+    return item;
+  });
+}
+
+export async function restoreClass(actor: Actor, classId: string) {
+  return setClassStatus(actor, classId, "ACTIVE");
+}
+
+type LockedClass = {
+  id: string;
+  ownerUserId: string;
+  status: "ACTIVE" | "ARCHIVED";
+  deletedAt: Date | null;
+};
+
+export async function deleteClass(actor: Actor, classId: string) {
+  return prisma.$transaction(async (tx) => {
+    const [locked] = await tx.$queryRaw<LockedClass[]>(Prisma.sql`
+      SELECT id, owner_user_id AS ownerUserId, status, deleted_at AS deletedAt
+      FROM classes
+      WHERE id = ${classId}
+      FOR UPDATE
+    `);
+    if (!locked) throw new Error("Class not found.");
+    requireClassOwner(actor, locked.ownerUserId);
+    if (locked.deletedAt) throw new Error("This class is already deleted.");
+
+    const now = new Date();
+    const [issuanceCount, pendingBatchCount, pendingReservationCount] = await Promise.all([
+      tx.badgeIssuance.count({ where: { classId } }),
+      tx.issuanceBatch.count({
+        where: { classId, status: { in: ["READY", "SIGNING"] } },
+      }),
+      tx.issuanceTupleReservation.count({
+        where: { classId, expiresAt: { gt: now } },
+      }),
+    ]);
+
+    if (issuanceCount > 0) {
+      throw new ClassDeletionBlockedError();
+    }
+    if (pendingBatchCount > 0 || pendingReservationCount > 0) {
+      throw new ClassDeletionBlockedError(CLASS_DELETION_IN_PROGRESS_MESSAGE);
+    }
+
+    const item = await tx.class.update({
+      where: { id: classId },
+      data: { status: "ARCHIVED", deletedAt: now },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "class.deleted",
+        entityType: "Class",
+        entityId: classId,
+        contextJson: {
+          issuanceCount,
+          pendingBatchCount,
+          pendingReservationCount,
+        },
       },
     });
     return item;

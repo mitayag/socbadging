@@ -1,7 +1,14 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createClass, editClass, setClassStatus } from "@/modules/classes/services/class-service";
+import {
+  ClassDeletionBlockedError,
+  createClass,
+  deleteClass,
+  editClass,
+  restoreClass,
+  setClassStatus,
+} from "@/modules/classes/services/class-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 import { requireAuthenticated } from "@/modules/identity/policies/authorization";
 const fields = (form: FormData) => ({
@@ -15,19 +22,46 @@ const fields = (form: FormData) => ({
 async function actor() {
   return requireAuthenticated(await getCurrentActor());
 }
+
+function revalidateClassViews() {
+  revalidatePath("/classes");
+  revalidatePath("/classes/archived");
+  revalidatePath("/dashboard");
+  revalidatePath("/monitoring");
+}
+
 export async function createClassAction(form: FormData) {
   await createClass(await actor(), fields(form));
-  revalidatePath("/classes");
+  revalidateClassViews();
   redirect("/classes?notice=created");
 }
 export async function editClassAction(form: FormData) {
   await editClass(await actor(), String(form.get("classId") ?? ""), fields(form));
-  revalidatePath("/classes");
+  revalidateClassViews();
   redirect("/classes?notice=updated");
 }
-export async function statusClassAction(form: FormData) {
-  const status = String(form.get("status")) === "ACTIVE" ? "ACTIVE" : "ARCHIVED";
-  await setClassStatus(await actor(), String(form.get("classId") ?? ""), status);
-  revalidatePath("/classes");
-  redirect(`/classes?notice=${status === "ACTIVE" ? "reopened" : "archived"}`);
+export async function archiveClassAction(form: FormData) {
+  await setClassStatus(await actor(), String(form.get("classId") ?? ""), "ARCHIVED");
+  revalidateClassViews();
+  redirect("/classes?notice=archived");
+}
+export async function restoreClassAction(form: FormData) {
+  await restoreClass(await actor(), String(form.get("classId") ?? ""));
+  revalidateClassViews();
+  redirect("/classes/archived?notice=restored");
+}
+export async function deleteClassAction(form: FormData) {
+  const returnTo = String(form.get("returnTo") ?? "");
+  const base = returnTo === "archived" ? "/classes/archived" : "/classes";
+  try {
+    await deleteClass(await actor(), String(form.get("classId") ?? ""));
+  } catch (error) {
+    if (error instanceof ClassDeletionBlockedError) {
+      const query = new URLSearchParams({ error: error.message });
+      redirect(`${base}?${query.toString()}`);
+    }
+    throw error;
+  }
+  revalidateClassViews();
+  redirect(`${base}?notice=deleted`);
 }

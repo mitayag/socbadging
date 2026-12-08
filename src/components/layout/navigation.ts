@@ -1,4 +1,5 @@
 import {
+  Archive,
   Award,
   Bell,
   BookOpen,
@@ -74,6 +75,12 @@ const classes: NavigationItem = {
   icon: BookOpen,
   phase: "available",
 };
+const archivedClasses: NavigationItem = {
+  label: "Archived Classes",
+  href: "/classes/archived",
+  icon: Archive,
+  phase: "available",
+};
 const issuedBadges: NavigationItem = {
   label: "Issued Badges",
   href: "/issued",
@@ -100,10 +107,11 @@ export function getNavigationItems(
 ): NavigationItem[] {
   if (role === "STUDENT") return studentItems;
   return role === "ADMIN"
-    ? [dashboard, classes, issuedBadges, ...adminItems]
+    ? [dashboard, classes, archivedClasses, issuedBadges, ...adminItems]
     : [
         dashboard,
         classes,
+        archivedClasses,
         issuedBadges,
         { label: "Badge Library", href: "/library", icon: Library, phase: "available" },
         {

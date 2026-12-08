@@ -96,6 +96,7 @@ export default async function BadgesPage({
     listClassAssignments(actor, classId),
     listAssignableBadges(actor, classId),
   ]);
+  const canMutate = actor.role === "FACULTY" && item.status === "ACTIVE" && item.deletedAt === null;
   return (
     <AppShell actor={actor} title={item.courseCode}>
       <section className="workspace-page">
@@ -176,7 +177,7 @@ export default async function BadgesPage({
                       </td>
                       <td>{assignment.badgeTemplate?._count.badgeIssuances ?? 0}</td>
                       <td>
-                        {assignment.status === "ACTIVE" ? (
+                        {assignment.status === "ACTIVE" && canMutate ? (
                           <div className="inline-actions">
                             {assignment.newerApprovedVersions[0] ? (
                               <ConfirmDialogButton
@@ -202,7 +203,9 @@ export default async function BadgesPage({
                             />
                           </div>
                         ) : (
-                          <span className="muted">Archived</span>
+                          <span className="muted">
+                            {assignment.status === "ACTIVE" ? "Read-only" : "Archived"}
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -213,7 +216,7 @@ export default async function BadgesPage({
           ) : (
             <div className="empty-state">No shared badges are assigned to this class.</div>
           )}
-          {assignable.length ? (
+          {assignable.length && canMutate ? (
             <details>
               <summary className="panel-summary">Assign an Approved Badge</summary>
               <form action={assignBadgeAction} className="form-grid">
@@ -236,7 +239,7 @@ export default async function BadgesPage({
             <p className="muted">No additional approved badges are available for this class.</p>
           )}
         </section>
-        {actor.role === "FACULTY" && (
+        {canMutate && (
           <details className="panel">
             <summary className="panel-summary">Create Badge Template</summary>
             <form action={createBadgeAction} className="form-grid">
@@ -276,7 +279,7 @@ export default async function BadgesPage({
                 <strong>Criteria</strong>
                 <RichText value={b.criteria} />
               </div>
-              {actor.role === "FACULTY" && !b.sharedDefinitionVersionId && (
+              {canMutate && !b.sharedDefinitionVersionId && (
                 <details>
                   <summary>Edit Template</summary>
                   <form action={editBadgeAction} className="form-grid">

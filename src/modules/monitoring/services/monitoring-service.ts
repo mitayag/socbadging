@@ -305,6 +305,7 @@ export async function getMonitoringReport(
   const classes = await prisma.class.findMany({
     where: {
       status: "ACTIVE",
+      deletedAt: null,
       ...(rawFilters.classId ? { id: rawFilters.classId } : {}),
       ...(rawFilters.courseId ? { courseId: rawFilters.courseId } : {}),
       ...(rawFilters.academicYear ? { academicYear: rawFilters.academicYear } : {}),

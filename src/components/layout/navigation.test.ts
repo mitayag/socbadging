@@ -7,6 +7,7 @@ describe("getNavigationItems", () => {
     expect(getNavigationItems("ADMIN").map((item) => item.label)).toEqual([
       "Dashboard",
       "Classes",
+      "Archived Classes",
       "Issued Badges",
       "Course Catalog",
       "Badge Library",
@@ -27,6 +28,7 @@ describe("getNavigationItems", () => {
     expect(getNavigationItems("FACULTY").map((item) => item.label)).toEqual([
       "Dashboard",
       "Classes",
+      "Archived Classes",
       "Issued Badges",
       "Badge Library",
       "Badge Issuance Monitoring",

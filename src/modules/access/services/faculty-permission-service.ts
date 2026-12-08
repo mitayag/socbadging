@@ -523,7 +523,7 @@ export async function getReviewScope(actor: Actor) {
 export async function listAssignableClasses(actor: Actor) {
   requireRole(actor, "ADMIN");
   return prisma.class.findMany({
-    where: { status: "ACTIVE" },
+    where: { status: "ACTIVE", deletedAt: null },
     select: {
       id: true,
       courseCode: true,

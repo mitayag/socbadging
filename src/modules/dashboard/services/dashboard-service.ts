@@ -353,7 +353,9 @@ export async function getDashboardData(
   const facultyScope = authenticated.role === "FACULTY";
 
   const issuanceScope = facultyScope ? { class: { ownerUserId: authenticated.id } } : {};
-  const classScope = facultyScope ? { ownerUserId: authenticated.id } : {};
+  const classScope = facultyScope
+    ? { ownerUserId: authenticated.id, status: "ACTIVE" as const, deletedAt: null }
+    : { status: "ACTIVE" as const, deletedAt: null };
   const badgeScope = facultyScope ? { ownerUserId: authenticated.id } : {};
   const activeWhere = {
     ...issuanceScope,
@@ -396,7 +398,7 @@ export async function getDashboardData(
     readTrend(authenticated, start),
     facultyScope
       ? prisma.class.findFirst({
-          where: { ownerUserId: authenticated.id, status: "ACTIVE" },
+          where: { ownerUserId: authenticated.id, status: "ACTIVE", deletedAt: null },
           orderBy: [{ createdAt: "desc" }, { id: "asc" }],
           select: { id: true },
         })

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ClassRowActions } from "@/components/classes/class-row-actions";
@@ -10,7 +11,12 @@ import {
   type ClassSort,
 } from "@/modules/classes/services/class-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
-import { createClassAction, editClassAction, statusClassAction } from "./actions";
+import {
+  archiveClassAction,
+  createClassAction,
+  deleteClassAction,
+  editClassAction,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +29,7 @@ function parsePageSize(value: string | undefined): ClassPageSize {
   return classPageSizes.includes(parsed as ClassPageSize) ? (parsed as ClassPageSize) : 5;
 }
 
-const returnKeys = ["q", "status", "sort", "page", "pageSize"] as const;
+const returnKeys = ["q", "sort", "page", "pageSize"] as const;
 
 function HiddenQuery({ params }: { params: Record<string, string | undefined> }) {
   return (
@@ -44,17 +50,14 @@ export default async function ClassesPage({
   if (!actor) redirect("/login");
   if (actor.role === "STUDENT") redirect("/student");
   const params = await searchParams;
-  const status =
-    params.status === "ACTIVE" || params.status === "ARCHIVED" ? params.status : undefined;
   const sort = parseSort(params.sort);
   const pageSize = parsePageSize(params.pageSize);
   const page = Math.max(1, Number(params.page) || 1);
-  const result = await listClasses(actor, params.q ?? "", status, page, { pageSize, sort });
-  const hasFilters = Boolean(params.q || status || params.sort || params.pageSize);
+  const result = await listClasses(actor, params.q ?? "", page, { pageSize, sort });
+  const hasFilters = Boolean(params.q || params.sort || params.pageSize);
   const pageHref = (nextPage: number) => {
     const next = new URLSearchParams();
     if (params.q) next.set("q", params.q);
-    if (status) next.set("status", status);
     next.set("sort", sort);
     next.set("pageSize", String(result.pageSize));
     next.set("page", String(nextPage));
@@ -71,14 +74,22 @@ export default async function ClassesPage({
             <h1>{actor.role === "ADMIN" ? "All Classes" : "My Classes"}</h1>
             <p>
               {actor.role === "ADMIN"
-                ? "Inspect faculty classes across the School of Computing."
-                : "Create and maintain your classes. Archived classes remain available."}
+                ? "Inspect active faculty classes across the School of Computing."
+                : "Create and maintain your active classes. Archived classes live in Archived Classes."}
             </p>
           </div>
+          <Link className="secondary-button" href="/classes/archived">
+            Archived Classes
+          </Link>
         </div>
         {params.notice ? (
           <p className="notice" role="status">
             Class {params.notice} successfully.
+          </p>
+        ) : null}
+        {params.error ? (
+          <p className="notice error" role="alert">
+            {params.error}
           </p>
         ) : null}
         {canManage ? (
@@ -116,7 +127,7 @@ export default async function ClassesPage({
         ) : null}
 
         <DataTable
-          caption="Classes"
+          caption="Active classes"
           columns={[
             {
               key: "course",
@@ -153,7 +164,11 @@ export default async function ClassesPage({
               className: "faculty-actions-cell",
               render: (item) => (
                 <ClassRowActions
-                  actions={{ edit: editClassAction, status: statusClassAction }}
+                  actions={{
+                    edit: editClassAction,
+                    archive: archiveClassAction,
+                    delete: deleteClassAction,
+                  }}
                   canManage={canManage}
                   classItem={{
                     id: item.id,
@@ -164,12 +179,13 @@ export default async function ClassesPage({
                     academicYear: item.academicYear,
                     description: item.description,
                     status: item.status,
+                    issuanceCount: item._count.badgeIssuances,
                   }}
                 />
               ),
             },
           ]}
-          emptyMessage="No classes match these filters."
+          emptyMessage="No active classes match these filters."
           label="Classes"
           nextHref={result.hasNext ? pageHref(result.page + 1) : undefined}
           pagination={{
@@ -193,11 +209,6 @@ export default async function ClassesPage({
                 name="q"
                 placeholder="Search code, title, or section"
               />
-              <select aria-label="Class status" defaultValue={status ?? ""} name="status">
-                <option value="">All Statuses</option>
-                <option value="ACTIVE">Active</option>
-                <option value="ARCHIVED">Archived</option>
-              </select>
               <select aria-label="Sort by" defaultValue={sort} name="sort">
                 <option value="updated">Recently updated</option>
                 <option value="courseCode">Course code</option>

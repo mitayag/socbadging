@@ -81,7 +81,11 @@ export async function listCourses(
   const page = Math.min(Math.max(1, options.page ?? 1), pageCount);
   const items = await prisma.course.findMany({
     where,
-    include: { _count: { select: { classes: true, badgeDefinitions: true } } },
+    include: {
+      _count: {
+        select: { classes: { where: { deletedAt: null } }, badgeDefinitions: true },
+      },
+    },
     orderBy: courseOrderBy(sort),
     skip: (page - 1) * pageSize,
     take: pageSize,
@@ -110,14 +114,22 @@ export async function getCourse(actor: Actor, courseId: string) {
   requireStaff(actor);
   return prisma.course.findUniqueOrThrow({
     where: { id: courseId },
-    include: { _count: { select: { classes: true, badgeDefinitions: true } } },
+    include: {
+      _count: {
+        select: { classes: { where: { deletedAt: null } }, badgeDefinitions: true },
+      },
+    },
   });
 }
 
 export async function listClassOptions(actor: Actor) {
   const staff = requireStaff(actor);
   return prisma.class.findMany({
-    where: staff.role === "ADMIN" ? {} : { ownerUserId: staff.id },
+    where: {
+      status: "ACTIVE",
+      deletedAt: null,
+      ...(staff.role === "ADMIN" ? {} : { ownerUserId: staff.id }),
+    },
     select: {
       id: true,
       courseId: true,

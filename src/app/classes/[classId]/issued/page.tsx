@@ -58,10 +58,13 @@ export default async function IssuedClassPage({
 
   const [{ classId }, query] = await Promise.all([params, searchParams]);
   const filters = issuanceFilters(query, classId);
-  const [item, issued, options, batches] = await Promise.all([
-    getClassWorkspace(actor, classId),
+  const item = await getClassWorkspace(actor, classId);
+  const canIssue = item.status === "ACTIVE" && item.deletedAt === null;
+  const [issued, options, batches] = await Promise.all([
     listIssuances(actor, filters),
-    actor.role === "FACULTY" ? listDirectIssueOptions(actor, classId) : Promise.resolve(null),
+    actor.role === "FACULTY" && canIssue
+      ? listDirectIssueOptions(actor, classId)
+      : Promise.resolve(null),
     listClassBatches(actor, classId),
   ]);
   const notice = query.notice === "issued" || query.notice === "existing" ? query.notice : null;
@@ -95,6 +98,11 @@ export default async function IssuedClassPage({
             This badge was already issued. The existing credential was retained.
           </p>
         ) : null}
+        {!canIssue ? (
+          <p className="notice" role="status">
+            This class is archived. Restore it from Archived Classes to issue new badges.
+          </p>
+        ) : null}
         {options ? (
           <DirectIssueBadgeSection
             action={directIssueBadgeAction}
@@ -102,12 +110,14 @@ export default async function IssuedClassPage({
             options={options}
           />
         ) : null}
-        <BatchIssuanceSection
-          badgeOptions={options?.badgeOptions.map(({ id, name }) => ({ id, name })) ?? []}
-          classId={classId}
-          commitAction={commitBatchIssuanceAction}
-          role={actor.role}
-        />
+        {canIssue ? (
+          <BatchIssuanceSection
+            badgeOptions={options?.badgeOptions.map(({ id, name }) => ({ id, name })) ?? []}
+            classId={classId}
+            commitAction={commitBatchIssuanceAction}
+            role={actor.role}
+          />
+        ) : null}
         <BatchHistory items={batches} />
         <IssuanceList
           exportHref={exportHref(classId, filters)}

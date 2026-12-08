@@ -10,6 +10,10 @@ export type ConfirmDialogButtonProps = {
   action: (formData: FormData) => void | Promise<void>;
   fields?: Record<string, string>;
   danger?: boolean;
+  trigger?: ReactNode;
+  triggerClassName?: string;
+  disabled?: boolean;
+  disabledReason?: string;
 };
 
 export function ConfirmDialogButton({
@@ -20,23 +24,52 @@ export function ConfirmDialogButton({
   action,
   fields = {},
   danger = true,
+  trigger,
+  triggerClassName,
+  disabled = false,
+  disabledReason,
 }: ConfirmDialogButtonProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
+  const disabledReasonId = useId();
+  const triggerClass = triggerClassName ?? (danger ? "danger-button" : "secondary-button");
 
   function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>) {
     if (event.target === event.currentTarget) dialog.current?.close();
   }
 
+  if (disabled) {
+    return (
+      <>
+        <button
+          aria-describedby={disabledReason ? disabledReasonId : undefined}
+          aria-label={disabledReason ? `${triggerLabel}. ${disabledReason}` : triggerLabel}
+          className={triggerClass}
+          disabled
+          title={disabledReason}
+          type="button"
+        >
+          {trigger ?? triggerLabel}
+        </button>
+        {disabledReason ? (
+          <span className="sr-only" id={disabledReasonId}>
+            {disabledReason}
+          </span>
+        ) : null}
+      </>
+    );
+  }
+
   return (
     <>
       <button
-        className={danger ? "danger-button" : "secondary-button"}
+        aria-label={trigger ? triggerLabel : undefined}
+        className={triggerClass}
         onClick={() => dialog.current?.showModal()}
         type="button"
       >
-        {triggerLabel}
+        {trigger ?? triggerLabel}
       </button>
       <dialog
         aria-describedby={descriptionId}

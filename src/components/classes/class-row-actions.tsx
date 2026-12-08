@@ -1,8 +1,11 @@
 "use client";
 
-import { Archive, Pencil, RotateCcw, X } from "lucide-react";
+import { Archive, Pencil, Trash2, X } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type MouseEvent } from "react";
+import { useRef, type MouseEvent } from "react";
+
+import { ConfirmDialogButton } from "@/components/ui/confirm-dialog-button";
+import { CLASS_DELETION_BLOCKED_MESSAGE } from "@/modules/classes/constants";
 
 type ClassAction = (formData: FormData) => void | Promise<void>;
 
@@ -16,32 +19,20 @@ export type ClassRowActionsProps = {
     academicYear: string;
     description: string | null;
     status: "ACTIVE" | "ARCHIVED";
+    issuanceCount: number;
   };
   canManage: boolean;
   actions: {
     edit: ClassAction;
-    status: ClassAction;
+    archive: ClassAction;
+    delete: ClassAction;
   };
 };
 
 export function ClassRowActions({ classItem, canManage, actions }: ClassRowActionsProps) {
   const editDialog = useRef<HTMLDialogElement>(null);
-  const statusDialog = useRef<HTMLDialogElement>(null);
-  const [nextStatus, setNextStatus] = useState<"ACTIVE" | "ARCHIVED" | null>(null);
-  const archiving = nextStatus === "ARCHIVED";
-  const currentArchiving = classItem.status === "ACTIVE";
-  const actionLabel = currentArchiving ? "Archive" : "Reopen";
   const title = `${classItem.courseCode} · ${classItem.title}`;
-
-  function closeStatus() {
-    statusDialog.current?.close();
-    setNextStatus(null);
-  }
-
-  function openStatus() {
-    setNextStatus(classItem.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE");
-    statusDialog.current?.showModal();
-  }
+  const deleteBlocked = classItem.issuanceCount > 0;
 
   function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>, close: () => void) {
     if (event.target === event.currentTarget) close();
@@ -74,19 +65,28 @@ export function ClassRowActions({ classItem, canManage, actions }: ClassRowActio
           >
             <Pencil aria-hidden="true" size={16} />
           </button>
-          <button
-            aria-label={`${actionLabel} ${title}`}
-            className={`icon-button ${currentArchiving ? "danger" : ""}`}
-            onClick={openStatus}
-            title={currentArchiving ? "Archive class" : "Reopen class"}
-            type="button"
-          >
-            {currentArchiving ? (
-              <Archive aria-hidden="true" size={16} />
-            ) : (
-              <RotateCcw aria-hidden="true" size={16} />
-            )}
-          </button>
+          <ConfirmDialogButton
+            action={actions.archive}
+            confirmLabel="Archive Class"
+            description="This class will disappear from My Classes. Historical records and issued badges remain preserved, and the class can be restored from Archived Classes."
+            fields={{ classId: classItem.id }}
+            title={`Archive ${title}?`}
+            trigger={<Archive aria-hidden="true" size={16} />}
+            triggerClassName="icon-button danger"
+            triggerLabel={`Archive ${title}`}
+          />
+          <ConfirmDialogButton
+            action={actions.delete}
+            confirmLabel="Delete Class"
+            description="This class has no badge issuance history. It will be removed from ordinary class listings. Existing student accounts and centralized courses remain preserved."
+            disabled={deleteBlocked}
+            disabledReason={deleteBlocked ? CLASS_DELETION_BLOCKED_MESSAGE : undefined}
+            fields={{ classId: classItem.id }}
+            title={`Delete ${title}?`}
+            trigger={<Trash2 aria-hidden="true" size={16} />}
+            triggerClassName="icon-button danger"
+            triggerLabel={`Delete ${title}`}
+          />
         </>
       ) : (
         <span className="muted">Read-only</span>
@@ -164,48 +164,6 @@ export function ClassRowActions({ classItem, canManage, actions }: ClassRowActio
               Cancel
             </button>
             <button className="primary-button">Save Changes</button>
-          </div>
-        </form>
-      </dialog>
-
-      <dialog
-        aria-labelledby={`status-class-${classItem.id}`}
-        className="faculty-dialog"
-        onClick={(event) => closeOnBackdrop(event, closeStatus)}
-        onClose={() => setNextStatus(null)}
-        ref={statusDialog}
-      >
-        <form action={actions.status} className="faculty-dialog-form">
-          <div className="dialog-heading">
-            <div>
-              <span className="eyebrow">Class Status</span>
-              <h2 id={`status-class-${classItem.id}`}>
-                {archiving ? "Archive" : "Reopen"} {title}?
-              </h2>
-            </div>
-            <button
-              aria-label="Close status dialog"
-              className="icon-button"
-              onClick={closeStatus}
-              type="button"
-            >
-              <X aria-hidden="true" size={16} />
-            </button>
-          </div>
-          <input name="classId" type="hidden" value={classItem.id} />
-          <input name="status" type="hidden" value={nextStatus ?? ""} />
-          <p className="muted">
-            {archiving
-              ? "Archived classes remain available for historical records but are closed for new work."
-              : "Reopening restores the class workspace for current use."}
-          </p>
-          <div className="dialog-actions">
-            <button className="secondary-button" onClick={closeStatus} type="button">
-              Cancel
-            </button>
-            <button className={archiving ? "danger-button" : "primary-button"}>
-              {archiving ? "Archive Class" : "Reopen Class"}
-            </button>
           </div>
         </form>
       </dialog>
