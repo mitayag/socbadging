@@ -4,6 +4,7 @@ import { Archive, Pencil, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRef, type MouseEvent } from "react";
 
+import { AcademicYearField } from "@/components/classes/academic-year-field";
 import { ConfirmDialogButton } from "@/components/ui/confirm-dialog-button";
 import { CLASS_DELETION_BLOCKED_MESSAGE } from "@/modules/classes/constants";
 
@@ -137,15 +138,7 @@ export function ClassRowActions({ classItem, canManage, actions }: ClassRowActio
               Term
               <input defaultValue={classItem.term} maxLength={100} name="term" required />
             </label>
-            <label className="field">
-              Academic Year
-              <input
-                defaultValue={classItem.academicYear}
-                name="academicYear"
-                pattern="\\d{4}-\\d{4}"
-                required
-              />
-            </label>
+            <AcademicYearField defaultValue={classItem.academicYear} />
             <label className="field full">
               Description
               <input

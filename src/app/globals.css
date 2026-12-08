@@ -1595,6 +1595,10 @@ body:has(dialog[open]) {
   font-weight: 400;
   line-height: 1.45;
 }
+.field > small.field-error {
+  color: var(--danger);
+  font-weight: 600;
+}
 .field textarea {
   min-height: 112px;
   padding: 12px;

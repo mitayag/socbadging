@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AcademicYearField } from "@/components/classes/academic-year-field";
 import { ClassRowActions } from "@/components/classes/class-row-actions";
 import { AppShell } from "@/components/layout/app-shell";
 import { DataTable } from "@/components/ui/data-table";
@@ -113,10 +114,7 @@ export default async function ClassesPage({
                 Term
                 <input maxLength={100} name="term" placeholder="First Semester" required />
               </label>
-              <label className="field">
-                Academic Year
-                <input name="academicYear" pattern="\d{4}-\d{4}" placeholder="2026-2027" required />
-              </label>
+              <AcademicYearField />
               <label className="field">
                 Description
                 <input maxLength={4000} name="description" />

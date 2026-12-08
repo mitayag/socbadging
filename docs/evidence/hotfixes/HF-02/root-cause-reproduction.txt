@@ -1,0 +1,31 @@
+HF-02 root-cause reproduction (Edit Class academic year)
+
+Before correction
+-----------------
+Source: src/components/classes/class-row-actions.tsx
+Rendered pattern attribute: "\\d{4}-\\d{4}"   (two literal backslashes)
+JavaScript check: new RegExp(pattern).test("2026-2027") => false
+Browser equivalent: validity.patternMismatch => true
+Browser message: "Please match the requested format."
+
+Cause
+-----
+The pattern was double-escaped inside a JSX string attribute. JSX string
+attributes do not interpret backslash escapes, so `pattern="\\d{4}-\\d{4}"`
+reached the DOM with two backslashes. The resulting regular expression
+expected literal backslashes instead of digits, so the valid value
+2026-2027 was rejected before form submission. The Create Class field used
+a single backslash and therefore passed, which made the defect appear only
+when editing.
+
+After correction
+----------------
+The Create and Edit academic year inputs now use the shared
+ACADEMIC_YEAR_PATTERN expression and custom product validation.
+
+Rendered pattern: "^\d{4}\s*[-–—]\s*\d{4}$"
+JavaScript check: new RegExp(pattern).test("2026-2027") => true
+Chromium check (Playwright): validity.patternMismatch => false,
+validity.checkValidity() => true.
+
+No production data, endpoint, release tag, or release branch was used.

@@ -8,6 +8,7 @@ import {
   requireStaff,
 } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
+import { ACADEMIC_YEAR_MESSAGE, normalizeAcademicYear } from "@/modules/classes/academic-year";
 import {
   CLASS_DELETION_BLOCKED_MESSAGE,
   CLASS_DELETION_IN_PROGRESS_MESSAGE,
@@ -22,7 +23,10 @@ const classSchema = z.object({
   academicYear: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{4}$/, "Use YYYY-YYYY"),
+    .transform((value) => normalizeAcademicYear(value))
+    .refine((value): value is string => value !== null, {
+      message: ACADEMIC_YEAR_MESSAGE,
+    }),
   description: z.string().trim().max(4000).optional().or(z.literal("")),
 });
 
