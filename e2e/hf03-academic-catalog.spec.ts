@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
 
 import { getE2ePrisma } from "./db";
+import { chooseCourse } from "./course-combobox-helper";
 import { expect, test } from "./test-base";
 
 type Fixture = Record<
@@ -18,7 +19,6 @@ const suffix = `${Date.now()}`.slice(-8);
 const startYear = 2300 + (Number(suffix) % 600);
 const yearLabel = `${startYear}-${startYear + 1}`;
 const termName = `Special Term ${suffix}`;
-const courseCode = `HF03-E2E-${suffix}`;
 const classTitle = `HF-03 Trimestral ${suffix}`;
 
 async function login(page: Page, email: string, password: string) {
@@ -148,7 +148,7 @@ test.describe.serial("HF-03 centralized academic catalog", () => {
 
     const createPanel = page.locator("details").filter({ hasText: "Create Class" }).first();
     await createPanel.locator("summary").click();
-    await createPanel.getByLabel("Course Code").fill(courseCode);
+    await chooseCourse(createPanel, "Associated Course", "E2E-CATALOG");
     await createPanel.getByLabel("Class Title").fill(classTitle);
     await createPanel.getByLabel("Section").fill("GRAD");
 
@@ -163,12 +163,12 @@ test.describe.serial("HF-03 centralized academic catalog", () => {
     await createPanel.getByRole("button", { name: "Create Class" }).click();
     await expect(page.getByText("Class created successfully.")).toBeVisible({ timeout: 15_000 });
 
-    const row = classRow(page, courseCode);
+    const row = classRow(page, classTitle);
     await expect(row).toContainText("1st Trimester");
     await expect(row).toContainText(yearLabel);
     await expect(row).toContainText("TRIMESTRAL");
 
-    await row.getByRole("button", { name: new RegExp(`^Edit ${courseCode}`) }).click();
+    await row.getByRole("button", { name: new RegExp(`^Edit .*${classTitle}`) }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expectDialogWithinViewport(page);
@@ -184,15 +184,15 @@ test.describe.serial("HF-03 centralized academic catalog", () => {
     await dialog.getByLabel("Academic Term").selectOption({ label: "2nd Trimester" });
     await dialog.getByRole("button", { name: "Save Changes" }).click();
     await expect(page.getByText("Class updated successfully.")).toBeVisible({ timeout: 15_000 });
-    await expect(classRow(page, courseCode)).toContainText("2nd Trimester");
+    await expect(classRow(page, classTitle)).toContainText("2nd Trimester");
 
-    const updatedRow = classRow(page, courseCode);
-    await updatedRow.getByRole("button", { name: new RegExp(`^Archive ${courseCode}`) }).click();
+    const updatedRow = classRow(page, classTitle);
+    await updatedRow.getByRole("button", { name: new RegExp(`^Archive .*${classTitle}`) }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Archive Class" }).click();
     await expect(page.getByText("Class archived successfully.")).toBeVisible({ timeout: 15_000 });
     await page.goto("/classes/archived");
-    const archivedRow = classRow(page, courseCode);
-    await archivedRow.getByRole("button", { name: new RegExp(`^Delete ${courseCode}`) }).click();
+    const archivedRow = classRow(page, classTitle);
+    await archivedRow.getByRole("button", { name: new RegExp(`^Delete .*${classTitle}`) }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete Class" }).click();
     await expect(page.getByText("Class deleted successfully.")).toBeVisible({ timeout: 15_000 });
   });

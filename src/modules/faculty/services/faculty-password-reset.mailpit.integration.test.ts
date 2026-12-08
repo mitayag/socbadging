@@ -136,7 +136,13 @@ describe.skipIf(!enabled)("Task 10 faculty password-reset Mailpit delivery", () 
     );
     expect(html).toContain('data-direct-url-fallback="true"');
     expect(html).toContain('alt="Holy Angel University School of Computing logo"');
-    expect(html).toContain(payload.temporaryPassword);
+    expect(html).toContain(
+      payload.temporaryPassword
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;"),
+    );
     expect(`${text}${html}`).not.toContain("localhost");
 
     const delivered = await prisma.facultyNotification.findUniqueOrThrow({

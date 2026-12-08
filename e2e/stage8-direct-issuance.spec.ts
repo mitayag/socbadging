@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
 
 import { selectAcademicPeriod } from "./class-period-helper";
+import { chooseCourse } from "./course-combobox-helper";
 import { expect, test } from "./test-base";
 
 type Fixture = Record<"E2E_FACULTY_EMAIL" | "E2E_FACULTY_PASSWORD", string>;
@@ -30,7 +31,7 @@ test("Faculty sees Direct Badge Issuance with search and multi-student selection
   await page.goto("/classes");
   const panel = page.locator("details", { hasText: "Create Class" });
   await panel.locator("summary").click();
-  await panel.getByLabel("Course Code").fill(`S8E-${suffix}`);
+  await chooseCourse(panel, "Associated Course", "E2E-CATALOG");
   await panel.getByLabel("Class Title").fill(`Stage 8E Direct Issuance ${suffix}`);
   await panel.getByLabel("Section").fill("A");
   await selectAcademicPeriod(panel);

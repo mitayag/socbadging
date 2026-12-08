@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
 
 import { selectAcademicPeriod } from "./class-period-helper";
+import { chooseCourse } from "./course-combobox-helper";
 import { expect, test } from "./test-base";
 
 type Fixture = Record<"E2E_FACULTY_EMAIL" | "E2E_FACULTY_PASSWORD", string>;
@@ -12,7 +13,6 @@ const fixture = JSON.parse(
 ) as Fixture;
 const evidence = resolve(process.cwd(), "docs/evidence/hotfixes/HF-02");
 const suffix = `${Date.now()}`.slice(-8);
-const courseCode = `HF02-E2E-${suffix}`;
 const classTitle = `HF-02 Academic Year ${suffix}`;
 
 async function login(page: Page) {
@@ -40,8 +40,8 @@ async function expectDialogWithinViewport(page: Page) {
 }
 
 async function openEditDialog(page: Page) {
-  const row = classRow(page, courseCode);
-  await row.getByRole("button", { name: new RegExp(`^Edit ${courseCode}`) }).click();
+  const row = classRow(page, classTitle);
+  await row.getByRole("button", { name: new RegExp(`^Edit .*${classTitle}`) }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   return dialog;
@@ -57,14 +57,14 @@ test.describe.serial("HF-02 academic year validation", () => {
 
     const createPanel = page.locator("details").filter({ hasText: "Create Class" }).first();
     await createPanel.locator("summary").click();
-    await createPanel.getByLabel("Course Code").fill(courseCode);
+    await chooseCourse(createPanel, "Associated Course", "E2E-CATALOG");
     await createPanel.getByLabel("Class Title").fill(classTitle);
     await createPanel.getByLabel("Section").fill("CS201");
     await selectAcademicPeriod(createPanel);
     await createPanel.getByRole("button", { name: "Create Class" }).click();
     await expect(page.getByText("Class created successfully.")).toBeVisible({ timeout: 15_000 });
 
-    const createdRow = classRow(page, courseCode);
+    const createdRow = classRow(page, classTitle);
     await expect(createdRow).toHaveCount(1);
     await expect(createdRow).toContainText("1st Semester");
     await expect(createdRow).toContainText("2026-2027");
@@ -78,14 +78,14 @@ test.describe.serial("HF-02 academic year validation", () => {
 
     await dialog.getByRole("button", { name: "Save Changes" }).click();
     await expect(page.getByText("Class updated successfully.")).toBeVisible({ timeout: 15_000 });
-    await expect(classRow(page, courseCode)).toContainText("1st Semester");
+    await expect(classRow(page, classTitle)).toContainText("1st Semester");
 
     dialog = await openEditDialog(page);
     await dialog.getByLabel("Class Title").fill(`${classTitle} Updated`);
     await dialog.getByRole("button", { name: "Save Changes" }).click();
     await expect(page.getByText("Class updated successfully.")).toBeVisible({ timeout: 15_000 });
-    await expect(classRow(page, courseCode)).toContainText(`${classTitle} Updated`);
-    await expect(classRow(page, courseCode)).toContainText("2026-2027");
+    await expect(classRow(page, classTitle)).toContainText(`${classTitle} Updated`);
+    await expect(classRow(page, classTitle)).toContainText("2026-2027");
     await page.screenshot({ path: resolve(evidence, `saved-period-${project}.png`) });
 
     const overflow = await page.evaluate(
@@ -93,16 +93,16 @@ test.describe.serial("HF-02 academic year validation", () => {
     );
     expect(overflow).toBeLessThanOrEqual(1);
 
-    const row = classRow(page, courseCode);
-    await row.getByRole("button", { name: new RegExp(`^Archive ${courseCode}`) }).click();
+    const row = classRow(page, classTitle);
+    await row.getByRole("button", { name: new RegExp(`^Archive .*${classTitle}`) }).click();
     await expectDialogWithinViewport(page);
     await page.getByRole("dialog").getByRole("button", { name: "Archive Class" }).click();
     await expect(page.getByText("Class archived successfully.")).toBeVisible({ timeout: 15_000 });
 
     await page.goto("/classes/archived");
-    const archivedRow = classRow(page, courseCode);
+    const archivedRow = classRow(page, classTitle);
     await expect(archivedRow).toHaveCount(1);
-    await archivedRow.getByRole("button", { name: new RegExp(`^Delete ${courseCode}`) }).click();
+    await archivedRow.getByRole("button", { name: new RegExp(`^Delete .*${classTitle}`) }).click();
     await expectDialogWithinViewport(page);
     await page.getByRole("dialog").getByRole("button", { name: "Delete Class" }).click();
     await expect(page.getByText("Class deleted successfully.")).toBeVisible({ timeout: 15_000 });

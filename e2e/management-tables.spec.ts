@@ -51,9 +51,7 @@ test.describe.serial("Management tables", () => {
     await expect(classes).toContainText("E2E-600");
 
     await page.goto("/classes");
-    await page.getByLabel("Class status").selectOption("ACTIVE");
-    await page.getByRole("button", { name: "Apply" }).click();
-    await expect(page).toHaveURL(/status=ACTIVE/);
+    await expect(page.getByRole("link", { name: "Archived Classes" }).first()).toBeVisible();
     for (const label of await page.locator(".class-table .status").allTextContents()) {
       expect(label).toBe("ACTIVE");
     }
@@ -71,13 +69,9 @@ test.describe.serial("Management tables", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
 
     await page.goto(`/classes/${fixture.E2E_CLASS_ID}/students`);
-    expect(await page.locator(".roster-table thead th").allTextContents()).toEqual([
-      "Student Number",
-      "Full Name",
-      "Email",
-      "Portal Status",
-      "Actions",
-    ]);
+    expect(
+      (await page.locator(".roster-table thead th").allTextContents()).filter(Boolean),
+    ).toEqual(["Student Number", "Full Name", "Email", "Portal Status", "Actions"]);
     const roster = page.getByRole("region", { name: "Class roster table" });
     await expect(roster.locator("tbody tr").first()).toBeVisible();
     await expect(page.getByText("Add One Student", { exact: true })).toBeVisible();

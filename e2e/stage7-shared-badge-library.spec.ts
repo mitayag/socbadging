@@ -41,7 +41,6 @@ async function createClass(page: Page, section: string) {
   await page.goto("/classes");
   const panel = page.locator("details", { hasText: "Create Class" });
   await panel.locator("summary").click();
-  await panel.getByLabel("Course Code").fill(courseCode);
   await panel.getByLabel("Class Title").fill(courseTitle);
   await panel.getByLabel("Section").fill(section);
   await chooseCourse(panel, "Associated Course", courseCode);
@@ -55,13 +54,6 @@ async function createClass(page: Page, section: string) {
   const classId = href.split("/")[2];
   if (!classId) throw new Error("Class roster link did not contain a class id");
   return classId;
-}
-
-async function mapCourse(page: Page, classId: string) {
-  await page.goto(`/classes/${classId}/settings`);
-  await chooseCourse(page, "Catalog Course", courseCode);
-  await page.getByRole("button", { name: "Save Course Mapping" }).click();
-  await expect(page.getByText("Course mapping updated.")).toBeVisible();
 }
 
 async function assignSharedBadge(page: Page, classId: string) {
@@ -126,7 +118,6 @@ test.describe.serial("Stage 7 shared badge library", () => {
   }) => {
     await login(page, fixture.E2E_FACULTY_EMAIL, fixture.E2E_FACULTY_PASSWORD);
     const facultyClassId = await createClass(page, "S7A");
-    await mapCourse(page, facultyClassId);
     await assignSharedBadge(page, facultyClassId);
 
     await page.screenshot({ path: resolve(evidenceDir, "class-shared-badge.png"), fullPage: true });
@@ -143,7 +134,6 @@ test.describe.serial("Stage 7 shared badge library", () => {
       const nonOwnerPage = await nonOwnerContext.newPage();
       await login(nonOwnerPage, fixture.E2E_NON_OWNER_EMAIL, fixture.E2E_NON_OWNER_PASSWORD);
       const secondClassId = await createClass(nonOwnerPage, "S7B");
-      await mapCourse(nonOwnerPage, secondClassId);
       await assignSharedBadge(nonOwnerPage, secondClassId);
       await expect(nonOwnerPage.getByRole("row", { name: new RegExp(badgeName) })).toBeVisible();
     } finally {

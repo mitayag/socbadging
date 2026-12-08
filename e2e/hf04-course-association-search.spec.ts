@@ -22,10 +22,21 @@ const fixture = JSON.parse(
 ) as Fixture;
 const evidenceDir = resolve(process.cwd(), "docs/evidence/hotfixes/HF-04");
 const suffix = `${Date.now()}`.slice(-7);
-const courseCode = "6ETHACKING";
-const courseTitle = "Ethical Hacking";
-const classTitle = "ETHICAL HACKING SEM 1ST 2026";
 const badgeName = `Ethical Hacking Fundamentals ${suffix}`;
+
+function courseCodeFor(project: string) {
+  return project === "desktop" ? "6ETHACKING" : `6ETHACKING-${project.toUpperCase()}`;
+}
+
+function courseTitleFor(project: string) {
+  return project === "desktop" ? "Ethical Hacking" : `Ethical Hacking ${project}`;
+}
+
+function classTitleFor(project: string) {
+  return project === "desktop"
+    ? "ETHICAL HACKING SEM 1ST 2026"
+    : `ETHICAL HACKING SEM 1ST 2026 ${project.toUpperCase()}`;
+}
 const artwork = resolve(process.cwd(), "public/images/hausoclogo.png");
 
 async function login(page: Page, email: string, password: string) {
@@ -50,6 +61,8 @@ test.describe.serial("HF-04 badge proposal course association and search", () =>
   test("administrator creates the missing 6ETHACKING centralized course", async ({ page }) => {
     mkdirSync(evidenceDir, { recursive: true });
     const project = test.info().project.name;
+    const courseCode = courseCodeFor(project);
+    const courseTitle = courseTitleFor(project);
     await login(page, fixture.E2E_ADMIN_EMAIL, fixture.E2E_ADMIN_PASSWORD);
 
     await page.goto("/catalog");
@@ -70,6 +83,9 @@ test.describe.serial("HF-04 badge proposal course association and search", () =>
 
   test("faculty associates a new class with the centralized course", async ({ page }) => {
     const project = test.info().project.name;
+    const courseCode = courseCodeFor(project);
+    const courseTitle = courseTitleFor(project);
+    const classTitle = classTitleFor(project);
     await login(page, fixture.E2E_FACULTY_EMAIL, fixture.E2E_FACULTY_PASSWORD);
     await page.goto("/classes");
 
@@ -103,6 +119,8 @@ test.describe.serial("HF-04 badge proposal course association and search", () =>
 
   test("proposal selector searches by code, title and partial keyword", async ({ page }) => {
     const project = test.info().project.name;
+    const courseCode = courseCodeFor(project);
+    const courseTitle = courseTitleFor(project);
     await login(page, fixture.E2E_FACULTY_EMAIL, fixture.E2E_FACULTY_PASSWORD);
     await page.goto("/library?scope=mine");
     const panel = page.locator("details", { hasText: "Propose a Badge" });
@@ -146,6 +164,7 @@ test.describe.serial("HF-04 badge proposal course association and search", () =>
 
   test("faculty submits a proposal for the correct centralized course", async ({ page }) => {
     const project = test.info().project.name;
+    const courseCode = courseCodeFor(project);
     await login(page, fixture.E2E_FACULTY_EMAIL, fixture.E2E_FACULTY_PASSWORD);
     await page.goto("/library?scope=mine");
     const panel = page.locator("details", { hasText: "Propose a Badge" });

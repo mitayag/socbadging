@@ -24,7 +24,9 @@ test("Administrator opens Badge Issuance Monitoring with scoped cards and export
     ).toBeVisible();
   }
   await expect(page.getByText("Monitored Classes")).toBeVisible();
-  await expect(page.getByText("Coverage", { exact: true })).toBeVisible();
+  await expect(
+    page.getByLabel("Monitoring summary").getByText("Coverage", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: "Export CSV" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Export XLSX" })).toBeVisible();
   await page.screenshot({

@@ -86,6 +86,16 @@ async function seedAcademicCatalog(prisma: PrismaClient) {
       status: "OPEN" as const,
     })),
   });
+  await prisma.course.create({
+    data: {
+      id: "course-e2e-catalog",
+      code: "E2E-CATALOG",
+      normalizedCode: "E2E-CATALOG",
+      title: "E2E Catalog Course",
+      description: "Disposable catalog course for class creation tests.",
+      status: "ACTIVE",
+    },
+  });
 }
 
 async function signDocument(
