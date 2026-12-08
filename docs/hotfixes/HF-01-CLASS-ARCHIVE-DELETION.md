@@ -111,8 +111,9 @@ touched.
 
 ## 8. Git commit
 
-Filled by the implementation commit following this document. Branch pushed to
-`origin/hotfix/consolidated-class-academic-catalog`; not merged, tagged or deployed.
+Implementation commit: `c2b2224` — `feat(hf-01): separate archived classes and add safe class deletion`.
+Branch pushed to `origin/hotfix/consolidated-class-academic-catalog`; not merged, tagged or
+deployed.
 
 ## 9. Remaining issues / assumptions
 
