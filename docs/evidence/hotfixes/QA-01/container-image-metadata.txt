@@ -1,0 +1,16 @@
+=== hau-soc-qa01-web:local ===
+Architecture=amd64 OS=linux Size=102347621
+hau-soc-qa01-web@sha256:aba9b689058f7265d02638c661899029eb86a6fe9cc4ffdf5e15b173fa35e017
+=== hau-soc-qa01-tools:local ===
+Architecture=amd64 OS=linux Size=683436415
+hau-soc-qa01-tools@sha256:ac3401129eea00450b5397817e8b452faee8399a8a0eeebde4e3dcb1c7ec0b73
+=== hau-soc-qa01-worker:local ===
+Architecture=amd64 OS=linux Size=683436955
+hau-soc-qa01-worker@sha256:0d16fd3cc9976d38c53ab94da8157a9340e8f24f12b5290a1a81e72c8d670412
+=== hau-soc-qa01-signer:local ===
+Architecture=amd64 OS=linux Size=683437118
+hau-soc-qa01-signer@sha256:520da2df4d985c398ee398771b6414201ba0e831f11bc5ed73e0539407917b28
+hau-soc-qa01-web:local	102MB	aba9b689058f
+hau-soc-qa01-tools:local	683MB	ac3401129eea
+hau-soc-qa01-signer:local	683MB	520da2df4d98
+hau-soc-qa01-worker:local	683MB	0d16fd3cc997

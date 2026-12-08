@@ -1,0 +1,50 @@
+ADV-02 enrollment notification investigation
+
+Reported during HF-03: src/modules/notifications/services/enrollment-notification.integration.test.ts
+
+Exact failing assertions (before correction)
+-------------------------------------------
+1. First-time activation for an existing CONFIRMED_NEVER account:
+   expected the email text to contain "Activate your student account".
+   Actual email contained "Activate Student Account" (button label) and
+   "You must activate your account and create a personal password...".
+2. Unknown historical login status:
+   expected "existing account".
+   Actual email contained "An account already exists for this student record."
+3. Activation rotation on retry:
+   expected "Activate your student account".
+   Actual email contained "Activate Student Account".
+
+Confirmed root cause
+--------------------
+The application behavior was correct. The test assertions referenced older email copy.
+No enrollment-notification application defect was present.
+
+Affected functionality verification (after correcting the assertions)
+--------------------------------------------------------------------
+- First-time enrollment: PASS (welcome + activation link).
+- Existing student enrollment with CONFIRMED_NEVER: PASS (activation link created).
+- Existing account with UNKNOWN history: PASS (no activation auto-issue).
+- Existing account previously logged in: PASS (existing password retained).
+- Student account activation from the emailed link: PASS.
+- Enrollment removal: PASS (removal notice, account retained).
+- Re-enrollment: PASS (new welcome; deduplication per transition).
+- Notification deduplication: PASS.
+- Existing student passwords and activation state: PASS.
+
+Mailpit delivery (isolated container, no external email)
+--------------------------------------------------------
+npx vitest run --config vitest.integration.config.ts \
+  src/modules/notifications/services/enrollment-notification.integration.test.ts \
+  src/modules/notifications/services/enrollment-notification.mailpit.integration.test.ts
+-> 6 + 6 tests passed.
+
+Additional notification integration files passed in the consolidated run:
+enrollment-webhook, notification-delivery-event-service, notification-resend,
+notification-retry, controlled-acceptance, faculty-notification-webhook,
+monitoring-reminder-webhook, faculty-password-reset.mailpit.
+
+Conclusion
+----------
+Test-only correction. No suppression, skip or weakened assertion. Actual enrollment
+notification behavior is intact and no hotfix introduced a regression.

@@ -1,0 +1,52 @@
+QA-01 consolidated automated validation (2026-12-08)
+
+Working directory: /Users/marlontayag/Desktop/SOC Badging System
+Branch: hotfix/consolidated-class-academic-catalog
+Base: b31860a (HF-04 documentation HEAD)
+
+Commands and results
+--------------------
+npm run format      -> All matched files use Prettier code style
+npm run lint        -> passed (max-warnings=0)
+npm run typecheck   -> passed (tsc --noEmit)
+npm test            -> 155 files / 1114 tests passed
+npm run build       -> production build passed
+npx prisma validate -> schema valid
+npx prisma migrate status (isolated baseline) -> 42 migrations, database up to date
+
+Integration (isolated MariaDB badging_hf04_test, isolated Mailpit 127.0.0.1:1026):
+TEST_DATABASE_URL=<isolated> MAILPIT_SMTP_HOST=127.0.0.1 MAILPIT_SMTP_PORT=1026 \
+MAILPIT_API_URL=http://127.0.0.1:8026 \
+npx vitest run --config vitest.integration.config.ts
+-> 53 test files passed, 2 skipped (55 total)
+-> 356 tests passed, 11 skipped (367 total)
+
+Skipped integration files (existing operational harness requirement, not application failures):
+- src/modules/backup/services/backup-agent-operational.integration.test.ts
+- src/modules/backup/services/backup-offsite-operational.integration.test.ts
+These require the dedicated Docker backup-agent/off-site harness and are outside the
+QA-01 application regression scope. They were not modified.
+
+Playwright (isolated E2E database badging_hf04_e2e):
+- HF-01 + HF-02 + HF-03 + HF-04 (desktop + mobile): 18 passed
+- Stage 7 shared badge library, Stage 8 direct issuance, Stage 8 rich text,
+  v1.1.2 targeted acceptance, v1.1.11 dialog layout (desktop): 20 passed
+- Dashboard/user menu, student login, staff recovery, faculty creation,
+  automated faculty reset, roles/permissions, departments, management tables
+  (desktop): 15 passed
+- Stage 8 monitoring (desktop): 1 passed
+Total consolidated Playwright: 54 passed.
+
+Firefox attempt: the installed Playwright Firefox build could not launch in the local
+macOS sandbox (sandbox_extension_issue_file_to_process / RenderCompositorSWGL
+errors before any test executed). This is an environment limitation, not an
+application failure. Chromium desktop and iPhone 13 mobile projects passed.
+
+Key new/updated regression coverage:
+- ADV-07: createClass now requires a valid active centralized Course (unit + integration).
+- ADV-08: mapped classes cannot be unmapped or reassigned by ordinary Faculty; Admin
+  correction is blocked when active assignments or issuance history exist (unit + integration).
+- Consolidated class lifecycle after issuance: deletion blocked, archive/restore,
+  centralized Course preserved, credential payload unchanged (integration).
+- Email copy assertions corrected to the actual activation/unknown-account wording;
+  Mailpit delivery, activation, removal, re-enrollment, deduplication and password state pass.
