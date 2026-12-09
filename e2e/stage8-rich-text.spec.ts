@@ -36,7 +36,6 @@ async function openCreateBadge(page: Page) {
   const panel = page.locator("details", { hasText: "Create Badge Definition" });
   await panel.locator("summary").click();
   await chooseCourse(panel, "Associated Course", courseCode);
-  await panel.getByLabel("Grading Period").fill("Prelim");
   return panel;
 }
 
@@ -58,18 +57,17 @@ test.describe.serial("Stage 8D rich text and draft lifecycle", () => {
     await expect(page.getByText("Course created successfully.")).toBeVisible();
 
     const badgePanel = await openCreateBadge(page);
-    await badgePanel.getByLabel("Badge Name").fill(badgeName);
+    await badgePanel.getByLabel("Name", { exact: true }).fill(badgeName);
     const descriptionField = badgePanel.locator(".rich-text-field").first();
     const description = descriptionField.getByLabel("Description");
     await description.fill("Badge overview");
     await description.press("ControlOrMeta+A");
     await descriptionField.getByRole("button", { name: "Heading 2" }).click();
-    const competenciesField = badgePanel.locator(".rich-text-field").nth(1);
-    const competencies = competenciesField.getByLabel("Competencies");
-    await competencies.fill("Testing");
-    await competencies.press("ControlOrMeta+A");
-    await competenciesField.getByRole("button", { name: "Bulleted list" }).click();
-    await badgePanel.getByLabel("Assessment Criteria").fill("Build and test a working application");
+    const criteriaField = badgePanel.locator(".rich-text-field").nth(1);
+    const criteria = criteriaField.getByLabel("Criteria");
+    await criteria.fill("Testing applied");
+    await criteria.press("ControlOrMeta+A");
+    await criteriaField.getByRole("button", { name: "Bulleted list" }).click();
     await badgePanel.getByLabel(/Badge Artwork/).setInputFiles(artwork);
     await badgePanel.getByRole("button", { name: "Create Badge" }).click();
     await expect(page.getByRole("heading", { name: badgeName })).toBeVisible();
@@ -88,12 +86,9 @@ test.describe.serial("Stage 8D rich text and draft lifecycle", () => {
     });
 
     const draftPanel = await openCreateBadge(page);
-    await draftPanel.getByLabel("Badge Name").fill(draftName);
+    await draftPanel.getByLabel("Name", { exact: true }).fill(draftName);
     await draftPanel.getByLabel("Description").fill("Temporary draft for deletion test");
-    await draftPanel.getByLabel("Competencies").fill("Temporary competency");
-    await draftPanel
-      .getByLabel("Assessment Criteria")
-      .fill("Temporary assessment criteria for deletion");
+    await draftPanel.getByLabel("Criteria").fill("Temporary assessment criteria for deletion");
     await draftPanel.getByLabel(/Badge Artwork/).setInputFiles(artwork);
     await draftPanel.getByRole("button", { name: "Create Badge" }).click();
     await expect(page.getByRole("heading", { name: draftName })).toBeVisible();
@@ -126,8 +121,7 @@ test("rich text toolbar supports the required formatting and preview", async ({ 
   const panel = page.locator("details", { hasText: "Create Badge Definition" });
   await panel.locator("summary").click();
   await chooseCourse(panel, "Associated Course", toolbarCourse);
-  await panel.getByLabel("Badge Name").fill(`Toolbar Badge ${toolbarSuffix}`);
-  await panel.getByLabel("Grading Period").fill("Prelim");
+  await panel.getByLabel("Name", { exact: true }).fill(`Toolbar Badge ${toolbarSuffix}`);
 
   const descriptionField = panel.locator(".rich-text-field").nth(0);
   const description = descriptionField.getByLabel("Description");
@@ -178,33 +172,27 @@ test("rich text toolbar supports the required formatting and preview", async ({ 
   expect(descriptionHtml).toContain('href="https://example.test/resource"');
   expect(descriptionHtml).toContain("<table");
 
-  const competenciesField = panel.locator(".rich-text-field").nth(1);
-  const competencies = competenciesField.getByLabel("Competencies");
-  await competencies.fill("First item");
-  await competencies.press("Enter");
-  await competencies.type("Nested item");
-  await competencies.press("ControlOrMeta+A");
-  await competenciesField.getByRole("button", { name: "Bulleted list" }).click();
-  await competencies.click();
-  await competencies.press("ControlOrMeta+End");
-  await competenciesField.getByRole("button", { name: "Nest list item", exact: true }).click();
-  const competenciesHtml = await competenciesField
-    .locator('input[name="competencies"]')
-    .inputValue();
-  expect(competenciesHtml).toContain("<ul>");
-  expect(competenciesHtml.match(/<li/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  const criteriaField = panel.locator(".rich-text-field").nth(1);
+  const criteria = criteriaField.getByLabel("Criteria");
+  await criteria.fill("First item");
+  await criteria.press("Enter");
+  await criteria.type("Nested item");
+  await criteria.press("ControlOrMeta+A");
+  await criteriaField.getByRole("button", { name: "Bulleted list" }).click();
+  await criteria.click();
+  await criteria.press("ControlOrMeta+End");
+  await criteriaField.getByRole("button", { name: "Nest list item", exact: true }).click();
+  const criteriaHtml = await criteriaField.locator('input[name="criteria"]').inputValue();
+  expect(criteriaHtml).toContain("<ul>");
+  expect(criteriaHtml.match(/<li/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
 
-  const assessmentField = panel.locator(".rich-text-field").nth(2);
-  const assessment = assessmentField.getByLabel("Assessment Criteria");
-  await assessment.fill("Ordered item");
-  await assessment.press("Enter");
-  await assessment.type("Second ordered item");
-  await assessment.press("ControlOrMeta+A");
-  await assessmentField.getByRole("button", { name: "Numbered list" }).click();
-  const assessmentHtml = await assessmentField
-    .locator('input[name="assessmentCriteria"]')
-    .inputValue();
-  expect(assessmentHtml).toContain("<ol>");
+  await criteria.fill("Ordered item");
+  await criteria.press("Enter");
+  await criteria.type("Second ordered item");
+  await criteria.press("ControlOrMeta+A");
+  await criteriaField.getByRole("button", { name: "Numbered list" }).click();
+  const orderedHtml = await criteriaField.locator('input[name="criteria"]').inputValue();
+  expect(orderedHtml).toContain("<ol>");
 
   await descriptionField.getByRole("button", { name: "Preview" }).click();
   await expect(descriptionField.locator(".rich-text-editor-preview")).toBeVisible();

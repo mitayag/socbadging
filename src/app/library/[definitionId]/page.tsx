@@ -182,21 +182,9 @@ export default async function BadgeDefinitionPage({
                   </dd>
                 </div>
               ) : null}
-              {latest?.gradingPeriod ? (
-                <div>
-                  <dt>Grading Period</dt>
-                  <dd>{latest.gradingPeriod}</dd>
-                </div>
-              ) : null}
-              {latest ? (
-                <div>
-                  <dt>Issuing Institution</dt>
-                  <dd>{latest.issuingInstitution}</dd>
-                </div>
-              ) : null}
               {latest?.validityDays ? (
                 <div>
-                  <dt>Validity</dt>
+                  <dt>Expiration Days</dt>
                   <dd>{latest.validityDays} days</dd>
                 </div>
               ) : null}
@@ -367,14 +355,7 @@ export default async function BadgeDefinitionPage({
               <input name="versionId" type="hidden" value={editableVersion.id} />
               <BadgeVersionFields
                 courses={courses}
-                item={{
-                  ...editableVersion,
-                  courseId: definition.courseId,
-                  description: editableVersion.description || editableVersion.criteria,
-                  competencies: editableVersion.competencies || "Competency",
-                  assessmentCriteria:
-                    editableVersion.assessmentCriteria || editableVersion.criteria,
-                }}
+                item={{ ...editableVersion, courseId: definition.courseId }}
                 requireImage={false}
               />
               <button className="primary-button form-submit">Save Badge Draft</button>
@@ -415,10 +396,8 @@ export default async function BadgeDefinitionPage({
                       <details>
                         <summary className="text-button">View</summary>
                         <RichText value={version.description} />
-                        <strong>Competencies</strong>
-                        <RichText value={version.competencies} />
-                        <strong>Assessment Criteria</strong>
-                        <RichText value={version.assessmentCriteria} />
+                        <strong>Criteria</strong>
+                        <RichText value={version.assessmentCriteria || version.criteria} />
                         {version.rejectionReason ? (
                           <p className="notice error">Rejected: {version.rejectionReason}</p>
                         ) : null}

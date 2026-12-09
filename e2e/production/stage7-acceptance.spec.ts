@@ -81,11 +81,12 @@ async function createAndApproveBadge(page: Page, name: string) {
   const panel = page.locator("details", { hasText: "Create Badge Definition" });
   await ensureOpen(panel);
   await chooseCourse(panel, "Associated Course", stage7!.course.code);
-  await panel.getByLabel("Badge Name").fill(name);
-  await panel.getByLabel("Grading Period").fill("Prelim");
+  await panel.getByLabel("Name", { exact: true }).fill(name);
   await panel.getByLabel("Description").fill("Stage 7 production acceptance shared badge");
-  await panel.getByLabel("Competencies").fill("Debugging, testing, version control");
-  await panel.getByLabel("Assessment Criteria").fill("Build and test a working application");
+  await panel.getByLabel("Criteria").fill("Build and test a working application");
+  await panel.getByLabel("Skills, Comma-Separated").fill("Debugging, testing, version control");
+  await panel.getByLabel("Alignment Name").fill("SOC Application Development Outcomes");
+  await panel.getByLabel("Alignment URL").fill("https://example.test/application-development");
   await panel.getByLabel(/Badge Artwork/).setInputFiles(artwork);
   await panel.getByRole("button", { name: "Create Badge" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
@@ -183,15 +184,13 @@ test.describe.serial("Stage 7 production acceptance", () => {
       await ensureOpen(proposalPanel);
       await chooseCourse(proposalPanel, "Associated Course", stage7!.course.code);
       await proposalPanel
-        .getByLabel("Badge Name")
+        .getByLabel("Name", { exact: true })
         .fill(`STAGE7 E2E Proposal ${suffix} ${test.info().project.name}`);
       await proposalPanel
         .getByLabel("Description")
         .fill("Faculty proposal for production acceptance");
-      await proposalPanel.getByLabel("Competencies").fill("Collaboration");
-      await proposalPanel
-        .getByLabel("Assessment Criteria")
-        .fill("Complete the faculty assessment rubric");
+      await proposalPanel.getByLabel("Criteria").fill("Complete the faculty assessment rubric");
+      await proposalPanel.getByLabel("Skills, Comma-Separated").fill("Collaboration");
       await proposalPanel.getByLabel(/Badge Artwork/).setInputFiles(artwork);
       await proposalPanel.getByRole("button", { name: "Create Proposal" }).click();
       await pageB.getByRole("button", { name: "Submit for Approval" }).click();
@@ -223,8 +222,8 @@ test.describe.serial("Stage 7 production acceptance", () => {
     const versionPanel = page.locator("details", { hasText: "Create a New Version" });
     await ensureOpen(versionPanel);
     await versionPanel.getByLabel("Description").fill("Stage 7 production acceptance version two");
-    await versionPanel.getByLabel("Competencies").fill("Updated competencies");
-    await versionPanel.getByLabel("Assessment Criteria").fill("Updated assessment criteria");
+    await versionPanel.getByLabel("Criteria").fill("Updated assessment criteria");
+    await versionPanel.getByLabel("Skills, Comma-Separated").fill("Updated skills");
     await versionPanel.getByRole("button", { name: "Create Version" }).click();
     await expect(
       page.getByText("A new version was created. Existing credentials are unchanged."),

@@ -40,13 +40,12 @@ function form(overrides: Record<string, string> = {}) {
     courseId,
     name: "Legacy DART Proficiency",
     description: "<p>Legacy badge description.</p>",
-    competencies: "<ul><li>Debugging</li><li>Testing</li></ul>",
-    assessmentCriteria:
+    criteria:
       "<p>Achievement one</p><p>Achievement one</p><p>Achievement two</p><script>alert(1)</script>",
-    gradingPeriod: "Final",
-    issuingInstitution: "Holy Angel University",
-    validityDays: "",
     skills: "Debugging, Testing",
+    alignmentName: "SOC Competency Framework",
+    alignmentUrl: "https://example.test/framework",
+    validityDays: "",
     ...overrides,
   };
 }
@@ -80,9 +79,11 @@ beforeAll(async () => {
       description: legacyText,
       competencies: "Debugging\nTesting",
       assessmentCriteria: legacyText,
+      gradingPeriod: "Final",
       criteria: legacyText,
       issuingInstitution: "Holy Angel University",
       imagePath: "badges/legacy-dart.png",
+      metadataJson: { skills: ["Legacy"], legacyFlag: "retain-me" },
       status: "DRAFT",
       createdByUserId: faculty.id,
     },
@@ -120,7 +121,20 @@ describe("v1.1.2 legacy badge draft editing", () => {
     expect(updated.description).toContain("<p>Legacy badge description.</p>");
     expect(updated.assessmentCriteria).not.toContain("<script");
     expect(updated.criteria).toBe("Achievement one\nAchievement one\nAchievement two");
-    expect((updated.metadataJson as { skills: string[] }).skills).toEqual(["Debugging", "Testing"]);
+    const metadata = updated.metadataJson as {
+      skills: string[];
+      alignment: { name: string; url: string };
+      legacyFlag: string;
+    };
+    expect(metadata.skills).toEqual(["Debugging", "Testing"]);
+    expect(metadata.alignment).toEqual({
+      name: "SOC Competency Framework",
+      url: "https://example.test/framework",
+    });
+    expect(metadata.legacyFlag).toBe("retain-me");
+    expect(updated.competencies).toBe("Debugging\nTesting");
+    expect(updated.gradingPeriod).toBe("Final");
+    expect(updated.issuingInstitution).toBe("Holy Angel University");
   });
 
   it("keeps approved versions immutable", async () => {

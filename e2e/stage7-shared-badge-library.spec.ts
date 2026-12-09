@@ -91,11 +91,16 @@ test.describe.serial("Stage 7 shared badge library", () => {
     const badgePanel = page.locator("details", { hasText: "Create Badge Definition" });
     await badgePanel.locator("summary").click();
     await chooseCourse(badgePanel, "Associated Course", courseCode);
-    await badgePanel.getByLabel("Badge Name").fill(badgeName);
-    await badgePanel.getByLabel("Grading Period").fill("Prelim");
+    await badgePanel.getByLabel("Name", { exact: true }).fill(badgeName);
     await badgePanel.getByLabel("Description").fill("Foundational application development skills");
-    await badgePanel.getByLabel("Competencies").fill("Debugging, testing, version control");
-    await badgePanel.getByLabel("Assessment Criteria").fill("Build and test a working application");
+    await badgePanel.getByLabel("Criteria").fill("Build and test a working application");
+    await badgePanel
+      .getByLabel("Skills, Comma-Separated")
+      .fill("Debugging, testing, version control");
+    await badgePanel.getByLabel("Alignment Name").fill("SOC Application Development Outcomes");
+    await badgePanel
+      .getByLabel("Alignment URL")
+      .fill("https://example.test/application-development");
     await badgePanel.getByLabel(/Badge Artwork/).setInputFiles(artwork);
     await badgePanel.getByRole("button", { name: "Create Badge" }).click();
     await expect(page.getByRole("heading", { name: badgeName })).toBeVisible();
@@ -148,10 +153,10 @@ test.describe.serial("Stage 7 shared badge library", () => {
     const panel = page.locator("details", { hasText: "Propose a Badge" });
     await panel.locator("summary").click();
     await chooseCourse(panel, "Associated Course", courseCode);
-    await panel.getByLabel("Badge Name").fill(proposalName);
+    await panel.getByLabel("Name", { exact: true }).fill(proposalName);
     await panel.getByLabel("Description").fill("Faculty-proposed shared badge");
-    await panel.getByLabel("Competencies").fill("Applied problem solving");
-    await panel.getByLabel("Assessment Criteria").fill("Complete the assessment rubric");
+    await panel.getByLabel("Criteria").fill("Complete the assessment rubric");
+    await panel.getByLabel("Skills, Comma-Separated").fill("Applied problem solving");
     await panel.getByLabel(/Badge Artwork/).setInputFiles(artwork);
     await panel.getByRole("button", { name: "Create Proposal" }).click();
     await expect(page.getByRole("heading", { name: proposalName })).toBeVisible();

@@ -131,12 +131,10 @@ test.describe.serial("v1.1.2 targeted acceptance", () => {
     const panel = page.locator("details", { hasText: "Create Badge Definition" });
     await panel.locator("summary").click();
     await chooseCourse(panel, "Associated Course", courseCode);
-    await panel.getByLabel("Badge Name").fill(badgeName);
+    await panel.getByLabel("Name", { exact: true }).fill(badgeName);
     await panel.getByLabel("Description").fill("Legacy badge overview that can be reformatted");
-    await panel.getByLabel("Competencies").fill("Debugging and testing");
-    await panel
-      .getByLabel("Assessment Criteria")
-      .fill("Achievement one. Achievement one. Achievement two.");
+    await panel.getByLabel("Criteria").fill("Achievement one. Achievement one. Achievement two.");
+    await panel.getByLabel("Skills, Comma-Separated").fill("Debugging and testing");
     await panel.getByLabel(/Badge Artwork/).setInputFiles(artwork);
     await panel.getByRole("button", { name: "Create Badge" }).click();
     await expect(page.getByRole("heading", { name: badgeName })).toBeVisible();
@@ -144,7 +142,7 @@ test.describe.serial("v1.1.2 targeted acceptance", () => {
     const editPanel = page.locator("details", { hasText: "Edit Badge" });
     await expect(editPanel).toBeVisible();
     const criteria = editPanel.locator(".rich-text-field").last();
-    const editor = criteria.getByLabel("Assessment Criteria");
+    const editor = criteria.getByLabel("Criteria");
     await editor.fill("Achievement one corrected");
     await editor.press("ControlOrMeta+A");
     await criteria.getByRole("button", { name: "Bulleted list" }).click();

@@ -16,6 +16,7 @@ import {
 import { isCourseEligibleForActor } from "@/modules/catalog/services/course-service";
 import type { Actor } from "@/modules/identity/types";
 import { validateRichTextField, richTextToPlainText } from "@/modules/badge-library/rich-text";
+import { getPublicSystemSettings } from "@/modules/settings/services/system-settings-service";
 import { prisma } from "@/platform/db/prisma";
 import { lockActiveActor } from "@/platform/db/actor-lock";
 import { validateBadgeImage } from "@/platform/storage/image-validation";
@@ -40,22 +41,40 @@ const versionInputSchema = z.object({
   courseId: z.string().trim().min(1),
   name: z.string().trim().min(2).max(191),
   description: z.string().trim().min(10).max(20000),
-  competencies: z.string().trim().min(2).max(30000),
-  assessmentCriteria: z.string().trim().min(10).max(30000),
-  gradingPeriod: z.string().trim().max(100).optional().or(z.literal("")),
-  issuingInstitution: z.string().trim().min(2).max(191),
-  validityDays: z.union([z.coerce.number().int().min(1).max(3650), z.literal("")]).optional(),
+  criteria: z.string().trim().min(10).max(30000),
   skills: z.string().trim().max(1000).optional().or(z.literal("")),
+  alignmentName: z.string().trim().max(191).optional().or(z.literal("")),
+  alignmentUrl: z.union([z.url(), z.literal("")]).optional(),
+  validityDays: z.union([z.coerce.number().int().min(1).max(3650), z.literal("")]).optional(),
 });
 
 const decisionSchema = z.enum(["APPROVED", "REJECTED", "ARCHIVED"]);
 
-function metadataFor(skills: string | undefined) {
-  const values = (skills ?? "")
+function metadataObject(value: Prisma.JsonValue | null | undefined): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? { ...(value as Record<string, unknown>) }
+    : {};
+}
+
+function metadataFor(
+  input: z.infer<typeof versionInputSchema>,
+  existing?: Prisma.JsonValue | null,
+) {
+  const values = (input.skills ?? "")
     .split(",")
     .map((value) => value.trim())
     .filter(Boolean);
-  return values.length ? { skills: values } : { skills: [] as string[] };
+  const metadata: Record<string, unknown> = { ...metadataObject(existing), skills: values };
+  const alignmentName = (input.alignmentName ?? "").trim();
+  if (alignmentName) {
+    const alignmentUrl = (input.alignmentUrl ?? "").trim();
+    metadata.alignment = alignmentUrl
+      ? { name: alignmentName, url: alignmentUrl }
+      : { name: alignmentName };
+  } else {
+    delete metadata.alignment;
+  }
+  return metadata as Prisma.InputJsonObject;
 }
 
 function rejectionReasonFor(note: string | undefined) {
@@ -68,23 +87,21 @@ function normalizeVersionContent(input: z.infer<typeof versionInputSchema>) {
     min: 10,
     max: 4000,
   });
-  const competencies = validateRichTextField(input.competencies, {
-    label: "Competencies",
-    min: 2,
-    max: 8000,
-  });
-  const assessmentCriteria = validateRichTextField(input.assessmentCriteria, {
-    label: "Assessment criteria",
+  const criteria = validateRichTextField(input.criteria, {
+    label: "Criteria",
     min: 10,
     max: 8000,
   });
   return {
     ...input,
     description,
-    competencies,
-    assessmentCriteria,
-    criteria: richTextToPlainText(assessmentCriteria),
+    criteriaHtml: criteria,
+    criteriaText: richTextToPlainText(criteria),
   };
+}
+
+async function authoritativeIssuerName() {
+  return (await getPublicSystemSettings()).issuerName;
 }
 
 export function rollupDefinitionStatus(
@@ -388,9 +405,10 @@ export async function createBadgeDefinition(actor: Actor, raw: unknown, file?: F
   const duplicates = await detectDuplicateCandidates(actor, {
     courseId: input.courseId,
     name: input.name,
-    criteria: input.criteria,
+    criteria: input.criteriaText,
     imagePath,
   });
+  const issuingInstitution = await authoritativeIssuerName();
   const result = await prisma.$transaction(async (tx) => {
     const definition = await tx.badgeDefinition.create({
       data: {
@@ -406,14 +424,14 @@ export async function createBadgeDefinition(actor: Actor, raw: unknown, file?: F
         version: 1,
         name: input.name,
         description: input.description,
-        competencies: input.competencies,
-        assessmentCriteria: input.assessmentCriteria,
-        gradingPeriod: input.gradingPeriod || null,
-        issuingInstitution: input.issuingInstitution,
+        competencies: "",
+        assessmentCriteria: input.criteriaHtml,
+        gradingPeriod: null,
+        issuingInstitution,
         validityDays: input.validityDays === "" ? null : (input.validityDays ?? null),
         imagePath,
-        criteria: input.criteria,
-        metadataJson: metadataFor(input.skills),
+        criteria: input.criteriaText,
+        metadataJson: metadataFor(input),
         status: "DRAFT",
         createdByUserId: staff.id,
       },
@@ -469,6 +487,7 @@ export async function reviseBadgeDefinition(
   }
   if (!imagePath) throw new Error("Badge artwork is required");
   const nextVersion = (latest?.version ?? 0) + 1;
+  const issuingInstitution = latest?.issuingInstitution ?? (await authoritativeIssuerName());
   const result = await prisma.$transaction(async (tx) => {
     const version = await tx.badgeDefinitionVersion.create({
       data: {
@@ -476,14 +495,14 @@ export async function reviseBadgeDefinition(
         version: nextVersion,
         name: input.name,
         description: input.description,
-        competencies: input.competencies,
-        assessmentCriteria: input.assessmentCriteria,
-        gradingPeriod: input.gradingPeriod || null,
-        issuingInstitution: input.issuingInstitution,
+        competencies: latest?.competencies ?? "",
+        assessmentCriteria: input.criteriaHtml,
+        gradingPeriod: latest?.gradingPeriod ?? null,
+        issuingInstitution,
         validityDays: input.validityDays === "" ? null : (input.validityDays ?? null),
         imagePath,
-        criteria: input.criteria,
-        metadataJson: metadataFor(input.skills),
+        criteria: input.criteriaText,
+        metadataJson: metadataFor(input, latest?.metadataJson),
         status: "DRAFT",
         createdByUserId: staff.id,
       },
@@ -513,7 +532,7 @@ export async function reviseBadgeDefinition(
   const duplicates = await detectDuplicateCandidates(actor, {
     courseId: input.courseId,
     name: input.name,
-    criteria: input.criteria,
+    criteria: input.criteriaText,
     imagePath,
   });
   return { version: result, duplicates };
@@ -930,14 +949,14 @@ export async function updateBadgeDefinitionDraft(
       data: {
         name: input.name,
         description: input.description,
-        competencies: input.competencies,
-        assessmentCriteria: input.assessmentCriteria,
-        gradingPeriod: input.gradingPeriod || null,
-        issuingInstitution: input.issuingInstitution,
+        competencies: version.competencies,
+        assessmentCriteria: input.criteriaHtml,
+        gradingPeriod: version.gradingPeriod,
+        issuingInstitution: version.issuingInstitution,
         validityDays: input.validityDays === "" ? null : (input.validityDays ?? null),
         imagePath,
-        criteria: input.criteria,
-        metadataJson: metadataFor(input.skills),
+        criteria: input.criteriaText,
+        metadataJson: metadataFor(input, version.metadataJson),
         status: "DRAFT",
         rejectionReason: null,
       },

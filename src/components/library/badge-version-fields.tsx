@@ -3,32 +3,54 @@ import type { BadgeDefinitionVersion } from "@prisma/client";
 import { CourseCombobox } from "@/components/courses/course-combobox";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 
+type BadgeVersionFieldItem = Pick<
+  BadgeDefinitionVersion,
+  "name" | "description" | "criteria" | "assessmentCriteria" | "validityDays" | "metadataJson"
+> & { courseId: string };
+
+function metadataObject(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function metadataSkills(value: unknown) {
+  const metadata = metadataObject(value);
+  return Array.isArray(metadata.skills)
+    ? metadata.skills.filter((skill): skill is string => typeof skill === "string").join(", ")
+    : "";
+}
+
+function metadataAlignment(value: unknown) {
+  const metadata = metadataObject(value);
+  const source = Array.isArray(metadata.alignment) ? metadata.alignment[0] : metadata.alignment;
+  const alignment = metadataObject(source);
+  const name =
+    typeof alignment.name === "string"
+      ? alignment.name
+      : typeof alignment.targetName === "string"
+        ? alignment.targetName
+        : "";
+  const url =
+    typeof alignment.url === "string"
+      ? alignment.url
+      : typeof alignment.targetUrl === "string"
+        ? alignment.targetUrl
+        : "";
+  return { name, url };
+}
+
 export function BadgeVersionFields({
   courses,
   item,
   requireImage,
 }: {
   courses: Array<{ id: string; code: string; title: string }>;
-  item?: Pick<
-    BadgeDefinitionVersion,
-    | "name"
-    | "description"
-    | "competencies"
-    | "assessmentCriteria"
-    | "gradingPeriod"
-    | "issuingInstitution"
-    | "validityDays"
-    | "metadataJson"
-  > & { courseId: string };
+  item?: BadgeVersionFieldItem;
   requireImage: boolean;
 }) {
-  const skills =
-    item?.metadataJson &&
-    typeof item.metadataJson === "object" &&
-    !Array.isArray(item.metadataJson) &&
-    Array.isArray((item.metadataJson as { skills?: unknown }).skills)
-      ? ((item.metadataJson as { skills: string[] }).skills ?? []).join(", ")
-      : "";
+  const skills = metadataSkills(item?.metadataJson);
+  const alignment = metadataAlignment(item?.metadataJson);
   return (
     <>
       <CourseCombobox
@@ -44,36 +66,8 @@ export function BadgeVersionFields({
         required
       />
       <label className="field">
-        Badge Name
+        Name
         <input defaultValue={item?.name} maxLength={191} name="name" required />
-      </label>
-      <label className="field">
-        Grading Period
-        <input
-          defaultValue={item?.gradingPeriod ?? ""}
-          maxLength={100}
-          name="gradingPeriod"
-          placeholder="Prelim, Midterm, Final"
-        />
-      </label>
-      <label className="field">
-        Issuing Institution
-        <input
-          defaultValue={item?.issuingInstitution ?? "Holy Angel University — School of Computing"}
-          maxLength={191}
-          name="issuingInstitution"
-          required
-        />
-      </label>
-      <label className="field">
-        Validity Period (Days)
-        <input
-          defaultValue={item?.validityDays ?? ""}
-          max="3650"
-          min="1"
-          name="validityDays"
-          type="number"
-        />
       </label>
       <RichTextEditor
         defaultValue={item?.description ?? ""}
@@ -81,18 +75,31 @@ export function BadgeVersionFields({
         name="description"
       />
       <RichTextEditor
-        defaultValue={item?.competencies ?? ""}
-        label="Competencies"
-        name="competencies"
+        defaultValue={item?.assessmentCriteria || item?.criteria || ""}
+        label="Criteria"
+        name="criteria"
       />
-      <RichTextEditor
-        defaultValue={item?.assessmentCriteria ?? ""}
-        label="Assessment Criteria"
-        name="assessmentCriteria"
-      />
-      <label className="field full">
-        Skills (comma-separated)
+      <label className="field">
+        Skills, Comma-Separated
         <input defaultValue={skills} maxLength={1000} name="skills" />
+      </label>
+      <label className="field">
+        Alignment Name
+        <input defaultValue={alignment.name} maxLength={191} name="alignmentName" />
+      </label>
+      <label className="field">
+        Alignment URL
+        <input defaultValue={alignment.url} name="alignmentUrl" type="url" />
+      </label>
+      <label className="field">
+        Expiration Days (Optional)
+        <input
+          defaultValue={item?.validityDays ?? ""}
+          max="3650"
+          min="1"
+          name="validityDays"
+          type="number"
+        />
       </label>
       <label className="field">
         Badge Artwork {item ? "(Optional replacement)" : ""}

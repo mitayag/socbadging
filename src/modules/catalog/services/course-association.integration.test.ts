@@ -238,9 +238,7 @@ describe("HF-04 class-to-course association", () => {
       courseId: course.id,
       name: `HF-04 Proposal ${suffix}`,
       description: "A valid faculty badge proposal description.",
-      competencies: "Applied security testing",
-      assessmentCriteria: "Complete the assessment rubric.",
-      issuingInstitution: "Holy Angel University — School of Computing",
+      criteria: "Complete the assessment rubric.",
     };
     const created = await createBadgeDefinition(faculty, input, image);
     definitionIds.push(created.definition.id);

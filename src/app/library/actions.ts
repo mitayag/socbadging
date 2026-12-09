@@ -22,12 +22,11 @@ function versionFields(formData: FormData) {
     courseId: String(formData.get("courseId") ?? ""),
     name: String(formData.get("name") ?? ""),
     description: String(formData.get("description") ?? ""),
-    competencies: String(formData.get("competencies") ?? ""),
-    assessmentCriteria: String(formData.get("assessmentCriteria") ?? ""),
-    gradingPeriod: String(formData.get("gradingPeriod") ?? ""),
-    issuingInstitution: String(formData.get("issuingInstitution") ?? ""),
-    validityDays: String(formData.get("validityDays") ?? ""),
+    criteria: String(formData.get("criteria") ?? ""),
     skills: String(formData.get("skills") ?? ""),
+    alignmentName: String(formData.get("alignmentName") ?? ""),
+    alignmentUrl: String(formData.get("alignmentUrl") ?? ""),
+    validityDays: String(formData.get("validityDays") ?? ""),
   };
 }
 

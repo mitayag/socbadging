@@ -171,11 +171,15 @@ test.describe.serial("HF-04 badge proposal course association and search", () =>
     const panel = page.locator("details", { hasText: "Propose a Badge" });
     await panel.locator("summary").click();
     await chooseCourse(panel, "Associated Course", courseCode);
-    await panel.getByLabel("Badge Name").fill(badgeName);
-    await panel.getByLabel("Grading Period").fill("Prelim");
+    await panel.getByLabel("Name", { exact: true }).fill(badgeName);
     await panel.getByLabel("Description").fill("Fundamentals of ethical hacking and testing");
-    await panel.getByLabel("Competencies").fill("Reconnaissance, exploitation, reporting");
-    await panel.getByLabel("Assessment Criteria").fill("Complete the ethical hacking rubric");
+    await panel.getByLabel("Criteria").fill("Complete the ethical hacking rubric");
+    await panel
+      .getByLabel("Skills, Comma-Separated")
+      .fill("Reconnaissance, exploitation, reporting");
+    await panel.getByLabel("Alignment Name").fill("SOC Ethical Hacking Outcomes");
+    await panel.getByLabel("Alignment URL").fill("https://example.test/ethical-hacking");
+    await panel.getByLabel("Expiration Days (Optional)").fill("365");
     await panel.getByLabel(/Badge Artwork/).setInputFiles(artwork);
     await panel.getByRole("button", { name: "Create Proposal" }).click();
 
