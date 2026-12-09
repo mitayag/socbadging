@@ -37,13 +37,14 @@ HF-07 WYSIWYG (desktop + mobile): 4 passed
 
 HF-06 form/labels (desktop + mobile): 2 passed
 Stage 8D rich text (desktop + mobile): 4 passed
-Focused workflow regression: 25 passed
-  - hf04-course-association-search: 10 passed (fresh isolated DB)
-  - stage7-shared-badge-library: 4 passed in combined run
-  - v1.1.2-modifications: 11 passed in combined run
-  Note: one combined-run HF-04 mobile case failed because Stage 7 had created a
-  class for the shared non-owner fixture; the isolated HF-04 rerun passed 10/10.
-  This was fixture pollution, not a product defect.
+Focused workflow regression (combined run): 25 of 26 passed
+  - hf04-course-association-search: 9 passed, 1 failed in combined run
+  - stage7-shared-badge-library: 8 passed
+  - v1.1.2-modifications: 8 passed
+  The combined HF-04 failure was fixture pollution: Stage 7 had created a class
+  for the shared non-owner fixture. The isolated HF-04 rerun passed 10/10.
+  Not a product defect.
+Final targeted Playwright total: 36 passes (desktop + mobile).
 
 Evidence screenshots
 --------------------

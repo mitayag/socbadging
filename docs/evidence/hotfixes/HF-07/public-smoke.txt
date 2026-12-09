@@ -1,0 +1,8 @@
+PID=OQl6lB...
+---api---
+200
+{"@context":["https://www.w3.org/ns/credentials/v2","https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json","https://purl.imsglobal.org/spec/ob/v3p0/extensions.json"],"id":"https://socbadging.hausoc.org/credentials/OQl6lB1tK56g-R4glTbDz5MQL7woHEAR","type":["VerifiableCredential","OpenBadgeCredential"],"name":"Ethical Hacking Proficiency","issuer":{"id":"https://socbadging.hausoc.org/api/issuers/hau-soc","type":["Profile"],"name":"Holy Angel University — School of Computing","image":{"id":
+---page---
+200
+---login page---
+200
