@@ -13,6 +13,7 @@ import type {
   RecipientSnapshot,
 } from "@/modules/issuance/types";
 import { prisma } from "@/platform/db/prisma";
+import { resolveIssuanceDisplayContent, type IssuanceDisplayContent } from "./display-content";
 import {
   AchievementSnapshotSchema,
   IssuerSnapshotSchema,
@@ -80,6 +81,7 @@ export type IssuanceDetail = {
   achievement: AchievementSnapshot;
   issuer: IssuerSnapshot;
   credential: OpenBadgeCredentialSnapshot;
+  display?: IssuanceDisplayContent;
   supersedes: { id: string; publicId: string } | null;
   supersededBy: { id: string; publicId: string } | null;
 };
@@ -125,6 +127,7 @@ const issuanceSelect = {
   achievementSnapshotJson: true,
   issuerSnapshotJson: true,
   credentialJson: true,
+  badgeTemplate: { select: { description: true, criteria: true, updatedAt: true } },
   supersedes: { select: { id: true, publicId: true } },
   supersededBy: { select: { id: true, publicId: true } },
 } satisfies Prisma.BadgeIssuanceSelect;
@@ -138,6 +141,11 @@ function parseSnapshot<T>(schema: z.ZodType<T>, value: Prisma.JsonValue, name: s
 }
 
 function toDetail(record: IssuanceRecord): IssuanceDetail {
+  const achievement = parseSnapshot(
+    AchievementSnapshotSchema,
+    record.achievementSnapshotJson,
+    "achievement",
+  );
   return {
     id: record.id,
     publicId: record.publicId,
@@ -149,17 +157,17 @@ function toDetail(record: IssuanceRecord): IssuanceDetail {
     studentId: record.studentId,
     issuerUserId: record.issuerUserId,
     recipient: parseSnapshot(RecipientSnapshotSchema, record.recipientSnapshotJson, "recipient"),
-    achievement: parseSnapshot(
-      AchievementSnapshotSchema,
-      record.achievementSnapshotJson,
-      "achievement",
-    ),
+    achievement,
     issuer: parseSnapshot(IssuerSnapshotSchema, record.issuerSnapshotJson, "issuer"),
     credential: parseSnapshot(
       OpenBadgeCredentialSnapshotSchema,
       record.credentialJson,
       "credential",
     ),
+    display: resolveIssuanceDisplayContent({
+      template: record.badgeTemplate,
+      snapshotTemplateUpdatedAt: achievement.templateUpdatedAt,
+    }),
     supersedes: record.supersedes,
     supersededBy: record.supersededBy,
   };

@@ -1,0 +1,60 @@
+HF-08 local validation results (sanitized)
+==========================================
+Date: 2026-12-09
+Environment: local macOS, isolated disposable MariaDB databases
+Production: not contacted during local validation
+
+Static gates
+------------
+npm run format    -> pass
+npm run lint      -> pass (--max-warnings=0)
+npm run typecheck -> pass
+npm run build     -> pass (Next.js 16.4.6 production build)
+
+Unit tests
+----------
+npm test
+Test Files  157 passed (157)
+Tests       1122 passed (1122)
+New resolver coverage: display-content.test.ts (4 tests).
+
+Integration tests (real MariaDB, isolated DB badging_hf08_test)
+---------------------------------------------------------------
+5 files passed, 26 tests passed:
+  badge-draft-edit, course-association, badge-lifecycle,
+  shared-badge-issuance, delegated-approval.
+
+Playwright (desktop + mobile)
+-----------------------------
+HF-08 list coverage: 4 passed
+  - computed list-style-type disc/decimal in the editor
+  - nested list circle marker and increased indentation
+  - ordered list in Description, bulleted + nested list in Criteria
+  - Preview markers, save, Badge Library render and reopen
+  - synthetic issued credential renders original lists on the
+    admin issued view, Student Portal and public credential page
+  - signed credential and credential JSON unchanged by display
+
+Regression coverage: 18 passed
+  - hf06-badge-form-standardization (desktop + mobile)
+  - hf07-rich-text-wysiwyg (desktop + mobile)
+  - stage8-rich-text (desktop + mobile)
+  - v1.1.2-modifications including existing draft badge editing (desktop + mobile)
+
+Firefox
+-------
+Attempted with a temporary Desktop Firefox project. Browser launch was blocked
+by the local macOS sandbox (sandbox_extension_issue_file_to_process), before any
+application code ran. Chromium desktop/mobile and WebKit mobile passed.
+
+Evidence screenshots
+--------------------
+before-editor-lists-desktop.png / before-editor-lists-mobile.png
+editor-lists-desktop.png / editor-lists-mobile.png
+preview-lists-desktop.png / preview-lists-mobile.png
+library-lists-desktop.png / library-lists-mobile.png
+public-lists-desktop.png / public-lists-mobile.png
+
+Migration count
+---------------
+43 (unchanged; no schema migration)

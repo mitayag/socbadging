@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { RichText } from "@/components/ui/rich-text";
 import type { IssuanceDetail } from "@/modules/issuance/services/issuance-query-service";
 import type { NotificationDeliveryStatus } from "@/modules/notifications/types";
 import { RevokeCredentialForm } from "./revoke-credential-form";
@@ -60,9 +61,9 @@ export function CredentialDetail({
       <div className="credential-grid">
         <section className="panel credential-panel">
           <h2>Achievement</h2>
-          <p>{detail.achievement.description}</p>
+          <RichText value={detail.display?.description ?? detail.achievement.description} />
           <h3>Criteria</h3>
-          <p>{detail.achievement.criteria.narrative}</p>
+          <RichText value={detail.display?.criteria ?? detail.achievement.criteria.narrative} />
           {detail.achievement.skills.length ? (
             <>
               <h3>Skills</h3>

@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- public snapshot image origins are deployment-configured. */
 
+import { RichText } from "@/components/ui/rich-text";
 import { ShareControls } from "./share-controls";
 import { CryptographicVerification } from "./cryptographic-verification";
 import type { PublicCredential } from "@/modules/verification/types";
@@ -42,7 +43,10 @@ export function PublicCredentialCard({ credential }: { credential: PublicCredent
           <p className="eyebrow">HAU SOC Credential Verification</p>
           <h1 id="credential-title">{credential.achievement.name}</h1>
           <p className="public-recipient">Awarded to {credential.recipientDisplayName}</p>
-          <p className="muted">{credential.achievement.description}</p>
+          <RichText
+            className="muted"
+            value={credential.display?.description ?? credential.achievement.description}
+          />
         </div>
       </section>
 
@@ -65,7 +69,9 @@ export function PublicCredentialCard({ credential }: { credential: PublicCredent
         <section className="panel credential-panel">
           <h2>Achievement</h2>
           <h3>Criteria</h3>
-          <p>{credential.achievement.criteria.narrative}</p>
+          <RichText
+            value={credential.display?.criteria ?? credential.achievement.criteria.narrative}
+          />
           {credential.achievement.skills.length ? (
             <>
               <h3>Skills</h3>

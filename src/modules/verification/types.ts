@@ -62,6 +62,7 @@ export const PublicCredentialSchema = z
     revokedAt: z.iso.datetime().nullable(),
     revocationReason: z.string().trim().min(1).max(1000).nullable(),
     recipientDisplayName: z.string().trim().min(1).max(191),
+    display: z.object({ description: z.string(), criteria: z.string() }).strict().optional(),
     achievement: publicAchievementSchema,
     issuer: publicIssuerSchema,
     credential: z.union([OpenBadgeCredentialSnapshotSchema, SignedOpenBadgeCredentialSchema]),

@@ -362,6 +362,7 @@ describe("getPublicCredential", () => {
         credentialJson: true,
         signedCredentialJson: true,
         signingKeyId: true,
+        badgeTemplate: { select: { description: true, criteria: true, updatedAt: true } },
         signingKey: {
           select: {
             verificationMethodUrl: true,

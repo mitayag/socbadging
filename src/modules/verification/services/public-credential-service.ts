@@ -9,6 +9,7 @@ import {
   OpenBadgeCredentialSnapshotSchema,
   RecipientSnapshotSchema,
 } from "@/modules/issuance/services/snapshot-schemas";
+import { resolveIssuanceDisplayContent } from "@/modules/issuance/services/display-content";
 import { getPublicSystemSettings } from "@/modules/settings/services/system-settings-service";
 import { prisma } from "@/platform/db/prisma";
 import {
@@ -39,6 +40,7 @@ const publicCredentialSelect = {
   credentialJson: true,
   signedCredentialJson: true,
   signingKeyId: true,
+  badgeTemplate: { select: { description: true, criteria: true, updatedAt: true } },
   signingKey: {
     select: {
       verificationMethodUrl: true,
@@ -239,6 +241,10 @@ async function toPublicCredential(
     revokedAt: effectiveStatus === "REVOKED" ? revokedAt : null,
     revocationReason,
     recipientDisplayName: recipientDisplayName(recipient.firstName, recipient.lastName),
+    display: resolveIssuanceDisplayContent({
+      template: record.badgeTemplate,
+      snapshotTemplateUpdatedAt: achievement.templateUpdatedAt,
+    }),
     achievement: {
       id: achievement.id,
       type: [...achievement.type],

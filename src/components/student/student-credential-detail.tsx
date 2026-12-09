@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- immutable public snapshot artwork */
 import Link from "next/link";
 
+import { RichText } from "@/components/ui/rich-text";
 import { CryptographicVerification } from "@/components/verification/cryptographic-verification";
 import { ShareControls } from "@/components/verification/share-controls";
 import type { PublicCredential } from "@/modules/verification/types";
@@ -32,7 +33,7 @@ export function StudentCredentialDetail({ credential }: { credential: PublicCred
           <p>
             {credential.achievement.class.courseCode} · {credential.achievement.class.title}
           </p>
-          <p>{credential.achievement.description}</p>
+          <RichText value={credential.display?.description ?? credential.achievement.description} />
         </div>
       </header>
 
@@ -40,7 +41,9 @@ export function StudentCredentialDetail({ credential }: { credential: PublicCred
         <section className="panel credential-panel">
           <h2>Achievement</h2>
           <h3>Criteria</h3>
-          <p>{credential.achievement.criteria.narrative}</p>
+          <RichText
+            value={credential.display?.criteria ?? credential.achievement.criteria.narrative}
+          />
           {credential.achievement.skills.length ? (
             <>
               <h3>Skills</h3>
