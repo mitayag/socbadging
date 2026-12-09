@@ -132,9 +132,10 @@ test("rich text toolbar supports the required formatting and preview", async ({ 
   }
   await descriptionField.getByLabel("Font family").selectOption("Georgia");
   await descriptionField.getByLabel("Font size").selectOption("24px");
-  await descriptionField.getByRole("button", { name: "Highlight" }).click();
+  await descriptionField.getByRole("button", { name: "Highlight", exact: true }).click();
   await descriptionField.getByRole("button", { name: "Align center" }).click();
-  await descriptionField.locator('input[type="color"]').evaluate((input, value) => {
+  await descriptionField.getByRole("button", { name: "Text color" }).click();
+  await descriptionField.getByLabel("Custom text color").evaluate((input, value) => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
     setter?.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));

@@ -34,6 +34,39 @@ describe("rich text sanitization", () => {
     expect(unsafe).not.toContain("expression");
   });
 
+  it("preserves color, highlight, alignment, indentation and tables while rejecting unsafe CSS", () => {
+    const result = sanitizeRichText(
+      [
+        '<p style="text-align: center; position: fixed">',
+        '<span style="color: #b42318; font-size: 24px">Red</span>',
+        '<mark data-color="#fef08a" style="background-color: #fef08a; behavior: url(x)">Marked</mark>',
+        "</p>",
+        '<ul><li style="margin-left: 2em">Nested</li></ul>',
+        '<table style="width: expression(alert(1))"><tbody><tr><th colspan="2">Head</th></tr>',
+        '<tr><td style="background-color: #bfdbfe">Cell</td></tr></tbody></table>',
+      ].join(""),
+    );
+    expect(result).toContain('style="text-align:center"');
+    expect(result).toContain("color:#b42318");
+    expect(result).toContain("font-size:24px");
+    expect(result).toContain("background-color:#fef08a");
+    expect(result).toContain("margin-left:2em");
+    expect(result).toContain('<th colspan="2">Head</th>');
+    expect(result).toContain("background-color:#bfdbfe");
+    expect(result).not.toContain("position");
+    expect(result).not.toContain("behavior");
+    expect(result).not.toContain("expression");
+    expect(result).not.toContain("url(");
+  });
+
+  it("removes script elements, embedded content, event handlers and unsafe URLs", () => {
+    const result = sanitizeRichText(
+      '<p onclick="steal()">Safe</p><script>alert(1)</script><iframe src="https://evil.test"></iframe><embed src="data:text/html,x"><a href="javascript:alert(1)">bad</a><a href="data:text/html,x">data</a>',
+    );
+    expect(result).toContain("Safe");
+    expect(result).not.toMatch(/script|iframe|embed|onclick|javascript:|data:/i);
+  });
+
   it("removes unsafe link protocols and hardens external links", () => {
     expect(sanitizeRichText('<p><a href="javascript:alert(1)">bad</a></p>')).not.toContain(
       "javascript:",

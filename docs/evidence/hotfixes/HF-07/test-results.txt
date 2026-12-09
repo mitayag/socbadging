@@ -1,0 +1,56 @@
+HF-07 local validation results (sanitized)
+==========================================
+Date: 2026-12-09
+Environment: local macOS, isolated disposable MariaDB databases
+Production: not contacted during local validation
+
+Static gates
+------------
+npm run format    -> pass
+npm run lint      -> pass (max-warnings=0)
+npm run typecheck -> pass
+npm run build     -> pass (Next.js 16.4.6 production build)
+
+Unit tests
+----------
+npm test
+Test Files  156 passed (156)
+Tests       1118 passed (1118)
+Rich-text sanitization suite: 8 passed (font family/size/color, highlight,
+alignment, indentation, tables, unsafe CSS, scripts, event handlers, unsafe URLs).
+
+Integration tests (real MariaDB, isolated DB badging_hf07_test)
+---------------------------------------------------------------
+5 files passed, 26 tests passed:
+  badge-draft-edit, course-association, badge-lifecycle,
+  shared-badge-issuance, delegated-approval.
+
+Playwright (desktop + mobile)
+-----------------------------
+HF-07 WYSIWYG (desktop + mobile): 4 passed
+  - font size and color applied immediately in the editing area
+  - toolbar reflects selected font size and font family
+  - saved content persists after save and reopening the editor
+  - formatted content survives approval and publication
+  - toolbar formatting, preview, table insert/edit/delete, clear formatting
+  - no horizontal overflow
+
+HF-06 form/labels (desktop + mobile): 2 passed
+Stage 8D rich text (desktop + mobile): 4 passed
+Focused workflow regression: 25 passed
+  - hf04-course-association-search: 10 passed (fresh isolated DB)
+  - stage7-shared-badge-library: 4 passed in combined run
+  - v1.1.2-modifications: 11 passed in combined run
+  Note: one combined-run HF-04 mobile case failed because Stage 7 had created a
+  class for the shared non-owner fixture; the isolated HF-04 rerun passed 10/10.
+  This was fixture pollution, not a product defect.
+
+Evidence screenshots
+--------------------
+editor-desktop.png / editor-mobile.png
+toolbar-desktop.png / toolbar-mobile.png
+approved-desktop.png / approved-mobile.png
+
+Migration count
+---------------
+43 (unchanged; no schema migration)
