@@ -1,0 +1,9 @@
+{
+  "artifactName": "backup-2026-12-09T03-18-19-343Z-9873d330.enc",
+  "checksumSha256": "ab793e5fc9901a9f87c90dbe0ffd95cf3b9a3917627b3d25570764d5e0222dad",
+  "sizeBytes": 7624083,
+  "offsiteReplication": {
+    "status": "not_configured"
+  },
+  "offsiteReplicationFailed": false
+}

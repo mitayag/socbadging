@@ -1,0 +1,26 @@
+HF-08 production public smoke (sanitized)
+=========================================
+Date: 2026-12-09
+URL: https://socbadging.hausoc.org
+
+GET /api/health                      -> 200, readiness ready
+  database                           -> ready
+  notifications/worker heartbeat     -> ready / fresh
+  signer                             -> ready (unchanged key)
+  backupAgent                        -> ready, storage ready
+GET /login                           -> 200
+GET /api/credentials/<public-id>     -> 200, signed credential intact
+GET /credentials/<public-id>         -> 200
+
+Existing issued credential with stored list content:
+  .rich-text-rendered ul computed list-style-type -> disc
+  rendered list items                             -> 8
+  visible markers confirmed in headless Chromium against production
+
+Schema migrations                    -> 43 (unchanged)
+Worker image                         -> v1.2.1-1386909 (unchanged)
+Signer image                         -> v1.1.0-b73dfbd (unchanged)
+
+Authenticated production UI smoke was not executed because no approved active
+production test credentials were available. No personal administrator
+credential was used and no production account was created.

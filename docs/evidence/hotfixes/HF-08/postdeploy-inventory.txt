@@ -1,0 +1,23 @@
+users_total	27
+users_admin_faculty_student	2	17	8
+faculty_profiles	17
+students	51
+student_accounts	8
+courses_total_active	7	4
+classes_total_active_archived_deleted	26	22	4	0
+classes_mapped_centralized_course	6
+enrollments	51
+badge_definitions	18
+badge_versions	25
+class_badge_assignments	17
+issuances_total_active_revoked_expired	9	8	1	0
+notification_deliveries	10
+audit_records	817
+migrations	43
+fp_issuances	066c2b815885267f410e7fda069c6304
+fp_users_credentials	402a9bddc4fcda98d95006c4e5f77b5c
+fp_enrollments	6bf4972be747d061cffab45f4112661e
+fp_class_ids	6ddb122a8358c232b674fc98752e19f1
+fp_badge_definitions	67430c5b4311f366944e854647b19b17
+fp_badge_versions	851a9da08289b1649ffc416a2d43b15b
+signing_key_ids	cmw3a5v7k00000jmg13bywo4h:ACTIVE
