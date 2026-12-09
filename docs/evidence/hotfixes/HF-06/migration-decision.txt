@@ -1,0 +1,24 @@
+HF-06 migration decision
+========================
+Decision: NO MIGRATION REQUIRED.
+
+The proposal form change reuses existing BadgeDefinitionVersion columns:
+- name
+- description
+- criteria (plain text)
+- assessment_criteria (rich text)
+- validity_days
+- metadata_json (skills and alignment)
+- competencies (legacy, preserved)
+- grading_period (legacy, preserved)
+- issuing_institution (legacy/authoritative, preserved)
+
+prisma/schema.prisma was not modified.
+prisma/migrations count remains 43 (unchanged).
+
+Local integration database rehearsal:
+- Fresh database: badging_hf06_test
+- Applied migrations: 43
+- Result: all migrations applied successfully.
+
+No database column or stored value was deleted.

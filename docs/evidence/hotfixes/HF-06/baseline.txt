@@ -1,0 +1,14 @@
+HF-06 baseline verification (local, sanitized)
+===============================================
+Repository: https://github.com/mitayag/socbadging
+Local directory: /Users/marlontayag/Desktop/SOC Badging System
+Working tree before branching: clean
+
+Production tag: v1.2.1 -> 1386909f28f4409f451baf960301e452ae9e1825
+HF-05 implementation commit: 1386909 (feat(hf05): separate class code from centralized course code)
+HF-05 production deployment docs: a1bd63f, 7a9f311
+HF-05 report: HF-05 COMPLETE WITH ADVISORIES — v1.2.1 DEPLOYED
+
+Baseline branch: hotfix/consolidated-class-academic-catalog @ 7a9f311
+Baseline includes HF-05 implementation and deployment evidence.
+HF-06 branch created from this verified baseline: hotfix/badge-form-wysiwyg

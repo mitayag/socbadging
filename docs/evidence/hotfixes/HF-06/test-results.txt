@@ -1,0 +1,66 @@
+HF-06 local validation results (sanitized)
+==========================================
+Date: 2026-12-09
+Environment: local macOS, isolated disposable MariaDB databases
+Production: not contacted or modified
+
+Static gates
+------------
+npm run format   -> pass (All matched files use Prettier code style)
+npm run lint     -> pass (max-warnings=0)
+npm run typecheck-> pass
+npm run build    -> pass (Next.js 16.4.6 production build)
+
+Unit tests
+----------
+npm test
+Test Files  156 passed (156)
+Tests       1116 passed (1116)
+
+Targeted unit subset
+npx vitest run badge-library-service.test.ts class-badge-assignment-service.test.ts
+Test Files  2 passed (2)
+Tests       12 passed (12)
+
+Integration tests (real MariaDB, isolated DB)
+---------------------------------------------
+TEST_DATABASE_URL=<badging_hf06_test> npx vitest run --config vitest.integration.config.ts
+  badge-draft-edit.integration.test.ts
+  course-association.integration.test.ts
+  badge-lifecycle.integration.test.ts
+  shared-badge-issuance.integration.test.ts
+  delegated-approval.integration.test.ts
+Test Files  5 passed (5)
+Tests       26 passed (26)
+
+Playwright (desktop + mobile)
+-----------------------------
+HF-06 new coverage:
+  desktop: 1 passed
+  mobile:  1 passed
+
+Targeted existing regression specs (desktop):
+  hf04-course-association-search.spec.ts        5 passed
+  stage7-shared-badge-library.spec.ts           4 passed
+  stage8-rich-text.spec.ts                      2 passed (after fixture correction)
+  v1.1.2-modifications.spec.ts                  4 passed
+  Desktop total: 15 passed
+
+Targeted existing regression specs (mobile):
+  hf04-course-association-search.spec.ts        5 passed
+  stage7-shared-badge-library.spec.ts           4 passed
+  Mobile total: 9 passed
+
+Note: the first stage8-rich-text desktop run failed because the updated fixture
+used a 7-character Criteria sample ("Testing") below the shared 10-character
+minimum. The fixture was corrected to "Testing applied" and the rerun passed.
+This was a test-fixture correction, not a product defect.
+
+Evidence screenshots
+--------------------
+proposal-form-desktop.png
+proposal-form-mobile.png
+edit-proposal-desktop.png
+edit-proposal-mobile.png
+proposal-submitted-desktop.png
+proposal-submitted-mobile.png
