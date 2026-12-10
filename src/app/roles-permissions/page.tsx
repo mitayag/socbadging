@@ -77,8 +77,9 @@ export default async function RolesPermissionsPage({
             <span className="eyebrow">Delegated Administration</span>
             <h1>Roles &amp; Permissions</h1>
             <p>
-              Grant faculty specific administrative responsibilities without granting the protected
-              Administrator role. All checks are enforced server-side.
+              Grant eligible Faculty and Staff personnel specific administrative responsibilities
+              without granting the protected Administrator role. All permissions are enforced
+              server-side.
             </p>
           </div>
         </div>
@@ -119,7 +120,7 @@ export default async function RolesPermissionsPage({
           <input
             defaultValue={params.q}
             name="q"
-            placeholder="Search roles, permissions, or faculty assignments"
+            placeholder="Search roles, permissions, or Faculty and Staff assignments"
           />
           <button className="secondary-button">Search</button>
         </form>
@@ -224,17 +225,21 @@ export default async function RolesPermissionsPage({
           <summary className="panel-summary">Assign Delegated Role</summary>
           <form action={assignRoleAction} className="form-grid">
             <label className="field">
-              Faculty
+              Account
               <select name="userId" required>
-                <option value="">Select an active faculty account</option>
-                {faculty.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.name} · {user.email}
-                    {user.facultyProfile?.department
-                      ? ` · ${user.facultyProfile.department.name}`
-                      : ""}
-                  </option>
-                ))}
+                <option value="">Select an active Faculty or Staff account</option>
+                {faculty.map((user) => {
+                  const department =
+                    user.facultyProfile?.department?.name ??
+                    user.staffProfile?.department?.name ??
+                    null;
+                  return (
+                    <option key={user.id} value={user.id}>
+                      {user.name} · {user.email} · {user.role === "STAFF" ? "Staff" : "Faculty"}
+                      {department ? ` · ${department}` : ""}
+                    </option>
+                  );
+                })}
               </select>
             </label>
             <label className="field">
@@ -290,13 +295,13 @@ export default async function RolesPermissionsPage({
         </details>
 
         <section className="panel">
-          <h2>Faculty Role Assignments</h2>
+          <h2>Faculty and Staff Role Assignments</h2>
           {assignments.length ? (
             <div className="data-table-scroll" role="region" tabIndex={0}>
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th scope="col">Faculty</th>
+                    <th scope="col">Account</th>
                     <th scope="col">Role</th>
                     <th scope="col">Scope</th>
                     <th scope="col">Department</th>

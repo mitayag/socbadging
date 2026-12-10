@@ -8,6 +8,7 @@ import { RecentActivities } from "@/components/dashboard/recent-activities";
 import { RecentIssuances } from "@/components/dashboard/recent-issuances";
 import { getDashboardData } from "@/modules/dashboard/services/dashboard-service";
 import { getMonitoringReport } from "@/modules/monitoring/services/monitoring-service";
+import { getEffectivePermissions } from "@/modules/access/services/faculty-permission-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,109 @@ export default async function DashboardPage({
   const actor = await getCurrentActor();
   if (!actor) redirect("/login");
   if (actor.role === "STUDENT") redirect("/student");
+
+  if (actor.role === "STAFF") {
+    const effective = await getEffectivePermissions(actor);
+    const permissions = new Set(effective.flatMap((entry) => entry.permissions));
+    const actions = [
+      permissions.has("catalog.view")
+        ? { href: "/catalog", label: "Course Catalog", description: "View and search courses." }
+        : null,
+      permissions.has("badge.library.view") || permissions.has("badge.proposal.review")
+        ? {
+            href: "/library",
+            label: "Badge Library",
+            description: "Browse the shared badge library.",
+          }
+        : null,
+      permissions.has("monitoring.view")
+        ? { href: "/monitoring", label: "Monitoring", description: "Review issuance monitoring." }
+        : null,
+      permissions.has("faculty.password.reset") ||
+      permissions.has("faculty.suspend") ||
+      permissions.has("faculty.reactivate") ||
+      permissions.has("faculty.suspension.view")
+        ? {
+            href: "/faculty-support",
+            label: "Faculty Support",
+            description: "Support actions authorized for your scope.",
+          }
+        : null,
+    ].filter((item): item is { href: string; label: string; description: string } => Boolean(item));
+    return (
+      <AppShell actor={actor} title="Dashboard">
+        <section className="workspace-page dashboard-page">
+          <header className="dashboard-hero">
+            <span className="eyebrow">Staff Overview</span>
+            <h1>Welcome back, {firstName(actor.name)}</h1>
+            <p>
+              Your Staff / Non-Faculty account does not include Faculty teaching or class-ownership
+              privileges. Access to operational modules is limited to the custom roles assigned to
+              you.
+            </p>
+          </header>
+          {effective.length ? (
+            <section className="panel" aria-labelledby="staff-roles-heading">
+              <div className="section-heading">
+                <div>
+                  <span className="eyebrow">Delegated access</span>
+                  <h2 id="staff-roles-heading">Assigned roles</h2>
+                </div>
+              </div>
+              <div className="data-table-scroll" role="region" tabIndex={0}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Role</th>
+                      <th scope="col">Scope</th>
+                      <th scope="col">Scope Target</th>
+                      <th scope="col">Permissions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {effective.map((entry) => (
+                      <tr key={entry.assignmentId}>
+                        <td>{entry.role}</td>
+                        <td>{entry.scope}</td>
+                        <td>
+                          {entry.department?.name ??
+                            (entry.course ? `${entry.course.code} · ${entry.course.title}` : "—")}
+                        </td>
+                        <td>{entry.permissions.length}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : (
+            <p className="notice" role="status">
+              No administrative responsibilities have been assigned to your account. Contact the SOC
+              Administrator if you need access to a module.
+            </p>
+          )}
+          {actions.length ? (
+            <section className="panel" aria-labelledby="staff-actions-heading">
+              <div className="section-heading">
+                <div>
+                  <span className="eyebrow">Authorized modules</span>
+                  <h2 id="staff-actions-heading">Quick actions</h2>
+                </div>
+              </div>
+              <div className="stat-grid">
+                {actions.map((action) => (
+                  <a className="stat-card" href={action.href} key={action.href}>
+                    <span>{action.label}</span>
+                    <small className="muted">{action.description}</small>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </section>
+      </AppShell>
+    );
+  }
 
   const params = await searchParams;
   const dashboard = await getDashboardData(actor, {

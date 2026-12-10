@@ -16,6 +16,7 @@ export default async function ProfilePage({
   const actor = await getCurrentActor();
   if (!actor) redirect("/login");
   if (actor.role === "STUDENT") redirect("/student/profile");
+  if (actor.role === "STAFF") redirect("/account");
   if (actor.role === "ADMIN") {
     return (
       <AppShell actor={actor} title="My Profile">

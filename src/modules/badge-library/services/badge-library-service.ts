@@ -4,12 +4,15 @@ import { Prisma, type BadgeDefinitionStatus } from "@prisma/client";
 import { z } from "zod";
 
 import {
+  hasInstitutionPermission,
   hasPermission,
   getReviewScope,
+  requireInstitutionPermission,
   requirePermission,
 } from "@/modules/access/services/faculty-permission-service";
 import {
   AuthorizationError,
+  requireInternalActor,
   requireRole,
   requireStaff,
 } from "@/modules/identity/policies/authorization";
@@ -139,13 +142,13 @@ function visibleWhere(
   } | null,
 ): Prisma.BadgeDefinitionWhereInput {
   const scope = filters.scope ?? "library";
-  if (actor.role === "FACULTY" && scope === "queue" && !reviewScope?.any) {
+  if (actor.role !== "ADMIN" && scope === "queue" && !reviewScope?.any) {
     throw new Error("Administrator access required");
   }
   const where: Prisma.BadgeDefinitionWhereInput = {
     ...(scope === "mine" ? { createdByUserId: actor.id } : {}),
     ...(scope === "queue" ? { versions: { some: { status: "PENDING_APPROVAL" } } } : {}),
-    ...(actor.role === "FACULTY" && scope === "library"
+    ...(actor.role !== "ADMIN" && scope === "library"
       ? { versions: { some: { status: "APPROVED" } } }
       : {}),
     ...(filters.status ? { status: filters.status } : {}),
@@ -160,7 +163,7 @@ function visibleWhere(
         }
       : {}),
   };
-  if (actor.role === "FACULTY" && scope === "queue" && reviewScope && !reviewScope.school) {
+  if (actor.role !== "ADMIN" && scope === "queue" && reviewScope && !reviewScope.school) {
     const scopeOr: Prisma.BadgeDefinitionWhereInput[] = [];
     if (reviewScope.own) scopeOr.push({ createdByUserId: actor.id });
     if (reviewScope.departmentIds.length) {
@@ -178,13 +181,16 @@ function visibleWhere(
 }
 
 export async function listBadgeDefinitions(actor: Actor, filters: BadgeLibraryFilters = {}) {
-  requireStaff(actor);
+  const staff = requireInternalActor(actor);
+  if (staff.role === "STAFF" && (filters.scope ?? "library") === "library") {
+    await requireInstitutionPermission(staff, "badge.library.view");
+  }
   const pageSize = badgeLibraryPageSizes.includes(filters.pageSize ?? 10)
     ? (filters.pageSize ?? 10)
     : 10;
   const reviewScope =
-    actor.role === "FACULTY" && (filters.scope ?? "library") === "queue"
-      ? await getReviewScope(actor)
+    staff.role !== "ADMIN" && (filters.scope ?? "library") === "queue"
+      ? await getReviewScope(staff)
       : null;
   const where = visibleWhere(actor, filters, reviewScope);
   const total = await prisma.badgeDefinition.count({ where });
@@ -225,23 +231,28 @@ export async function listBadgeDefinitions(actor: Actor, filters: BadgeLibraryFi
 }
 
 export async function getLibrarySummary(actor: Actor) {
-  requireStaff(actor);
-  const canQueue = actor.role === "ADMIN" || (await getReviewScope(actor)).any;
+  const staff = requireInternalActor(actor);
+  if (staff.role === "STAFF") {
+    const canView = await hasInstitutionPermission(staff, "badge.library.view");
+    const canReview = (await getReviewScope(staff)).any;
+    if (!canView && !canReview) {
+      throw new AuthorizationError("Badge Library access is not authorized.");
+    }
+  }
+  const canQueue = staff.role === "ADMIN" || (await getReviewScope(staff)).any;
   const [queue, approved, drafts, rejected] = await Promise.all([
     canQueue ? prisma.badgeDefinitionVersion.count({ where: { status: "PENDING_APPROVAL" } }) : 0,
-    prisma.badgeDefinition.count({
-      where: { status: "APPROVED", ...(actor.role === "FACULTY" ? {} : {}) },
-    }),
+    prisma.badgeDefinition.count({ where: { status: "APPROVED" } }),
     prisma.badgeDefinition.count({
       where: {
         status: "DRAFT",
-        ...(actor.role === "FACULTY" ? { createdByUserId: actor.id } : {}),
+        ...(staff.role !== "ADMIN" ? { createdByUserId: staff.id } : {}),
       },
     }),
     prisma.badgeDefinition.count({
       where: {
         status: "REJECTED",
-        ...(actor.role === "FACULTY" ? { createdByUserId: actor.id } : {}),
+        ...(staff.role !== "ADMIN" ? { createdByUserId: staff.id } : {}),
       },
     }),
   ]);
@@ -249,7 +260,7 @@ export async function getLibrarySummary(actor: Actor) {
 }
 
 export async function getBadgeDefinition(actor: Actor, definitionId: string) {
-  const staff = requireStaff(actor);
+  const staff = requireInternalActor(actor);
   const definition = await prisma.badgeDefinition.findUniqueOrThrow({
     where: { id: definitionId },
     include: {
@@ -304,6 +315,12 @@ export async function getBadgeDefinition(actor: Actor, definitionId: string) {
     departmentId: definition.createdBy.facultyProfile?.departmentId ?? null,
     courseId: definition.courseId,
   });
+  if (staff.role === "STAFF") {
+    const canView = await hasInstitutionPermission(staff, "badge.library.view");
+    if (!canView && !canReview) {
+      throw new AuthorizationError("Badge Library access is not authorized.");
+    }
+  }
   const canSeeUnapproved =
     staff.role === "ADMIN" || definition.createdByUserId === staff.id || canReview;
   if (!canSeeUnapproved && !definition.versions.some((version) => version.status === "APPROVED")) {

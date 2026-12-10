@@ -8,7 +8,9 @@ const mocks = vi.hoisted(() => ({
   assignmentFindUnique: vi.fn(),
   assignmentCreate: vi.fn(),
   assignmentDelete: vi.fn(),
+  assignmentCount: vi.fn(),
   grantFindMany: vi.fn(),
+  grantCount: vi.fn(),
   roleFindUnique: vi.fn(),
   roleCreate: vi.fn(),
   roleUpdate: vi.fn(),
@@ -29,13 +31,14 @@ const tx = {
 
 vi.mock("@/platform/db/prisma", () => ({
   prisma: {
-    facultyPermissionGrant: { findMany: mocks.grantFindMany },
+    facultyPermissionGrant: { findMany: mocks.grantFindMany, count: mocks.grantCount },
     facultyRoleAssignment: {
       findMany: mocks.assignmentFindMany,
       findFirst: mocks.assignmentFindFirst,
       findUniqueOrThrow: mocks.assignmentFindUnique,
       create: mocks.assignmentCreate,
       delete: mocks.assignmentDelete,
+      count: mocks.assignmentCount,
     },
     facultyRole: {
       findUniqueOrThrow: mocks.roleFindUnique,
@@ -54,6 +57,7 @@ import {
   createFacultyRole,
   deleteFacultyRole,
   getReviewScope,
+  hasInstitutionPermission,
   hasPermission,
 } from "./faculty-permission-service";
 
@@ -64,12 +68,20 @@ const faculty = {
   email: "faculty@example.edu",
   role: "FACULTY" as const,
 };
+const staff = {
+  id: "staff-1",
+  name: "Staff",
+  email: "staff@example.edu",
+  role: "STAFF" as const,
+};
 
 describe("faculty permission resolution", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.assignmentFindMany.mockResolvedValue([]);
     mocks.grantFindMany.mockResolvedValue([]);
+    mocks.assignmentCount.mockResolvedValue(0);
+    mocks.grantCount.mockResolvedValue(0);
     mocks.assignmentFindFirst.mockResolvedValue(null);
     mocks.assignmentCreate.mockResolvedValue({ id: "assignment-1" });
     mocks.assignmentDelete.mockResolvedValue({ id: "assignment-1" });
@@ -192,7 +204,7 @@ describe("faculty permission resolution", () => {
       isSystem: false,
       _count: { assignments: 2 },
     });
-    await expect(deleteFacultyRole(admin, "role-1")).rejects.toThrow("assigned to faculty");
+    await expect(deleteFacultyRole(admin, "role-1")).rejects.toThrow("assigned to an account");
   });
 
   it("prevents assigning protected Administrator roles and invalid scopes", async () => {
@@ -227,5 +239,58 @@ describe("faculty permission resolution", () => {
         departmentId: "",
       }),
     ).rejects.toThrow("department is required");
+  });
+
+  it("allows active Staff accounts to receive delegated custom roles", async () => {
+    mocks.userFind.mockResolvedValue({ id: "staff-1", role: "STAFF", status: "ACTIVE" });
+    mocks.roleFindUnique.mockResolvedValueOnce({
+      id: "role-1",
+      slug: "course-catalog-encoder",
+      isProtected: false,
+      isSystem: false,
+      _count: { assignments: 0 },
+    });
+    await expect(
+      assignFacultyRole(admin, {
+        userId: "staff-1",
+        roleId: "role-1",
+        scope: "SCHOOL",
+        departmentId: "",
+      }),
+    ).resolves.toEqual({ id: "assignment-1" });
+  });
+
+  it("rejects class-scoped roles for Staff accounts", async () => {
+    mocks.userFind.mockResolvedValue({ id: "staff-1", role: "STAFF", status: "ACTIVE" });
+    mocks.roleFindUnique.mockResolvedValueOnce({
+      id: "role-1",
+      slug: "course-catalog-encoder",
+      isProtected: false,
+      isSystem: false,
+      _count: { assignments: 0 },
+    });
+    await expect(
+      assignFacultyRole(admin, {
+        userId: "staff-1",
+        roleId: "role-1",
+        scope: "CLASS",
+        classId: "",
+      }),
+    ).rejects.toThrow("Class-scoped roles require Faculty");
+  });
+
+  it("resolves delegated permissions for Staff accounts", async () => {
+    mocks.assignmentFindMany.mockResolvedValueOnce([{ scope: "SCHOOL", departmentId: null }]);
+    expect(await hasPermission(staff, "catalog.view")).toBe(true);
+    mocks.assignmentFindMany.mockResolvedValueOnce([]);
+    expect(await hasPermission(staff, "catalog.view")).toBe(false);
+  });
+
+  it("requires an explicit SCHOOL assignment for institution-wide resources", async () => {
+    mocks.assignmentCount.mockResolvedValueOnce(1);
+    expect(await hasInstitutionPermission(staff, "catalog.view")).toBe(true);
+    mocks.assignmentCount.mockResolvedValueOnce(0);
+    mocks.grantCount.mockResolvedValueOnce(0);
+    expect(await hasInstitutionPermission(staff, "catalog.view")).toBe(false);
   });
 });

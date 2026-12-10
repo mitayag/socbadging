@@ -11,6 +11,7 @@ import {
 import type { RenderedEmail } from "./template-utils";
 
 export function renderFacultyPasswordResetEmail(input: {
+  accountKind?: "FACULTY" | "STAFF";
   facultyName: string;
   username: string;
   temporaryPassword: string;
@@ -19,6 +20,7 @@ export function renderFacultyPasswordResetEmail(input: {
   timeZone?: string;
   supportContact?: string;
 }): RenderedEmail {
+  const kindLabel = input.accountKind === "STAFF" ? "Staff" : "Faculty";
   const resetLink = safePublicUrl(input.resetLink);
   if (!resetLink) throw new Error("Faculty password replacement link must be an HTTP(S) URL");
   const expiresAt = formatDateTime(input.expiresAt, input.timeZone ?? "Asia/Manila");
@@ -35,7 +37,7 @@ export function renderFacultyPasswordResetEmail(input: {
     : "";
   const logo = institutionalLogoAttachment();
   return {
-    subject: "HAU SOC Badging System — Faculty Password Reset",
+    subject: `HAU SOC Badging System — ${kindLabel} Password Reset`,
     text: `Dear ${input.facultyName},
 
 Your HAU SOC Digital Skills Badging System password has been reset by authorized support personnel.
@@ -46,7 +48,7 @@ Registered Username: ${input.username}
 Temporary Password: ${input.temporaryPassword}
 Valid Until: ${expiresAt} (Philippine time)
 
-For your security, you must replace your temporary password before accessing the Faculty Portal.
+For your security, you must replace your temporary password before accessing the ${kindLabel} Portal.
 
 Change Your Temporary Password: ${resetLink}${directUrlFallbackText(resetLink)}
 
@@ -59,7 +61,7 @@ Best regards,
 School of Computing
 Holy Angel University`,
     html: brandedEmailShell(
-      `<h1 class="email-title" style="margin:0 0 18px;font-size:26px;line-height:1.3;color:#0b2b52">Faculty Password Reset</h1><p style="margin:0 0 14px;font-size:15px;line-height:1.65">Dear ${escapeHtml(
+      `<h1 class="email-title" style="margin:0 0 18px;font-size:26px;line-height:1.3;color:#0b2b52">${kindLabel} Password Reset</h1><p style="margin:0 0 14px;font-size:15px;line-height:1.65">Dear ${escapeHtml(
         input.facultyName,
       )},</p><p style="margin:0 0 14px;font-size:15px;line-height:1.65">Your HAU SOC Digital Skills Badging System password has been reset by authorized support personnel.</p><h2 style="margin:22px 0 10px;font-size:18px;line-height:1.4;color:#0b2b52">Temporary Login Credentials</h2><div style="margin:0 0 18px;padding:16px 18px;border:1px solid #d7e2ef;border-radius:12px;background:#f8fbff"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed"><tr><td style="padding:7px 0;font-size:13px;color:#5a718c;width:42%;word-break:break-word">Registered Username</td><td style="padding:7px 0;font-size:13px;color:#173b67;font-weight:600;word-break:break-word">${escapeHtml(
         input.username,
@@ -67,7 +69,7 @@ Holy Angel University`,
         input.temporaryPassword,
       )}</span></td></tr><tr><td style="padding:7px 0;font-size:13px;color:#5a718c;word-break:break-word">Valid Until</td><td style="padding:7px 0;font-size:13px;color:#173b67;font-weight:600;word-break:break-word">${escapeHtml(
         expiresAt,
-      )} (Philippine time)</td></tr></table></div><p style="margin:0 0 14px;font-size:15px;line-height:1.65"><strong>For your security, you must replace your temporary password before accessing the Faculty Portal.</strong></p>${emailButton(
+      )} (Philippine time)</td></tr></table></div><p style="margin:0 0 14px;font-size:15px;line-height:1.65"><strong>For your security, you must replace your temporary password before accessing the ${kindLabel} Portal.</strong></p>${emailButton(
         resetLink,
         "Change Your Temporary Password",
         "#0b2b52",

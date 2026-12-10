@@ -28,7 +28,9 @@ export default async function AccountPage({
       ? "System Administrator"
       : actor.role === "STUDENT"
         ? "Student"
-        : "Faculty";
+        : actor.role === "STAFF"
+          ? "Staff / Non-Faculty"
+          : "Faculty";
 
   return (
     <AppShell actor={actor} title="Account Settings">

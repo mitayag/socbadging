@@ -6,7 +6,11 @@ import {
   getPermissionScope,
   requirePermission,
 } from "@/modules/access/services/faculty-permission-service";
-import { requireRole } from "@/modules/identity/policies/authorization";
+import {
+  AuthorizationError,
+  requireInternalActor,
+  requireRole,
+} from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
@@ -127,8 +131,8 @@ const reasonSchema = z.object({
 });
 
 async function scopeFor(actor: Actor) {
-  requireRole(actor, ["ADMIN", "FACULTY"]);
-  if (actor.role === "ADMIN") {
+  const staff = requireInternalActor(actor);
+  if (staff.role === "ADMIN") {
     return {
       school: true,
       departmentIds: [] as string[],
@@ -138,7 +142,10 @@ async function scopeFor(actor: Actor) {
       any: true,
     };
   }
-  const scope = await getPermissionScope(actor, "monitoring.view");
+  const scope = await getPermissionScope(staff, "monitoring.view");
+  if (staff.role === "STAFF" && !scope.any) {
+    throw new AuthorizationError("You do not have permission to view monitoring.");
+  }
   return { ...scope, own: true, any: true };
 }
 

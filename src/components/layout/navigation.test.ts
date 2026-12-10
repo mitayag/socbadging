@@ -20,6 +20,7 @@ describe("getNavigationItems", () => {
       "Faculty Support",
       "Notifications",
       "Faculty Management",
+      "Staff Management",
       "Students",
       "Audit Logs",
       "Settings",
@@ -81,6 +82,36 @@ describe("getNavigationItems", () => {
         },
       );
     }
+  });
+
+  it("shows Staff only their self-service and explicitly authorized modules", () => {
+    expect(getNavigationItems("STAFF").map((item) => item.label)).toEqual([
+      "Dashboard",
+      "My Account",
+    ]);
+    expect(getNavigationItems("STAFF", { catalog: true }).map((item) => item.label)).toEqual([
+      "Dashboard",
+      "Course Catalog",
+      "My Account",
+    ]);
+    const modules = getNavigationItems("STAFF", {
+      catalog: true,
+      monitoring: true,
+      library: true,
+      facultySupport: true,
+    });
+    expect(modules.map((item) => item.label)).toEqual([
+      "Dashboard",
+      "Course Catalog",
+      "Badge Library",
+      "Badge Issuance Monitoring",
+      "Faculty Support",
+      "My Account",
+    ]);
+    expect(modules.some((item) => item.label === "Classes")).toBe(false);
+    expect(modules.some((item) => item.label === "Faculty Management")).toBe(false);
+    expect(modules.some((item) => item.label === "Roles & Permissions")).toBe(false);
+    expect(modules.some((item) => item.label === "Backup & Restore")).toBe(false);
   });
 
   it("exposes only student destinations to Students", () => {

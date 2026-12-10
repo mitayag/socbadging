@@ -76,6 +76,7 @@ export default async function LibraryPage({
   if (actor.role === "STUDENT") redirect("/student");
   const params = await searchParams;
   const isAdmin = actor.role === "ADMIN";
+  const canPropose = isAdmin || actor.role === "FACULTY";
   const canReview = isAdmin || (await hasPermission(actor, "badge.proposal.review"));
   const scope = parseScope(params.scope, canReview);
   const status = parseStatus(params.status);
@@ -123,7 +124,9 @@ export default async function LibraryPage({
             <p>
               {isAdmin
                 ? "Create and govern institutional badge definitions, review faculty proposals and manage versions."
-                : "Browse approved badges, submit proposals and assign approved badges to your classes."}
+                : canPropose
+                  ? "Browse approved badges, submit proposals and assign approved badges to your classes."
+                  : "Browse approved badge definitions and review proposals where authorized."}
             </p>
           </div>
         </div>
@@ -145,9 +148,11 @@ export default async function LibraryPage({
           >
             Shared Library ({summary.approved})
           </Link>
-          <Link className={scope === "mine" ? "active" : undefined} href="/library?scope=mine">
-            My Proposals ({summary.drafts + summary.rejected})
-          </Link>
+          {canPropose ? (
+            <Link className={scope === "mine" ? "active" : undefined} href="/library?scope=mine">
+              My Proposals ({summary.drafts + summary.rejected})
+            </Link>
+          ) : null}
           {canReview ? (
             <Link className={scope === "queue" ? "active" : undefined} href="/library?scope=queue">
               Approval Queue ({summary.queue})
@@ -155,25 +160,27 @@ export default async function LibraryPage({
           ) : null}
         </nav>
 
-        {courses.length ? (
-          <details className="panel">
-            <summary className="panel-summary">
-              {isAdmin ? "Create Badge Definition" : "Propose a Badge"}
-            </summary>
-            <form action={createBadgeDefinitionAction} className="form-grid">
-              <BadgeVersionFields courses={courses} requireImage />
-              <button className="primary-button form-submit">
-                {isAdmin ? "Create Badge" : "Create Proposal"}
-              </button>
-            </form>
-          </details>
-        ) : (
-          <p className="notice">
-            {isAdmin
-              ? "No active courses exist yet. Add a course to the catalog before badges can be proposed."
-              : "No eligible courses are linked to your classes yet. Map a class to a centralized catalog course before proposing a badge."}
-          </p>
-        )}
+        {canPropose ? (
+          courses.length ? (
+            <details className="panel">
+              <summary className="panel-summary">
+                {isAdmin ? "Create Badge Definition" : "Propose a Badge"}
+              </summary>
+              <form action={createBadgeDefinitionAction} className="form-grid">
+                <BadgeVersionFields courses={courses} requireImage />
+                <button className="primary-button form-submit">
+                  {isAdmin ? "Create Badge" : "Create Proposal"}
+                </button>
+              </form>
+            </details>
+          ) : (
+            <p className="notice">
+              {isAdmin
+                ? "No active courses exist yet. Add a course to the catalog before badges can be proposed."
+                : "No eligible courses are linked to your classes yet. Map a class to a centralized catalog course before proposing a badge."}
+            </p>
+          )
+        ) : null}
 
         <form className="filters">
           <input name="q" defaultValue={params.q} placeholder="Search badge or course" />

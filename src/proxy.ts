@@ -41,7 +41,7 @@ function loginRedirect(request: NextRequest): NextResponse {
 }
 
 type StudentSessionUser = {
-  role: "ADMIN" | "FACULTY" | "STUDENT";
+  role: "ADMIN" | "FACULTY" | "STAFF" | "STUDENT";
   status: "ACTIVE" | "INACTIVE" | "SUSPENDED" | "DELETED";
   deletedAt: Date | null;
   mustChangePassword: boolean;
@@ -56,6 +56,7 @@ function isPublicStaffPath(pathname: string): boolean {
     pathname.startsWith("/recover/") ||
     pathname === "/change-password" ||
     pathname.startsWith("/faculty/activate/") ||
+    pathname.startsWith("/staff/activate/") ||
     pathname.startsWith("/credentials/") ||
     pathname.startsWith("/api/auth/") ||
     pathname === "/api/health" ||

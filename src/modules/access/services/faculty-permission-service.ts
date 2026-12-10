@@ -4,8 +4,8 @@ import { z } from "zod";
 
 import {
   AuthorizationError,
+  requireInternalActor,
   requireRole,
-  requireStaff,
 } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
@@ -49,6 +49,16 @@ export const permissionCatalogue = [
       { key: "monitoring.view", label: "View badge issuance monitoring" },
       { key: "monitoring.remind", label: "Send manual badge issuance reminders" },
       { key: "monitoring.export", label: "Export monitoring reports" },
+    ],
+  },
+  {
+    group: "Course Catalog",
+    permissions: [
+      { key: "catalog.view", label: "View course catalog" },
+      { key: "catalog.create", label: "Add courses" },
+      { key: "catalog.edit", label: "Edit courses" },
+      { key: "catalog.archive", label: "Archive or reopen courses" },
+      { key: "catalog.delete", label: "Delete courses" },
     ],
   },
   {
@@ -124,9 +134,9 @@ export async function hasPermission(
   permission: PermissionKey | string,
   resource: PermissionResource = {},
 ) {
-  const authenticated = requireStaff(actor);
+  const authenticated = requireInternalActor(actor);
   if (authenticated.role === "ADMIN") return true;
-  if (authenticated.role !== "FACULTY") return false;
+  if (authenticated.role !== "FACULTY" && authenticated.role !== "STAFF") return false;
   const [assignments, grants] = await Promise.all([
     prisma.facultyRoleAssignment.findMany({
       where: {
@@ -173,6 +183,41 @@ export async function requirePermission(
   resource: PermissionResource = {},
 ) {
   if (!(await hasPermission(actor, permission, resource))) {
+    throw new AuthorizationError("You do not have permission to perform this action.");
+  }
+}
+
+/**
+ * Institution-wide resources (for example the shared course catalog) are only
+ * granted through an explicit SCHOOL-scoped assignment. OWN, DEPARTMENT, COURSE
+ * or CLASS scoped roles never silently widen to school-wide access.
+ */
+export async function hasInstitutionPermission(
+  actor: Actor | null | undefined,
+  permission: PermissionKey | string,
+) {
+  const authenticated = requireInternalActor(actor);
+  if (authenticated.role === "ADMIN") return true;
+  const [assignments, grants] = await Promise.all([
+    prisma.facultyRoleAssignment.count({
+      where: {
+        userId: authenticated.id,
+        scope: "SCHOOL",
+        role: { permissions: { some: { permission } } },
+      },
+    }),
+    prisma.facultyPermissionGrant.count({
+      where: { userId: authenticated.id, permission, scope: "SCHOOL" },
+    }),
+  ]);
+  return assignments + grants > 0;
+}
+
+export async function requireInstitutionPermission(
+  actor: Actor | null | undefined,
+  permission: PermissionKey | string,
+) {
+  if (!(await hasInstitutionPermission(actor, permission))) {
     throw new AuthorizationError("You do not have permission to perform this action.");
   }
 }
@@ -267,7 +312,7 @@ export async function deleteFacultyRole(actor: Actor, roleId: string) {
     throw new Error("System and protected roles cannot be deleted.");
   }
   if (role._count.assignments > 0) {
-    throw new Error("This role is assigned to faculty; revoke the assignments first.");
+    throw new Error("This role is assigned to an account; revoke the assignments first.");
   }
   return prisma.$transaction(async (tx) => {
     await tx.auditLog.create({
@@ -298,12 +343,14 @@ export async function listRoleAssignments(actor: Actor) {
 export async function listAssignableFaculty(actor: Actor) {
   requireRole(actor, "ADMIN");
   return prisma.user.findMany({
-    where: { role: "FACULTY", status: "ACTIVE" },
+    where: { role: { in: ["FACULTY", "STAFF"] }, status: "ACTIVE" },
     select: {
       id: true,
       name: true,
       email: true,
+      role: true,
       facultyProfile: { select: { departmentId: true, department: { select: { name: true } } } },
+      staffProfile: { select: { departmentId: true, department: { select: { name: true } } } },
     },
     orderBy: { name: "asc" },
   });
@@ -328,11 +375,14 @@ export async function assignFacultyRole(actor: Actor, raw: unknown) {
       ? prisma.class.findUniqueOrThrow({ where: { id: input.classId } })
       : Promise.resolve(null),
   ]);
-  if (user.role !== "FACULTY" || user.status !== "ACTIVE") {
-    throw new Error("Delegated roles can only be assigned to active faculty accounts.");
+  if ((user.role !== "FACULTY" && user.role !== "STAFF") || user.status !== "ACTIVE") {
+    throw new Error("Delegated roles can only be assigned to active Faculty or Staff accounts.");
   }
   if (role.isProtected || role.slug === "administrator") {
     throw new Error("The Administrator role cannot be assigned through delegation.");
+  }
+  if (user.role === "STAFF" && input.scope === "CLASS") {
+    throw new Error("Class-scoped roles require Faculty class ownership.");
   }
   if (input.scope === "DEPARTMENT" && !department) {
     throw new Error("A department is required for a department-scoped role.");
@@ -431,7 +481,7 @@ export async function revokeFacultyRole(actor: Actor, assignmentId: string) {
 }
 
 export async function getEffectivePermissions(actor: Actor, userId?: string) {
-  const authenticated = requireStaff(actor);
+  const authenticated = requireInternalActor(actor);
   const targetId = userId ?? authenticated.id;
   if (targetId !== authenticated.id) requireRole(authenticated, "ADMIN");
   const [assignments, grants] = await Promise.all([
@@ -480,7 +530,7 @@ export async function getEffectivePermissions(actor: Actor, userId?: string) {
 }
 
 export async function getReviewScope(actor: Actor) {
-  const staff = requireStaff(actor);
+  const staff = requireInternalActor(actor);
   if (staff.role === "ADMIN") {
     return {
       school: true,
@@ -582,7 +632,7 @@ export async function getPermissionScopes(
   actor: Actor,
   permissions: string[],
 ): Promise<Record<string, PermissionScope>> {
-  const staff = requireStaff(actor);
+  const staff = requireInternalActor(actor);
   const keys = [...new Set(permissions)];
   if (staff.role === "ADMIN") {
     const scope = {

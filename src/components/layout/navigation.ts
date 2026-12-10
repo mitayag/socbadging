@@ -29,6 +29,9 @@ export type NavigationItem = {
 
 export type NavigationCapabilities = {
   facultySupport?: boolean;
+  catalog?: boolean;
+  monitoring?: boolean;
+  library?: boolean;
 };
 
 const dashboard: NavigationItem = {
@@ -65,6 +68,12 @@ const adminItems: NavigationItem[] = [
     phase: "available",
   },
   {
+    label: "Staff Management",
+    href: "/staff",
+    icon: Users,
+    phase: "available",
+  },
+  {
     label: "Students",
     href: "/students",
     icon: GraduationCap,
@@ -97,6 +106,12 @@ const profile: NavigationItem = {
   icon: UserRound,
   phase: "available",
 };
+const account: NavigationItem = {
+  label: "My Account",
+  href: "/account",
+  icon: UserRound,
+  phase: "available",
+};
 const studentItems: NavigationItem[] = [
   { label: "Overview", href: "/student", icon: Gauge, phase: "available" },
   { label: "My Badges", href: "/student/badges", icon: Award, phase: "available" },
@@ -110,6 +125,45 @@ export function getNavigationItems(
   capabilities: NavigationCapabilities = {},
 ): NavigationItem[] {
   if (role === "STUDENT") return studentItems;
+  if (role === "STAFF") {
+    return [
+      dashboard,
+      ...(capabilities.catalog
+        ? [
+            {
+              label: "Course Catalog",
+              href: "/catalog",
+              icon: BookMarked,
+              phase: "available" as const,
+            },
+          ]
+        : []),
+      ...(capabilities.library
+        ? [{ label: "Badge Library", href: "/library", icon: Library, phase: "available" as const }]
+        : []),
+      ...(capabilities.monitoring
+        ? [
+            {
+              label: "Badge Issuance Monitoring",
+              href: "/monitoring",
+              icon: ClipboardList,
+              phase: "available" as const,
+            },
+          ]
+        : []),
+      ...(capabilities.facultySupport
+        ? [
+            {
+              label: "Faculty Support",
+              href: "/faculty-support",
+              icon: LifeBuoy,
+              phase: "available" as const,
+            },
+          ]
+        : []),
+      account,
+    ];
+  }
   return role === "ADMIN"
     ? [dashboard, classes, archivedClasses, issuedBadges, ...adminItems]
     : [

@@ -22,6 +22,7 @@ export default async function IssuanceDetailPage({
   const actor = await getCurrentActor();
   if (!actor) redirect("/login");
   if (actor.role === "STUDENT") redirect("/student");
+  if (actor.role === "STAFF") redirect("/dashboard");
 
   const [{ issuanceId }, query] = await Promise.all([params, searchParams]);
   let detail: Awaited<ReturnType<typeof getIssuanceDetail>>;

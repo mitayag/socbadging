@@ -43,6 +43,7 @@ export default async function IssuedBadgesPage({
   const actor = await getCurrentActor();
   if (!actor) redirect("/login");
   if (actor.role === "STUDENT") redirect("/student");
+  if (actor.role === "STAFF") redirect("/dashboard");
 
   const filters = issuanceFilters(await searchParams);
   const issued = await listIssuances(actor, filters);

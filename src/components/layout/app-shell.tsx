@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 import type { Actor } from "@/modules/identity/types";
+import {
+  hasInstitutionPermission,
+  hasPermission,
+} from "@/modules/access/services/faculty-permission-service";
 import { getFacultySupportAccess } from "@/modules/faculty/services/faculty-support-service";
 import { SidebarContent } from "./sidebar-content";
 import { MobileNavigation } from "./mobile-navigation";
@@ -18,7 +22,16 @@ export async function AppShell({
   const capabilities: NavigationCapabilities =
     actor.role === "STUDENT"
       ? {}
-      : { facultySupport: (await getFacultySupportAccess(actor)).canAccess };
+      : actor.role === "STAFF"
+        ? {
+            catalog: await hasInstitutionPermission(actor, "catalog.view"),
+            monitoring: await hasPermission(actor, "monitoring.view"),
+            library:
+              (await hasPermission(actor, "badge.library.view")) ||
+              (await hasPermission(actor, "badge.proposal.review")),
+            facultySupport: (await getFacultySupportAccess(actor)).canAccess,
+          }
+        : { facultySupport: (await getFacultySupportAccess(actor)).canAccess };
   return (
     <div className="app-frame">
       <aside className="desktop-sidebar">

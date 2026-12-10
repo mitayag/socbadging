@@ -28,7 +28,7 @@ export class FacultyPasswordResetError extends Error {
 }
 
 export type FacultyPasswordResetAuditAction =
-  "faculty.access_reset" | "faculty.access_reset_delegated";
+  "faculty.access_reset" | "faculty.access_reset_delegated" | "staff.access_reset";
 
 export type FacultyPasswordResetResult = {
   userId: string;
@@ -85,15 +85,15 @@ export async function resetFacultyPasswordAndQueueEmail(
       WHERE id = ${id}
       FOR UPDATE
     `);
-    if (!locked) throw new FacultyPasswordResetError("The faculty account could not be found.");
-    if (locked.role !== "FACULTY") {
+    if (!locked) throw new FacultyPasswordResetError("The account could not be found.");
+    if (locked.role !== "FACULTY" && locked.role !== "STAFF") {
       throw new FacultyPasswordResetError(
-        "Only activated Faculty accounts can receive an automated password reset.",
+        "Only activated Faculty or Staff accounts can receive an automated password reset.",
       );
     }
     if (locked.deletedAt || locked.status !== "ACTIVE") {
       throw new FacultyPasswordResetError(
-        "Only active Faculty accounts can receive an automated password reset. Preserve the existing activation or suspension workflow.",
+        "Only active Faculty or Staff accounts can receive an automated password reset. Preserve the existing activation or suspension workflow.",
       );
     }
 
@@ -138,7 +138,11 @@ export async function resetFacultyPasswordAndQueueEmail(
         dedupeKey: `faculty:password-reset:${locked.id}:${generation}`,
         recipientEmail: locked.email,
         recipientName: locked.name,
-        payloadJson: { generation, expiresAt: expiresAt.toISOString() },
+        payloadJson: {
+          generation,
+          expiresAt: expiresAt.toISOString(),
+          audience: locked.role === "STAFF" ? "STAFF" : "FACULTY",
+        },
         payloadEncrypted: encryptSensitiveFacultyResetPayload({
           temporaryPassword,
           resetToken,

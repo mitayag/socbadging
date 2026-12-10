@@ -27,8 +27,17 @@ export function requireRole(actor: Actor | null | undefined, allowed: Role | Rol
   return authenticated;
 }
 
+/**
+ * Internal portal accounts. Faculty retain teaching/administrative access; Staff
+ * only reach modules that explicitly authorize them by permission.
+ */
 export function requireStaff(actor: Actor | null | undefined): Actor {
   return requireRole(actor, ["ADMIN", "FACULTY"]);
+}
+
+/** Administrator, Faculty or Staff / Non-Faculty internal account. */
+export function requireInternalActor(actor: Actor | null | undefined): Actor {
+  return requireRole(actor, ["ADMIN", "FACULTY", "STAFF"]);
 }
 
 export function requireStudent(actor: Actor | null | undefined): Actor {

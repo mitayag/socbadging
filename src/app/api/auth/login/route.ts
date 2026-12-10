@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       where: { userId: actor.id },
       data: { lastLoginAt: loginAt, loginStatus: "PREVIOUSLY_LOGGED_IN" },
     });
-  } else if (actor.role === "FACULTY") {
+  } else if (actor.role === "FACULTY" || actor.role === "STAFF") {
     const loginAt = new Date();
     await prisma.user.updateMany({
       where: { id: actor.id, firstLoginAt: null },

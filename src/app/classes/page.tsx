@@ -53,6 +53,7 @@ export default async function ClassesPage({
   const actor = await getCurrentActor();
   if (!actor) redirect("/login");
   if (actor.role === "STUDENT") redirect("/student");
+  if (actor.role === "STAFF") redirect("/dashboard");
   const params = await searchParams;
   const sort = parseSort(params.sort);
   const pageSize = parsePageSize(params.pageSize);

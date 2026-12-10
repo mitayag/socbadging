@@ -25,6 +25,14 @@ function createToken() {
   return randomBytes(32).toString("base64url");
 }
 
+function audienceFor(row: { payloadJson: unknown }): "FACULTY" | "STAFF" {
+  const payload =
+    row.payloadJson && typeof row.payloadJson === "object" && !Array.isArray(row.payloadJson)
+      ? (row.payloadJson as Record<string, unknown>)
+      : {};
+  return payload.audience === "STAFF" ? "STAFF" : "FACULTY";
+}
+
 async function fail(
   db: PrismaClient,
   id: string,
@@ -87,7 +95,7 @@ async function preparePasswordResetDelivery(
         temporary_password_expires_at AS temporaryPasswordExpiresAt,
         password_reset_generation AS passwordResetGeneration
       FROM users WHERE id = ${row.userId} FOR UPDATE`;
-    if (!locked || locked.role !== "FACULTY") {
+    if (!locked || (locked.role !== "FACULTY" && locked.role !== "STAFF")) {
       return { kind: "invalid" as const };
     }
     if (locked.deletedAt || locked.status !== "ACTIVE") return { kind: "invalid" as const };
@@ -125,6 +133,7 @@ async function preparePasswordResetDelivery(
   return {
     ok: true,
     email: renderFacultyPasswordResetEmail({
+      accountKind: audienceFor(row),
       facultyName: payload.facultyName,
       username: payload.username,
       temporaryPassword: payload.temporaryPassword,
@@ -305,18 +314,19 @@ export async function processFacultyNotifications(
         continue;
       }
       if (decision.kind === "activation") {
+        const staffAudience = audienceFor(row) === "STAFF";
         activationUrl = applicationUrlFor(
-          `/faculty/activate/${encodeURIComponent(decision.token)}`,
+          `/${staffAudience ? "staff" : "faculty"}/activate/${encodeURIComponent(decision.token)}`,
         );
         activationExpiresAt = decision.expiresAt;
       }
     }
-    const effectiveAt =
+    const payloadRecord =
       row.payloadJson && typeof row.payloadJson === "object" && !Array.isArray(row.payloadJson)
-        ? new Date(
-            String((row.payloadJson as Record<string, unknown>).effectiveAt ?? now.toISOString()),
-          )
-        : now;
+        ? (row.payloadJson as Record<string, unknown>)
+        : {};
+    const effectiveAt = new Date(String(payloadRecord.effectiveAt ?? now.toISOString()));
+    const accountKind = audienceFor(row);
     const email = renderFacultyAccountEmail({
       kind:
         row.type === "SUSPENDED"
@@ -326,10 +336,11 @@ export async function processFacultyNotifications(
             : row.type === "EXPIRED"
               ? "EXPIRED"
               : "WELCOME",
+      accountKind,
       facultyName: row.recipientName,
       email: row.recipientEmail,
       departmentName: row.departmentName ?? "—",
-      roleSummary: row.roleSummary ?? "Standard Faculty",
+      roleSummary: row.roleSummary ?? (accountKind === "STAFF" ? "Staff" : "Standard Faculty"),
       portalUrl: applicationUrlFor("/login"),
       ...(activationUrl ? { activationUrl } : {}),
       ...(activationExpiresAt ? { activationExpiresAt } : {}),

@@ -32,6 +32,7 @@ export default async function NotificationsPage({
 }) {
   const actor = await getCurrentActor();
   if (!actor) redirect("/login");
+  if (actor.role === "STAFF") redirect("/dashboard");
   const query = await searchParams;
   let deliveries: Awaited<ReturnType<typeof listNotifications>>;
   try {

@@ -22,6 +22,7 @@ export default async function DashboardActivityPage({
   const actor = await getCurrentActor();
   if (!actor) redirect("/login");
   if (actor.role === "STUDENT") redirect("/student");
+  if (actor.role === "STAFF") redirect("/dashboard");
   const params = await searchParams;
   const result = await listDashboardActivities(actor, Math.max(1, Number(params.page) || 1));
   return (

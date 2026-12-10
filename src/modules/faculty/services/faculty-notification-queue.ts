@@ -15,6 +15,7 @@ export async function queueFacultyNotification(
     departmentName?: string | null;
     roleSummary?: string | null;
     payload?: Prisma.InputJsonValue;
+    audience?: "FACULTY" | "STAFF";
   },
 ) {
   const user = await tx.user.findUniqueOrThrow({
@@ -30,7 +31,14 @@ export async function queueFacultyNotification(
       recipientName: user.name,
       departmentName: input.departmentName ?? null,
       roleSummary: input.roleSummary ?? null,
-      payloadJson: input.payload,
+      payloadJson: input.audience
+        ? {
+            ...(input.payload && typeof input.payload === "object" && !Array.isArray(input.payload)
+              ? (input.payload as Record<string, unknown>)
+              : {}),
+            audience: input.audience,
+          }
+        : input.payload,
       createdByUserId: input.actorUserId,
     },
   });

@@ -12,8 +12,10 @@ import {
   type CourseSort,
 } from "@/modules/catalog/services/course-service";
 import { getCurrentActor } from "@/modules/identity/services/current-actor";
+import { hasInstitutionPermission } from "@/modules/access/services/faculty-permission-service";
 import {
   createCourseAction,
+  deleteCourseAction,
   mapClassAction,
   statusCourseAction,
   updateCourseAction,
@@ -26,6 +28,7 @@ const noticeMessages: Record<string, string> = {
   updated: "Course updated successfully.",
   archived: "Course archived. Existing classes and credentials were preserved.",
   reopened: "Course reopened.",
+  deleted: "Course deleted.",
   mapped: "Class mapped to the standardized course.",
 };
 
@@ -85,7 +88,16 @@ export default async function CatalogPage({
 }) {
   const actor = await getCurrentActor();
   if (!actor) redirect("/login");
-  if (actor.role !== "ADMIN") redirect("/dashboard");
+  if (actor.role === "STUDENT") redirect("/student");
+  const canView = await hasInstitutionPermission(actor, "catalog.view");
+  if (!canView) redirect("/dashboard");
+  const [canCreate, canEdit, canArchive, canDelete] = await Promise.all([
+    hasInstitutionPermission(actor, "catalog.create"),
+    hasInstitutionPermission(actor, "catalog.edit"),
+    hasInstitutionPermission(actor, "catalog.archive"),
+    hasInstitutionPermission(actor, "catalog.delete"),
+  ]);
+  const isAdministrator = actor.role === "ADMIN";
   const params = await searchParams;
   const status =
     params.status === "ACTIVE" || params.status === "ARCHIVED" ? params.status : undefined;
@@ -101,8 +113,8 @@ export default async function CatalogPage({
       page,
       pageSize,
     }),
-    listCourseOptions(actor, true),
-    listClassOptions(actor),
+    isAdministrator ? listCourseOptions(actor, true) : Promise.resolve([]),
+    isAdministrator ? listClassOptions(actor) : Promise.resolve([]),
   ]);
   const pageHref = (nextPage: number) => {
     const next = new URLSearchParams();
@@ -139,42 +151,46 @@ export default async function CatalogPage({
           </p>
         ) : null}
 
-        <details className="panel">
-          <summary className="panel-summary">Create Course</summary>
-          <form action={createCourseAction} className="form-grid">
-            <CourseFields />
-            <button className="primary-button form-submit">Create Course</button>
-          </form>
-        </details>
+        {canCreate ? (
+          <details className="panel">
+            <summary className="panel-summary">Create Course</summary>
+            <form action={createCourseAction} className="form-grid">
+              <CourseFields />
+              <button className="primary-button form-submit">Create Course</button>
+            </form>
+          </details>
+        ) : null}
 
-        <details className="panel">
-          <summary className="panel-summary">Map a Class to a Course</summary>
-          <form action={mapClassAction} className="form-grid">
-            <label className="field">
-              Class
-              <select name="classId" required>
-                {classOptions.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.classCode ?? "No class code"} · {item.courseCode} · {item.section}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              Standardized Course
-              <select name="courseId" required>
-                {courseOptions
-                  .filter((course) => course.status === "ACTIVE")
-                  .map((course) => (
-                    <option key={course.id} value={course.id}>
-                      {course.code} · {course.title}
+        {isAdministrator ? (
+          <details className="panel">
+            <summary className="panel-summary">Map a Class to a Course</summary>
+            <form action={mapClassAction} className="form-grid">
+              <label className="field">
+                Class
+                <select name="classId" required>
+                  {classOptions.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.classCode ?? "No class code"} · {item.courseCode} · {item.section}
                     </option>
                   ))}
-              </select>
-            </label>
-            <button className="secondary-button form-submit">Map Class</button>
-          </form>
-        </details>
+                </select>
+              </label>
+              <label className="field">
+                Standardized Course
+                <select name="courseId" required>
+                  {courseOptions
+                    .filter((course) => course.status === "ACTIVE")
+                    .map((course) => (
+                      <option key={course.id} value={course.id}>
+                        {course.code} · {course.title}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <button className="secondary-button form-submit">Map Class</button>
+            </form>
+          </details>
+        ) : null}
 
         <form className="filters">
           <input name="q" defaultValue={params.q} placeholder="Search code, title, description" />
@@ -262,30 +278,44 @@ export default async function CatalogPage({
               header: "Actions",
               render: (row) => (
                 <div className="faculty-actions">
-                  <details>
-                    <summary className="text-button">Edit</summary>
-                    <form action={updateCourseAction} className="form-grid">
-                      <input name="courseId" type="hidden" value={row.id} />
-                      <CourseFields item={row} />
-                      <button className="secondary-button form-submit">Save Course</button>
-                    </form>
-                  </details>
-                  {row.status === "ACTIVE" ? (
+                  {canEdit ? (
+                    <details>
+                      <summary className="text-button">Edit</summary>
+                      <form action={updateCourseAction} className="form-grid">
+                        <input name="courseId" type="hidden" value={row.id} />
+                        <CourseFields item={row} />
+                        <button className="secondary-button form-submit">Save Course</button>
+                      </form>
+                    </details>
+                  ) : null}
+                  {canArchive ? (
+                    row.status === "ACTIVE" ? (
+                      <ConfirmDialogButton
+                        action={statusCourseAction}
+                        confirmLabel="Archive Course"
+                        description="Archiving keeps the course and all historical records. New class mappings and badge proposals will be blocked."
+                        fields={{ courseId: row.id, status: "ARCHIVED" }}
+                        title={`Archive ${row.code}?`}
+                        triggerLabel="Archive"
+                      />
+                    ) : (
+                      <form action={statusCourseAction}>
+                        <input name="courseId" type="hidden" value={row.id} />
+                        <input name="status" type="hidden" value="ACTIVE" />
+                        <button className="secondary-button">Reopen</button>
+                      </form>
+                    )
+                  ) : null}
+                  {canDelete ? (
                     <ConfirmDialogButton
-                      action={statusCourseAction}
-                      confirmLabel="Archive Course"
-                      description="Archiving keeps the course and all historical records. New class mappings and badge proposals will be blocked."
-                      fields={{ courseId: row.id, status: "ARCHIVED" }}
-                      title={`Archive ${row.code}?`}
-                      triggerLabel="Archive"
+                      action={deleteCourseAction}
+                      confirmLabel="Delete Course"
+                      description="Deletion is only allowed when no classes, badge definitions or monitoring mappings reference this course. The change is audited."
+                      fields={{ courseId: row.id }}
+                      title={`Delete ${row.code}?`}
+                      triggerLabel="Delete"
                     />
-                  ) : (
-                    <form action={statusCourseAction}>
-                      <input name="courseId" type="hidden" value={row.id} />
-                      <input name="status" type="hidden" value="ACTIVE" />
-                      <button className="secondary-button">Reopen</button>
-                    </form>
-                  )}
+                  ) : null}
                 </div>
               ),
             },

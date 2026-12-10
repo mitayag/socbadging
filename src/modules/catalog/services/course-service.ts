@@ -6,9 +6,14 @@ import { z } from "zod";
 import {
   AuthorizationError,
   requireClassOwner,
-  requireRole,
+  requireInternalActor,
   requireStaff,
 } from "@/modules/identity/policies/authorization";
+import {
+  hasInstitutionPermission,
+  hasPermission,
+  requireInstitutionPermission,
+} from "@/modules/access/services/faculty-permission-service";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
@@ -58,7 +63,8 @@ export async function listCourses(
     pageSize?: CoursePageSize;
   } = {},
 ) {
-  requireStaff(actor);
+  requireInternalActor(actor);
+  await requireInstitutionPermission(actor, "catalog.view");
   const pageSize = coursePageSizes.includes(options.pageSize ?? 10) ? (options.pageSize ?? 10) : 10;
   const sort = options.sort ?? "code";
   const query = options.query?.trim() ?? "";
@@ -142,11 +148,25 @@ export async function listEligibleCourseOptions(
   actor: Actor,
   options: { includeCourseId?: string } = {},
 ): Promise<EligibleCourseOption[]> {
-  const staff = requireStaff(actor);
+  const staff = requireInternalActor(actor);
   const select = { id: true, code: true, title: true, status: true } as const;
   const includeCourseId = options.includeCourseId?.trim() || null;
 
   if (staff.role === "ADMIN") {
+    return prisma.course.findMany({
+      where: includeCourseId
+        ? { OR: [{ status: "ACTIVE" }, { id: includeCourseId }] }
+        : { status: "ACTIVE" },
+      select,
+      orderBy: [{ code: "asc" }, { id: "asc" }],
+    });
+  }
+  if (staff.role === "STAFF") {
+    const canUseLibrary =
+      (await hasInstitutionPermission(staff, "badge.library.view")) ||
+      (await hasPermission(staff, "badge.proposal.review")) ||
+      (await hasInstitutionPermission(staff, "catalog.view"));
+    if (!canUseLibrary) return [];
     return prisma.course.findMany({
       where: includeCourseId
         ? { OR: [{ status: "ACTIVE" }, { id: includeCourseId }] }
@@ -198,7 +218,8 @@ export async function isCourseEligibleForActor(actor: Actor, courseId: string) {
 }
 
 export async function getCourse(actor: Actor, courseId: string) {
-  requireStaff(actor);
+  requireInternalActor(actor);
+  await requireInstitutionPermission(actor, "catalog.view");
   return prisma.course.findUniqueOrThrow({
     where: { id: courseId },
     include: {
@@ -252,7 +273,8 @@ function normalizeUniqueConflict(error: unknown) {
 }
 
 export async function createCourse(actor: Actor, raw: unknown) {
-  requireRole(actor, "ADMIN");
+  requireInternalActor(actor);
+  await requireInstitutionPermission(actor, "catalog.create");
   const input = courseInputSchema.parse(raw);
   const programs = normalizePrograms(input.programs);
   try {
@@ -284,7 +306,8 @@ export async function createCourse(actor: Actor, raw: unknown) {
 }
 
 export async function updateCourse(actor: Actor, courseId: string, raw: unknown) {
-  requireRole(actor, "ADMIN");
+  requireInternalActor(actor);
+  await requireInstitutionPermission(actor, "catalog.edit");
   const input = courseInputSchema.parse(raw);
   const programs = normalizePrograms(input.programs);
   try {
@@ -317,7 +340,8 @@ export async function updateCourse(actor: Actor, courseId: string, raw: unknown)
 }
 
 export async function setCourseStatus(actor: Actor, courseId: string, rawStatus: unknown) {
-  requireRole(actor, "ADMIN");
+  requireInternalActor(actor);
+  await requireInstitutionPermission(actor, "catalog.archive");
   const status = courseStatusSchema.parse(rawStatus);
   return prisma.$transaction(async (tx) => {
     const course = await tx.course.update({ where: { id: courseId }, data: { status } });
@@ -327,6 +351,39 @@ export async function setCourseStatus(actor: Actor, courseId: string, rawStatus:
         action: status === "ACTIVE" ? "course.reopened" : "course.archived",
         entityType: "Course",
         entityId: courseId,
+      },
+    });
+    return course;
+  });
+}
+
+/**
+ * Deletes a course only when nothing references it. Courses referenced by
+ * classes, badge definitions or required-badge mappings are preserved.
+ */
+export async function deleteCourse(actor: Actor, courseId: string) {
+  requireInternalActor(actor);
+  await requireInstitutionPermission(actor, "catalog.delete");
+  return prisma.$transaction(async (tx) => {
+    const course = await tx.course.findUniqueOrThrow({ where: { id: courseId } });
+    const [classes, badges, mappings] = await Promise.all([
+      tx.class.count({ where: { courseId } }),
+      tx.badgeDefinition.count({ where: { courseId } }),
+      tx.requiredBadgeMapping.count({ where: { courseId } }),
+    ]);
+    if (classes || badges || mappings) {
+      throw new Error(
+        "This course is referenced by classes, badge definitions or monitoring mappings. Archive it instead of deleting it.",
+      );
+    }
+    await tx.course.delete({ where: { id: courseId } });
+    await tx.auditLog.create({
+      data: {
+        actorUserId: actor.id,
+        action: "course.deleted",
+        entityType: "Course",
+        entityId: courseId,
+        contextJson: { code: course.code },
       },
     });
     return course;

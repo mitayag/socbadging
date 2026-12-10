@@ -5,7 +5,7 @@ import {
   getPermissionScopes,
   type PermissionScope,
 } from "@/modules/access/services/faculty-permission-service";
-import { requireStaff } from "@/modules/identity/policies/authorization";
+import { requireInternalActor } from "@/modules/identity/policies/authorization";
 import type { Actor } from "@/modules/identity/types";
 import { prisma } from "@/platform/db/prisma";
 
@@ -75,7 +75,7 @@ export type FacultySupportResult = {
 };
 
 async function loadFacultySupportAccess(actor: Actor): Promise<FacultySupportAccess> {
-  const staff = requireStaff(actor);
+  const staff = requireInternalActor(actor);
   const scopes = (await getPermissionScopes(staff, [...supportPermissionKeys])) as Record<
     SupportPermissionKey,
     PermissionScope
@@ -169,7 +169,7 @@ export async function listFacultySupportRecords(
     pageSize?: FacultyPageSize;
   } = {},
 ): Promise<FacultySupportResult> {
-  const staff = requireStaff(actor);
+  const staff = requireInternalActor(actor);
   const access = await getFacultySupportAccess(staff);
   const pageSize = facultyPageSizes.includes(filters.pageSize ?? 10)
     ? (filters.pageSize ?? 10)

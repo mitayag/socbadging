@@ -22,6 +22,7 @@ export default async function ClassSettingsPage({
   const actor = await getCurrentActor();
   if (!actor) redirect("/login");
   if (actor.role === "STUDENT") redirect("/student");
+  if (actor.role === "STAFF") redirect("/dashboard");
 
   const { classId } = await params;
   const query = await searchParams;
