@@ -4,7 +4,8 @@
 **Date:** 2026-12-10
 **Branch:** `hotfix/staff-role-delegation`
 **Baseline:** v1.2.3 — `aaefa040c52888a4801c348829609fa6adacd821`
-**Release:** v1.2.4 — `966f18be85f35a97e3d71d2750647d90a9004167`
+**Release:** v1.2.4 — https://github.com/mitayag/socbadging/releases/tag/v1.2.4
+**Deployed commit:** `966f18be85f35a97e3d71d2750647d90a9004167`
 **Production:** https://socbadging.hausoc.org
 **Elapsed execution:** approximately 50 minutes
 
@@ -89,6 +90,9 @@ class/faculty/staff management pages; removing a role revokes catalog access imm
 - Migration applied once: 43 → 44.
 - Rollback images retained: v1.2.3 web and v1.2.1 worker. Build/prune operations restored backup
   storage headroom (`BACKUP_MIN_FREE_BYTES = 5 GiB`).
+- GitHub release published with the annotated tag `v1.2.4` on the deployed application commit.
+  Consistent with v1.2.1–v1.2.3, the release tag lives on the hotfix branch; `main` remains the
+  legacy baseline and was not altered.
 
 ### Production smoke
 
