@@ -1,0 +1,908 @@
+{
+  "administrator": {
+    "ADM-01-login": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-01-login.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-01-login.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-02-dashboard": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-02-dashboard.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-02-dashboard.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-27-account": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-27-account.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-27-account.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-03-departments": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-03-departments.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-03-departments.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-04-create-department": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-04-create-department.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-04-create-department.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-05-departments-created": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-05-departments-created.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-05-departments-created.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-06-academic-years": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-06-academic-years.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-06-academic-years.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-07-academic-terms": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-07-academic-terms.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-07-academic-terms.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-08-course-catalog": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-08-course-catalog.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-08-course-catalog.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-09-create-course": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-09-create-course.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-09-create-course.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-10-course-catalog-created": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-10-course-catalog-created.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-10-course-catalog-created.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-11-create-role": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-11-create-role.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-11-create-role.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-12-roles-permissions": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-12-roles-permissions.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-12-roles-permissions.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-13-create-faculty": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-13-create-faculty.png",
+      "annotated": true,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-13-create-faculty.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-14-faculty-list": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-14-faculty-list.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-14-faculty-list.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-15-create-staff": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-15-create-staff.png",
+      "annotated": true,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-15-create-staff.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-16-staff-list": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-16-staff-list.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-16-staff-list.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-17-create-student": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-17-create-student.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-17-create-student.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-18-students-list": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-18-students-list.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-18-students-list.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-33-faculty-support": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-33-faculty-support.png",
+      "annotated": true,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-33-faculty-support.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-31-classes": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-31-classes.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-31-classes.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-19-badge-approval-queue": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-19-badge-approval-queue.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-19-badge-approval-queue.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-20-badge-proposal-review": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-20-badge-proposal-review.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-20-badge-proposal-review.png",
+          "width": 2880,
+          "height": 3610
+        }
+      ]
+    },
+    "ADM-21-badge-approved": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-21-badge-approved.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-21-badge-approved.png",
+          "width": 2880,
+          "height": 3852
+        }
+      ]
+    },
+    "ADM-22-shared-badge-library": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-22-shared-badge-library.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-22-shared-badge-library.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-32-badge-definition": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-32-badge-definition.png",
+      "annotated": true,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-32-badge-definition.png",
+          "width": 2880,
+          "height": 3698
+        }
+      ]
+    },
+    "ADM-29-issued-credentials": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-29-issued-credentials.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-29-issued-credentials.png",
+          "width": 2880,
+          "height": 1922
+        }
+      ]
+    },
+    "ADM-28-badge-issuance-monitoring": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-28-badge-issuance-monitoring.png",
+      "annotated": true,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/annotated/ADM-28-badge-issuance-monitoring.png",
+          "width": 2880,
+          "height": 2432
+        }
+      ]
+    },
+    "ADM-23-notifications": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-23-notifications.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-23-notifications.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-24-audit-logs": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-24-audit-logs.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-24-audit-logs.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-30-audit-logs-issuance": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-30-audit-logs-issuance.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-30-audit-logs-issuance.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-25-backups": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-25-backups.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-25-backups.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "ADM-26-issuer-settings": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-26-issuer-settings.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/administrator/screenshots/original/ADM-26-issuer-settings.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    }
+  },
+  "faculty": {
+    "FAC-01-activation-email": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-01-activation-email.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-01-activation-email.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-02-set-password": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-02-set-password.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-02-set-password.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-03-activation-success": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-03-activation-success.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-03-activation-success.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-04-dashboard": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-04-dashboard.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-04-dashboard.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-05-my-classes": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-05-my-classes.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-05-my-classes.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-06-create-class": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-06-create-class.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-06-create-class.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-07-class-created": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-07-class-created.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-07-class-created.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-31-class-settings": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/annotated/FAC-31-class-settings.png",
+      "annotated": true,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/annotated/FAC-31-class-settings.png",
+          "width": 2880,
+          "height": 2644
+        }
+      ]
+    },
+    "FAC-32-archived-classes": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-32-archived-classes.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-32-archived-classes.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-08-class-roster": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-08-class-roster.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-08-class-roster.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-09-roster-import-upload": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-09-roster-import-upload.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-09-roster-import-upload.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-10-roster-import-mapping": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-10-roster-import-mapping.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-10-roster-import-mapping.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-11-roster-import-review": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-11-roster-import-review.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-11-roster-import-review.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-12-roster-import-complete": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-12-roster-import-complete.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-12-roster-import-complete.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-13-class-roster": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-13-class-roster.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-13-class-roster.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-27-welcome-email-dialog": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-27-welcome-email-dialog.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-27-welcome-email-dialog.png",
+          "width": 2880,
+          "height": 2280
+        }
+      ]
+    },
+    "FAC-28-welcome-email-queued": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-28-welcome-email-queued.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-28-welcome-email-queued.png",
+          "width": 2880,
+          "height": 2380
+        }
+      ]
+    },
+    "FAC-14-create-badge": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-14-create-badge.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-14-create-badge.png",
+          "width": 2880,
+          "height": 3912
+        }
+      ]
+    },
+    "FAC-15-badge-preview": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-15-badge-preview.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-15-badge-preview.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-16-badge-list": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-16-badge-list.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-16-badge-list.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-17-propose-badge": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-17-propose-badge.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-17-propose-badge.png",
+          "width": 2880,
+          "height": 3504
+        }
+      ]
+    },
+    "FAC-18-proposal-detail": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-18-proposal-detail.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-18-proposal-detail.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-19-proposal-pending": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-19-proposal-pending.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-19-proposal-pending.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-20-shared-badge-assigned": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-20-shared-badge-assigned.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-20-shared-badge-assigned.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-21-issue-select": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-21-issue-select.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-21-issue-select.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-22-issuance-result": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-22-issuance-result.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/print/FAC-22-issuance-result__part1.png",
+          "width": 2880,
+          "height": 2905
+        },
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/print/FAC-22-issuance-result__part2.png",
+          "width": 2880,
+          "height": 2904
+        }
+      ]
+    },
+    "FAC-23-issued-list": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-23-issued-list.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-23-issued-list.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-33-batch-validation-preview": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-33-batch-validation-preview.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/print/FAC-33-batch-validation-preview__part1.png",
+          "width": 2880,
+          "height": 3373
+        },
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/print/FAC-33-batch-validation-preview__part2.png",
+          "width": 2880,
+          "height": 3372
+        }
+      ]
+    },
+    "FAC-34-batch-single-result": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-34-batch-single-result.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-34-batch-single-result.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "FAC-24-credential-detail": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-24-credential-detail.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/print/FAC-24-credential-detail__part1.png",
+          "width": 2880,
+          "height": 2494
+        },
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/print/FAC-24-credential-detail__part2.png",
+          "width": 2880,
+          "height": 2493
+        }
+      ]
+    },
+    "FAC-25-revoke-confirm": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-25-revoke-confirm.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/print/FAC-25-revoke-confirm__part1.png",
+          "width": 2880,
+          "height": 2452
+        },
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/print/FAC-25-revoke-confirm__part2.png",
+          "width": 2880,
+          "height": 2452
+        }
+      ]
+    },
+    "FAC-26-credential-revoked": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-26-credential-revoked.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-26-credential-revoked.png",
+          "width": 2880,
+          "height": 3544
+        }
+      ]
+    },
+    "FAC-29-badge-issuance-monitoring": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-29-badge-issuance-monitoring.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-29-badge-issuance-monitoring.png",
+          "width": 2880,
+          "height": 2068
+        }
+      ]
+    },
+    "FAC-30-all-issued-badges": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-30-all-issued-badges.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/faculty/screenshots/original/FAC-30-all-issued-badges.png",
+          "width": 2880,
+          "height": 1922
+        }
+      ]
+    }
+  },
+  "student": {
+    "STU-01-welcome-email": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-01-welcome-email.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-01-welcome-email.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-02-set-password": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-02-set-password.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-02-set-password.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-03-activation-success": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-03-activation-success.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-03-activation-success.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-12-student-login": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-12-student-login.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-12-student-login.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-13-recover-access": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-13-recover-access.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-13-recover-access.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-04-dashboard": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-04-dashboard.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-04-dashboard.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-05-my-badges": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-05-my-badges.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-05-my-badges.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-06-badge-detail": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/annotated/STU-06-badge-detail.png",
+      "annotated": true,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/annotated/STU-06-badge-detail.png",
+          "width": 2880,
+          "height": 3922
+        }
+      ]
+    },
+    "STU-07-public-verification": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/annotated/STU-07-public-verification.png",
+      "annotated": true,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/annotated/STU-07-public-verification.png",
+          "width": 2880,
+          "height": 3624
+        }
+      ]
+    },
+    "STU-09-profile": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-09-profile.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-09-profile.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-08-notifications": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-08-notifications.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-08-notifications.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-10-help": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-10-help.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-10-help.png",
+          "width": 2880,
+          "height": 1800
+        }
+      ]
+    },
+    "STU-11-public-revoked": {
+      "source": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-11-public-revoked.png",
+      "annotated": false,
+      "parts": [
+        {
+          "path": "/Users/marlontayag/Desktop/SOC Badging System/docs/user-manuals/student/screenshots/original/STU-11-public-revoked.png",
+          "width": 2880,
+          "height": 3910
+        }
+      ]
+    }
+  }
+}

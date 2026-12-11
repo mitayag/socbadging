@@ -1,0 +1,2749 @@
+{
+  "package": "DOC-01 HAU SOC Badging System User Manuals",
+  "application_release": "v1.2.4",
+  "document_version": "1.0",
+  "document_date": "11 December 2026",
+  "issuer": "Holy Angel University — School of Computing",
+  "capture": {
+    "date": "11 December 2026",
+    "environment": "Isolated documentation deployment (Docker database badging_docs on 127.0.0.1:3307, local Next.js web, worker, signer, Mailpit)",
+    "browser": "Playwright Chromium",
+    "viewport": "1440x900 CSS pixels",
+    "device_scale_factor": 2,
+    "data": "Synthetic demonstration records only; no production records, passwords, or credentials."
+  },
+  "figures": {
+    "administrator": [
+      {
+        "name": "ADM-01-login",
+        "annotated": false,
+        "legend": [
+          "Email",
+          "Password",
+          "Sign in"
+        ],
+        "uses": [
+          {
+            "figure": 1,
+            "section": "2",
+            "caption": "Administrator sign-in page."
+          }
+        ]
+      },
+      {
+        "name": "ADM-02-dashboard",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 2,
+            "section": "2",
+            "caption": "Administrator dashboard with institutional summary cards and activity."
+          }
+        ]
+      },
+      {
+        "name": "ADM-27-account",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 3,
+            "section": "2",
+            "caption": "Account Settings for display name and password changes."
+          }
+        ]
+      },
+      {
+        "name": "ADM-03-departments",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 4,
+            "section": "3",
+            "caption": "Departments list with existing institutional units."
+          }
+        ]
+      },
+      {
+        "name": "ADM-04-create-department",
+        "annotated": false,
+        "legend": [
+          "Department name",
+          "Department code",
+          "Save"
+        ],
+        "uses": [
+          {
+            "figure": 5,
+            "section": "3",
+            "caption": "Create Department panel with name and code."
+          }
+        ]
+      },
+      {
+        "name": "ADM-05-departments-created",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 6,
+            "section": "3",
+            "caption": "Departments list after creating the demonstration department."
+          }
+        ]
+      },
+      {
+        "name": "ADM-06-academic-years",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 7,
+            "section": "3",
+            "caption": "Academic Years page."
+          }
+        ]
+      },
+      {
+        "name": "ADM-07-academic-terms",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 8,
+            "section": "3",
+            "caption": "Academic Terms page."
+          }
+        ]
+      },
+      {
+        "name": "ADM-08-course-catalog",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 9,
+            "section": "3",
+            "caption": "Standardized course catalog."
+          }
+        ]
+      },
+      {
+        "name": "ADM-09-create-course",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 10,
+            "section": "3",
+            "caption": "Create Course form."
+          }
+        ]
+      },
+      {
+        "name": "ADM-10-course-catalog-created",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 11,
+            "section": "3",
+            "caption": "Catalog after creating the demonstration course."
+          }
+        ]
+      },
+      {
+        "name": "ADM-11-create-role",
+        "annotated": false,
+        "legend": [
+          "Role name",
+          "Permission set",
+          "Create role"
+        ],
+        "uses": [
+          {
+            "figure": 12,
+            "section": "3",
+            "caption": "Create Custom Role panel with name, description, and permission selection."
+          }
+        ]
+      },
+      {
+        "name": "ADM-12-roles-permissions",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 13,
+            "section": "3",
+            "caption": "Roles & Permissions catalog."
+          }
+        ]
+      },
+      {
+        "name": "ADM-13-create-faculty",
+        "annotated": true,
+        "legend": [
+          "Institutional identity",
+          "Department and title",
+          "Delegated access"
+        ],
+        "uses": [
+          {
+            "figure": 14,
+            "section": "4",
+            "caption": "Create Faculty Account with identity, department, and delegated access sections."
+          }
+        ]
+      },
+      {
+        "name": "ADM-14-faculty-list",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 15,
+            "section": "4",
+            "caption": "Faculty Management list with account status and actions."
+          }
+        ]
+      },
+      {
+        "name": "ADM-15-create-staff",
+        "annotated": true,
+        "legend": [
+          "Staff identity",
+          "Department",
+          "Assigned custom roles"
+        ],
+        "uses": [
+          {
+            "figure": 16,
+            "section": "4",
+            "caption": "Add Staff Account with designation, department, and assigned roles."
+          }
+        ]
+      },
+      {
+        "name": "ADM-16-staff-list",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 17,
+            "section": "4",
+            "caption": "Staff Management list."
+          }
+        ]
+      },
+      {
+        "name": "ADM-17-create-student",
+        "annotated": false,
+        "legend": [
+          "Student number",
+          "Name and email",
+          "Activation option"
+        ],
+        "uses": [
+          {
+            "figure": 18,
+            "section": "4",
+            "caption": "Add Student panel."
+          }
+        ]
+      },
+      {
+        "name": "ADM-18-students-list",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 19,
+            "section": "4",
+            "caption": "Student Accounts list with filters and status."
+          }
+        ]
+      },
+      {
+        "name": "ADM-33-faculty-support",
+        "annotated": true,
+        "legend": [
+          "Scoped search",
+          "Account status",
+          "Support actions",
+          "Scope note"
+        ],
+        "uses": [
+          {
+            "figure": 20,
+            "section": "4",
+            "caption": "Faculty Support for delegated account assistance."
+          }
+        ]
+      },
+      {
+        "name": "ADM-31-classes",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 21,
+            "section": "5",
+            "caption": "Institution-wide Classes list."
+          }
+        ]
+      },
+      {
+        "name": "ADM-19-badge-approval-queue",
+        "annotated": false,
+        "legend": [
+          "Pending proposal",
+          "Review action"
+        ],
+        "uses": [
+          {
+            "figure": 22,
+            "section": "6",
+            "caption": "Badge approval queue with pending faculty proposals."
+          }
+        ]
+      },
+      {
+        "name": "ADM-20-badge-proposal-review",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 23,
+            "section": "6",
+            "caption": "Proposal review with definition content and review controls."
+          }
+        ]
+      },
+      {
+        "name": "ADM-21-badge-approved",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 24,
+            "section": "6",
+            "caption": "Approved badge after publication."
+          }
+        ]
+      },
+      {
+        "name": "ADM-22-shared-badge-library",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 25,
+            "section": "6",
+            "caption": "Shared badge library."
+          }
+        ]
+      },
+      {
+        "name": "ADM-32-badge-definition",
+        "annotated": true,
+        "legend": [
+          "Usage and status",
+          "Archive or new version",
+          "Assign to a class section",
+          "Version history"
+        ],
+        "uses": [
+          {
+            "figure": 26,
+            "section": "6",
+            "caption": "Badge definition detail with usage, version history, assignment, and archival controls."
+          }
+        ]
+      },
+      {
+        "name": "ADM-29-issued-credentials",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 27,
+            "section": "7",
+            "caption": "Institution-wide issued credential register."
+          }
+        ]
+      },
+      {
+        "name": "ADM-28-badge-issuance-monitoring",
+        "annotated": true,
+        "legend": [
+          "Coverage metrics",
+          "Scoped filters",
+          "Coverage row",
+          "Reminder review"
+        ],
+        "uses": [
+          {
+            "figure": 28,
+            "section": "7",
+            "caption": "Required badge coverage with metrics, filters, exports, and reminder workflow."
+          }
+        ]
+      },
+      {
+        "name": "ADM-23-notifications",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 29,
+            "section": "8",
+            "caption": "Notification delivery records."
+          }
+        ]
+      },
+      {
+        "name": "ADM-24-audit-logs",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 30,
+            "section": "8",
+            "caption": "Audit log with filterable sensitive actions."
+          }
+        ]
+      },
+      {
+        "name": "ADM-30-audit-logs-issuance",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 31,
+            "section": "8",
+            "caption": "Audit view focused on badge issuance and revocation events."
+          }
+        ]
+      },
+      {
+        "name": "ADM-25-backups",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 32,
+            "section": "9",
+            "caption": "Backup & Restore with agent readiness, manual backup, and retention controls."
+          }
+        ]
+      },
+      {
+        "name": "ADM-26-issuer-settings",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 33,
+            "section": "9",
+            "caption": "Issuer Settings for public presentation."
+          }
+        ]
+      }
+    ],
+    "faculty": [
+      {
+        "name": "FAC-01-activation-email",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 1,
+            "section": "2",
+            "caption": "Faculty welcome email with a single-use activation link."
+          }
+        ]
+      },
+      {
+        "name": "FAC-02-set-password",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 2,
+            "section": "2",
+            "caption": "Set-password page reached from the activation link."
+          }
+        ]
+      },
+      {
+        "name": "FAC-03-activation-success",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 3,
+            "section": "2",
+            "caption": "Activation success confirmation."
+          }
+        ]
+      },
+      {
+        "name": "FAC-04-dashboard",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 4,
+            "section": "2",
+            "caption": "Faculty dashboard."
+          }
+        ]
+      },
+      {
+        "name": "FAC-05-my-classes",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 5,
+            "section": "3",
+            "caption": "My Classes list."
+          }
+        ]
+      },
+      {
+        "name": "FAC-06-create-class",
+        "annotated": false,
+        "legend": [
+          "Catalog course",
+          "Class code and section",
+          "Academic period",
+          "Save"
+        ],
+        "uses": [
+          {
+            "figure": 6,
+            "section": "3",
+            "caption": "Create Class form with catalog course, class code, section, and academic period."
+          }
+        ]
+      },
+      {
+        "name": "FAC-07-class-created",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 7,
+            "section": "3",
+            "caption": "New class section ready for roster and badge setup."
+          }
+        ]
+      },
+      {
+        "name": "FAC-31-class-settings",
+        "annotated": true,
+        "legend": [
+          "Course mapping",
+          "Class and period details",
+          "Read-only settings note"
+        ],
+        "uses": [
+          {
+            "figure": 8,
+            "section": "3",
+            "caption": "Class Settings with standardized course mapping and read-only configuration details."
+          }
+        ]
+      },
+      {
+        "name": "FAC-32-archived-classes",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 9,
+            "section": "3",
+            "caption": "Archived Classes list."
+          }
+        ]
+      },
+      {
+        "name": "FAC-08-class-roster",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 10,
+            "section": "4",
+            "caption": "Class roster before import."
+          }
+        ]
+      },
+      {
+        "name": "FAC-09-roster-import-upload",
+        "annotated": false,
+        "legend": [
+          "Roster file",
+          "Inspect file"
+        ],
+        "uses": [
+          {
+            "figure": 11,
+            "section": "4",
+            "caption": "Roster import upload step."
+          }
+        ]
+      },
+      {
+        "name": "FAC-10-roster-import-mapping",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 12,
+            "section": "4",
+            "caption": "Column mapping step."
+          }
+        ]
+      },
+      {
+        "name": "FAC-11-roster-import-review",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 13,
+            "section": "4",
+            "caption": "Validation preview before committing the roster."
+          }
+        ]
+      },
+      {
+        "name": "FAC-12-roster-import-complete",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 14,
+            "section": "4",
+            "caption": "Import completion summary."
+          }
+        ]
+      },
+      {
+        "name": "FAC-13-class-roster",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 15,
+            "section": "4",
+            "caption": "Class roster after import."
+          }
+        ]
+      },
+      {
+        "name": "FAC-27-welcome-email-dialog",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 16,
+            "section": "4",
+            "caption": "Welcome email confirmation dialog for an individual student."
+          }
+        ]
+      },
+      {
+        "name": "FAC-28-welcome-email-queued",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 17,
+            "section": "4",
+            "caption": "Welcome email queued confirmation."
+          }
+        ]
+      },
+      {
+        "name": "FAC-14-create-badge",
+        "annotated": false,
+        "legend": [
+          "Badge name",
+          "Rich-text description",
+          "Criteria",
+          "Skills and alignment",
+          "Artwork and expiry"
+        ],
+        "uses": [
+          {
+            "figure": 18,
+            "section": "5",
+            "caption": "Create Badge Template with rich-text description and criteria editors."
+          }
+        ]
+      },
+      {
+        "name": "FAC-15-badge-preview",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 19,
+            "section": "5",
+            "caption": "Badge preview with artwork, description, and criteria."
+          }
+        ]
+      },
+      {
+        "name": "FAC-16-badge-list",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 20,
+            "section": "5",
+            "caption": "Class badge list with template actions."
+          }
+        ]
+      },
+      {
+        "name": "FAC-17-propose-badge",
+        "annotated": false,
+        "legend": [
+          "Course association",
+          "Badge content",
+          "Validity and artwork",
+          "Create Proposal"
+        ],
+        "uses": [
+          {
+            "figure": 21,
+            "section": "6",
+            "caption": "Propose a Badge form for an approved shared definition."
+          }
+        ]
+      },
+      {
+        "name": "FAC-18-proposal-detail",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 22,
+            "section": "6",
+            "caption": "Proposal detail before submission or while awaiting review."
+          }
+        ]
+      },
+      {
+        "name": "FAC-19-proposal-pending",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 23,
+            "section": "6",
+            "caption": "Proposal in Pending approval status."
+          }
+        ]
+      },
+      {
+        "name": "FAC-20-shared-badge-assigned",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 24,
+            "section": "6",
+            "caption": "Approved shared badge assigned to the class."
+          }
+        ]
+      },
+      {
+        "name": "FAC-21-issue-select",
+        "annotated": false,
+        "legend": [
+          "Badge selection",
+          "Student selection",
+          "Issue action"
+        ],
+        "uses": [
+          {
+            "figure": 25,
+            "section": "7",
+            "caption": "Direct issuance with badge selection and multi-student selection."
+          }
+        ]
+      },
+      {
+        "name": "FAC-22-issuance-result",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 26,
+            "section": "7",
+            "caption": "Issuance result summary."
+          }
+        ]
+      },
+      {
+        "name": "FAC-23-issued-list",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 27,
+            "section": "7",
+            "caption": "Issued credentials for the class."
+          }
+        ]
+      },
+      {
+        "name": "FAC-33-batch-validation-preview",
+        "annotated": false,
+        "legend": [
+          "Row dispositions",
+          "Ready count",
+          "Commit controls"
+        ],
+        "uses": [
+          {
+            "figure": 28,
+            "section": "7",
+            "caption": "Batch validation preview with ready, already-issued, and invalid rows."
+          }
+        ]
+      },
+      {
+        "name": "FAC-34-batch-single-result",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 29,
+            "section": "7",
+            "caption": "Successful single-row batch result with issuance summary."
+          }
+        ]
+      },
+      {
+        "name": "FAC-24-credential-detail",
+        "annotated": false,
+        "legend": [
+          "Status and metadata",
+          "Downloads",
+          "Cryptographic verification",
+          "Sharing"
+        ],
+        "uses": [
+          {
+            "figure": 30,
+            "section": "7",
+            "caption": "Credential detail with status, metadata, downloads, verification, and sharing."
+          }
+        ]
+      },
+      {
+        "name": "FAC-25-revoke-confirm",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 31,
+            "section": "7",
+            "caption": "Revocation form with required reason and confirmation."
+          }
+        ]
+      },
+      {
+        "name": "FAC-26-credential-revoked",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 32,
+            "section": "7",
+            "caption": "Credential after revocation."
+          }
+        ]
+      },
+      {
+        "name": "FAC-29-badge-issuance-monitoring",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 33,
+            "section": "8",
+            "caption": "Faculty required-badge monitoring."
+          }
+        ]
+      },
+      {
+        "name": "FAC-30-all-issued-badges",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 34,
+            "section": "8",
+            "caption": "All issued badges for the faculty member's classes."
+          }
+        ]
+      }
+    ],
+    "student": [
+      {
+        "name": "STU-01-welcome-email",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 1,
+            "section": "2",
+            "caption": "Student welcome email with activation link."
+          }
+        ]
+      },
+      {
+        "name": "STU-02-set-password",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 2,
+            "section": "2",
+            "caption": "Set-password page."
+          }
+        ]
+      },
+      {
+        "name": "STU-03-activation-success",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 3,
+            "section": "2",
+            "caption": "Activation success."
+          }
+        ]
+      },
+      {
+        "name": "STU-12-student-login",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 4,
+            "section": "3",
+            "caption": "Student sign-in page."
+          }
+        ]
+      },
+      {
+        "name": "STU-13-recover-access",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 5,
+            "section": "3",
+            "caption": "Account recovery request."
+          }
+        ]
+      },
+      {
+        "name": "STU-04-dashboard",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 6,
+            "section": "3",
+            "caption": "Student Overview with badge and account summary."
+          }
+        ]
+      },
+      {
+        "name": "STU-05-my-badges",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 7,
+            "section": "4",
+            "caption": "My Badges list."
+          }
+        ]
+      },
+      {
+        "name": "STU-06-badge-detail",
+        "annotated": true,
+        "legend": [
+          "Status",
+          "Criteria, skills, and alignment",
+          "Metadata and downloads",
+          "Cryptographic verification",
+          "Sharing and QR"
+        ],
+        "uses": [
+          {
+            "figure": 8,
+            "section": "4",
+            "caption": "Credential detail with downloads, cryptographic verification, and sharing."
+          }
+        ]
+      },
+      {
+        "name": "STU-07-public-verification",
+        "annotated": true,
+        "legend": [
+          "Current status",
+          "Recipient, criteria, and issuer",
+          "Cryptographic verification",
+          "Machine-readable downloads",
+          "Sharing and QR"
+        ],
+        "uses": [
+          {
+            "figure": 9,
+            "section": "5",
+            "caption": "Public credential verification with status, criteria, issuer, downloads, and sharing."
+          }
+        ]
+      },
+      {
+        "name": "STU-09-profile",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 10,
+            "section": "6",
+            "caption": "Student profile."
+          }
+        ]
+      },
+      {
+        "name": "STU-08-notifications",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 11,
+            "section": "6",
+            "caption": "Notifications page for account and badge messages."
+          }
+        ]
+      },
+      {
+        "name": "STU-10-help",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 12,
+            "section": "6",
+            "caption": "Student Help with verification, download, and recovery guidance."
+          }
+        ]
+      },
+      {
+        "name": "STU-11-public-revoked",
+        "annotated": false,
+        "legend": [],
+        "uses": [
+          {
+            "figure": 13,
+            "section": "6",
+            "caption": "Public verification of a revoked credential. The record remains visible with its revoked status."
+          }
+        ]
+      }
+    ]
+  },
+  "screenshots": {
+    "administrator": {
+      "count": 33,
+      "used": 33,
+      "annotated": 5,
+      "items": [
+        {
+          "id": "ADM-01-login",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-01-login.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "f7647cae93358c727e987e7349656df20e08166b6d1b1b21614b83b6448cff95",
+          "bytes": 291978,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 1,
+              "section": "2",
+              "caption": "Administrator sign-in page."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-02-dashboard",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-02-dashboard.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "b5f8e9df72b6b65ba40de51e1678835db43073a3d827a8ec528e9cd85384858e",
+          "bytes": 475764,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 2,
+              "section": "2",
+              "caption": "Administrator dashboard with institutional summary cards and activity."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-03-departments",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-03-departments.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "113f7ea47be6f41cda7d65e2968282f92502c23d9de2d638be7767b887ca7b51",
+          "bytes": 553568,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 4,
+              "section": "3",
+              "caption": "Departments list with existing institutional units."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-04-create-department",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-04-create-department.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "65a63c81de97235c3ecf6f84af7bd72ccbde2b5f141b884bb9243012b6fed740",
+          "bytes": 452710,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 5,
+              "section": "3",
+              "caption": "Create Department panel with name and code."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-05-departments-created",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-05-departments-created.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "113f7ea47be6f41cda7d65e2968282f92502c23d9de2d638be7767b887ca7b51",
+          "bytes": 553568,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 6,
+              "section": "3",
+              "caption": "Departments list after creating the demonstration department."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-06-academic-years",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-06-academic-years.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "9f924acc4965b1a2d46175cb97699e01a1fb18c83a0203d450ada98da531beff",
+          "bytes": 565297,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 7,
+              "section": "3",
+              "caption": "Academic Years page."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-07-academic-terms",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-07-academic-terms.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "fc73c80d2d037e4fafd41b79bc7589dd9638e0cb5d059a6b23749414def605f2",
+          "bytes": 500060,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 8,
+              "section": "3",
+              "caption": "Academic Terms page."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-08-course-catalog",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-08-course-catalog.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "13039f9337276059e3f7cc18cf5b8abd36a0cbc053d623a4c9f001c11597f565",
+          "bytes": 547000,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 9,
+              "section": "3",
+              "caption": "Standardized course catalog."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-09-create-course",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-09-create-course.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "8abef46bb7386c73259c78cf0444d689921b3eba0fd23fda418db9eda11a6b66",
+          "bytes": 471149,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 10,
+              "section": "3",
+              "caption": "Create Course form."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-10-course-catalog-created",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-10-course-catalog-created.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "13039f9337276059e3f7cc18cf5b8abd36a0cbc053d623a4c9f001c11597f565",
+          "bytes": 547000,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 11,
+              "section": "3",
+              "caption": "Catalog after creating the demonstration course."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-11-create-role",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-11-create-role.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "742f4f2a91317147a4ff51023d64d5f21d33d3f837856c6b68cb34f4b177e5ca",
+          "bytes": 503859,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 12,
+              "section": "3",
+              "caption": "Create Custom Role panel with name, description, and permission selection."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-12-roles-permissions",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-12-roles-permissions.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "37cab8622786cad1916b70eabe97c76936090f7b8d7cc8f877d9b74ee5c50c4f",
+          "bytes": 528484,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 13,
+              "section": "3",
+              "caption": "Roles & Permissions catalog."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-13-create-faculty",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-13-create-faculty.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "c430c39adb3f198635037ee8e9c21ca2db5c3af1379554cfabaa4a350e5a9d74",
+          "bytes": 426873,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 14,
+              "section": "4",
+              "caption": "Create Faculty Account with identity, department, and delegated access sections."
+            }
+          ],
+          "status": "used",
+          "annotated_copy": {
+            "file": "administrator/screenshots/annotated/ADM-13-create-faculty.png",
+            "width": 2880,
+            "height": 1800,
+            "sha256": "c699d46900e3b3c16aa3ceadce0c808fc6dafb7df3ecc985f3ba8207500d9650",
+            "bytes": 432077,
+            "callouts": [
+              "Institutional identity",
+              "Employee ID and department",
+              "Title",
+              "Delegated access"
+            ]
+          }
+        },
+        {
+          "id": "ADM-14-faculty-list",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-14-faculty-list.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "d23e8a6895fd68e78f34bf5f081d281292fbeb2c15d128e6ef0f64d4d4ac54cb",
+          "bytes": 552509,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 15,
+              "section": "4",
+              "caption": "Faculty Management list with account status and actions."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-15-create-staff",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-15-create-staff.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "ed8d5d1bf4a13767565f71587407df7608a20636049ed6949fa1c713d405eb89",
+          "bytes": 453567,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 16,
+              "section": "4",
+              "caption": "Add Staff Account with designation, department, and assigned roles."
+            }
+          ],
+          "status": "used",
+          "annotated_copy": {
+            "file": "administrator/screenshots/annotated/ADM-15-create-staff.png",
+            "width": 2880,
+            "height": 1800,
+            "sha256": "720c5119d3c28c165edad3705922955facd57a43e669e4164d7666fcd5562630",
+            "bytes": 457770,
+            "callouts": [
+              "Staff identity",
+              "Email and designation",
+              "Department",
+              "Assigned custom roles"
+            ]
+          }
+        },
+        {
+          "id": "ADM-16-staff-list",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-16-staff-list.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "0303264c974bc1e3bf01ac83d611b37ea390cf7678d3ba09833d7dcad37c0c8e",
+          "bytes": 584619,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 17,
+              "section": "4",
+              "caption": "Staff Management list."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-17-create-student",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-17-create-student.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "c70fa3fa1e693f682c8e1ef5cf8a5f1b50a2c8b5aa7579f86c41474836131e5e",
+          "bytes": 516452,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 18,
+              "section": "4",
+              "caption": "Add Student panel."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-18-students-list",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-18-students-list.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "750fc8b981603e256e44a00601eb801a0497e09f3bf050e51a2a4409248714aa",
+          "bytes": 548080,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 19,
+              "section": "4",
+              "caption": "Student Accounts list with filters and status."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-19-badge-approval-queue",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-19-badge-approval-queue.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "4803f191b5a313c5831488133c87b18d7381bb5c2db890b78f073e8b48e5682d",
+          "bytes": 582423,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 22,
+              "section": "6",
+              "caption": "Badge approval queue with pending faculty proposals."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-20-badge-proposal-review",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-20-badge-proposal-review.png",
+          "width": 2880,
+          "height": 3610,
+          "sha256": "5f2bd681f78e773e6d76b00940677d6fcabb64b2d23d39e49eb5e99d3f6eff99",
+          "bytes": 599682,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 23,
+              "section": "6",
+              "caption": "Proposal review with definition content and review controls."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-21-badge-approved",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-21-badge-approved.png",
+          "width": 2880,
+          "height": 3852,
+          "sha256": "72a4e588e1688b3d6b32c4f93a3433692a95af8b5e8598343e59fde4c351c80f",
+          "bytes": 686399,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 24,
+              "section": "6",
+              "caption": "Approved badge after publication."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-22-shared-badge-library",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-22-shared-badge-library.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "5974e2bcf3439da719393afe00ae74999b68f6f6edb81a4ff0bf462a4b010201",
+          "bytes": 575543,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 25,
+              "section": "6",
+              "caption": "Shared badge library."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-23-notifications",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-23-notifications.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "8ff797835a210c7109a5f9fb27b272260d05ba50f06c840b1e0e0199f711421c",
+          "bytes": 633618,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 29,
+              "section": "8",
+              "caption": "Notification delivery records."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-24-audit-logs",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-24-audit-logs.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "b9c0e743214984e86683ed3c331c9a48ef995c60cc05fea6a6c48460474bf6f3",
+          "bytes": 556358,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 30,
+              "section": "8",
+              "caption": "Audit log with filterable sensitive actions."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-25-backups",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-25-backups.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "1a9fc08e2601ef02bd948e8ebc65009d27b29f15aac608c0f4708481895694cd",
+          "bytes": 455493,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 32,
+              "section": "9",
+              "caption": "Backup & Restore with agent readiness, manual backup, and retention controls."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-26-issuer-settings",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-26-issuer-settings.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "33f78cd22fee0dcced04201dbe716f8384232133b7381ecc093cfdc0682afa61",
+          "bytes": 496186,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 33,
+              "section": "9",
+              "caption": "Issuer Settings for public presentation."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-27-account",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-27-account.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "551da9f088892f3f7dd01c183f812fb1eef27bc73e1d36163b954fb45a8dd144",
+          "bytes": 491323,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 3,
+              "section": "2",
+              "caption": "Account Settings for display name and password changes."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-28-badge-issuance-monitoring",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-28-badge-issuance-monitoring.png",
+          "width": 2880,
+          "height": 2432,
+          "sha256": "9e5d9b401ddeb5ef0fc6e38b26c65f0cdb6d45fa3b51e59d6c9bf1aa1765f463",
+          "bytes": 680674,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 28,
+              "section": "7",
+              "caption": "Required badge coverage with metrics, filters, exports, and reminder workflow."
+            }
+          ],
+          "status": "used",
+          "annotated_copy": {
+            "file": "administrator/screenshots/annotated/ADM-28-badge-issuance-monitoring.png",
+            "width": 2880,
+            "height": 2432,
+            "sha256": "0e0e3f5e2c33d849bdeb68caebbf785754bb1c0c5d9970fc25fe5b3488a5bc06",
+            "bytes": 687570,
+            "callouts": [
+              "Coverage metrics",
+              "Scoped filters",
+              "Coverage row",
+              "Review reminders"
+            ]
+          }
+        },
+        {
+          "id": "ADM-29-issued-credentials",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-29-issued-credentials.png",
+          "width": 2880,
+          "height": 1922,
+          "sha256": "77e59ce4423bddc4964a01467e26ca64c8e571432f7a51a08ddba09c0cda0eaa",
+          "bytes": 631866,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 27,
+              "section": "7",
+              "caption": "Institution-wide issued credential register."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-30-audit-logs-issuance",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-30-audit-logs-issuance.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "c5068ff6e8e6cbe5c7e5291f903901f78e7402ec8e2290a48700e5a1f13b993d",
+          "bytes": 544211,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 31,
+              "section": "8",
+              "caption": "Audit view focused on badge issuance and revocation events."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-31-classes",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-31-classes.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "c79c5318d8ef267c04efba34601beaf28da3bfeb72c897e92a5984add58cf5ee",
+          "bytes": 553225,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 21,
+              "section": "5",
+              "caption": "Institution-wide Classes list."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "ADM-32-badge-definition",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-32-badge-definition.png",
+          "width": 2880,
+          "height": 3698,
+          "sha256": "0db8dff2c1272564b218c72cf2fed55bd45d27f49de177b51f14a6202f4425e7",
+          "bytes": 672122,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 26,
+              "section": "6",
+              "caption": "Badge definition detail with usage, version history, assignment, and archival controls."
+            }
+          ],
+          "status": "used",
+          "annotated_copy": {
+            "file": "administrator/screenshots/annotated/ADM-32-badge-definition.png",
+            "width": 2880,
+            "height": 3698,
+            "sha256": "9b93e7178a4360fd5cff1a2ce6f2d635ce58b9ffbaac54b3cb37b43bd085b445",
+            "bytes": 674687,
+            "callouts": [
+              "Usage and status",
+              "Archive or create a new version",
+              "Assign to a class section",
+              "Version history"
+            ]
+          }
+        },
+        {
+          "id": "ADM-33-faculty-support",
+          "role": "administrator",
+          "manual": "Administrator Manual",
+          "file": "administrator/screenshots/original/ADM-33-faculty-support.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "3c58edb27d5025f7598d904ab7c31068cc24d28a7205a6d32d00966bb8b5ddac",
+          "bytes": 610592,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 20,
+              "section": "4",
+              "caption": "Faculty Support for delegated account assistance."
+            }
+          ],
+          "status": "used",
+          "annotated_copy": {
+            "file": "administrator/screenshots/annotated/ADM-33-faculty-support.png",
+            "width": 2880,
+            "height": 1800,
+            "sha256": "3f429c5010d2af6b5fbdeb3b7b94d845b64d6afae8495ff64d559338d2f22cc1",
+            "bytes": 617487,
+            "callouts": [
+              "Scoped search and filters",
+              "Account status",
+              "Support actions",
+              "Scope note"
+            ]
+          }
+        }
+      ]
+    },
+    "faculty": {
+      "count": 36,
+      "used": 34,
+      "annotated": 1,
+      "items": [
+        {
+          "id": "FAC-01-activation-email",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-01-activation-email.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "f8c469409520971269c5652fda88df36d7c114a5c53142a89717c1e742a75d3f",
+          "bytes": 125460,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 1,
+              "section": "2",
+              "caption": "Faculty welcome email with a single-use activation link."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-02-set-password",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-02-set-password.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "b33e90ba06bc7acfad2388321d66bba542e79a8e26798602ca1d3aa5af801ce3",
+          "bytes": 301185,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 2,
+              "section": "2",
+              "caption": "Set-password page reached from the activation link."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-03-activation-success",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-03-activation-success.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "cdaedcfd522a6682bc16e56ae3f501492858a327f877ca0722ab1f53cf13f2c0",
+          "bytes": 307747,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 3,
+              "section": "2",
+              "caption": "Activation success confirmation."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-04-dashboard",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-04-dashboard.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "c9d126594e4a3c46088340e7d5e8ed48e96abd2c645f25a1810ecfce444dafdb",
+          "bytes": 461210,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 4,
+              "section": "2",
+              "caption": "Faculty dashboard."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-05-my-classes",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-05-my-classes.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "441a1aedd921163585f560b25db17877a728cd3044a1fc0472d42754fcb971d5",
+          "bytes": 495125,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 5,
+              "section": "3",
+              "caption": "My Classes list."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-06-create-class",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-06-create-class.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "e456e9e9dd180cfeb5525065f3664ebba38ffb641356fc21e694d08d32e02afa",
+          "bytes": 376079,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 6,
+              "section": "3",
+              "caption": "Create Class form with catalog course, class code, section, and academic period."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-07-class-created",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-07-class-created.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "ee13dc61e5b01a7f1dd7cd5523f2196f73915dddc2e2042185b7163ddd451907",
+          "bytes": 493802,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 7,
+              "section": "3",
+              "caption": "New class section ready for roster and badge setup."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-08-class-roster",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-08-class-roster.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "c49ce99baf15fbfe2f08d22bf7e5332e21be4510089ad45aa55018d983623b0e",
+          "bytes": 496218,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 10,
+              "section": "4",
+              "caption": "Class roster before import."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-09-roster-import-upload",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-09-roster-import-upload.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "afeb4a2987890c14ce1afd2dae62d839684d46c0f840d59d9a6d4d460d7cd164",
+          "bytes": 504799,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 11,
+              "section": "4",
+              "caption": "Roster import upload step."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-10-roster-import-mapping",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-10-roster-import-mapping.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "6c257b97339da413b88ae4cfceb2c3c014b2c362f38c8da639517fda4a0fc410",
+          "bytes": 509693,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 12,
+              "section": "4",
+              "caption": "Column mapping step."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-11-roster-import-review",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-11-roster-import-review.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "f6273248ec576c3eec4c8c8ab2985c2756f7f33c9ef0abd445a474396f8ab7fc",
+          "bytes": 499649,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 13,
+              "section": "4",
+              "caption": "Validation preview before committing the roster."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-12-roster-import-complete",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-12-roster-import-complete.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "63bc9fcfe6451437479a49626d96f5079cbcabdd266465e189c4817381a9c48f",
+          "bytes": 490805,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 14,
+              "section": "4",
+              "caption": "Import completion summary."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-13-class-roster",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-13-class-roster.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "fcee37e5cccde1b46187055f6db6abf08f9015344ff491a9439661a2f775c7f4",
+          "bytes": 470813,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 15,
+              "section": "4",
+              "caption": "Class roster after import."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-14-create-badge",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-14-create-badge.png",
+          "width": 2880,
+          "height": 3912,
+          "sha256": "bf022b36bae9729bea05f54c9239d6610b8466e47e86275cb7d894fd16df5064",
+          "bytes": 725884,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 18,
+              "section": "5",
+              "caption": "Create Badge Template with rich-text description and criteria editors."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-15-badge-preview",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-15-badge-preview.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "c177b8bf278559bfbd648f2b7a03a63b9e078bd7d2af464315a953ee0a1943d4",
+          "bytes": 380310,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 19,
+              "section": "5",
+              "caption": "Badge preview with artwork, description, and criteria."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-16-badge-list",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-16-badge-list.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "4e5713859293e043fbac1e22e8a395a62a471543f381a8ccdaced0fe9668a1c1",
+          "bytes": 438988,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 20,
+              "section": "5",
+              "caption": "Class badge list with template actions."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-17-propose-badge",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-17-propose-badge.png",
+          "width": 2880,
+          "height": 3504,
+          "sha256": "f0f946ee6046f0f48a2b1ef3ea4cde3bbd9271ffe999427884822dfb00762dd4",
+          "bytes": 731661,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 21,
+              "section": "6",
+              "caption": "Propose a Badge form for an approved shared definition."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-18-proposal-detail",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-18-proposal-detail.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "d2906ad7ecf7ea41df305c5e69c3e21bb1b4dfc8863e9e4523beba623889d3ef",
+          "bytes": 341106,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 22,
+              "section": "6",
+              "caption": "Proposal detail before submission or while awaiting review."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-19-proposal-pending",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-19-proposal-pending.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "5799a65c600a604b3e152676b87f59f40cc394aed5ba7280081ca8b05eaf0a35",
+          "bytes": 387729,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 23,
+              "section": "6",
+              "caption": "Proposal in Pending approval status."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-20-shared-badge-assigned",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-20-shared-badge-assigned.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "06fe11f195900bb5008dddf4cd866bdbfc38bf26b80001be002b669300e83595",
+          "bytes": 427451,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 24,
+              "section": "6",
+              "caption": "Approved shared badge assigned to the class."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-21-issue-select",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-21-issue-select.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "6d667ff84c3a30b3adad45b29f4cd69678fedab9c4ecb09c44c59aa41c1456b0",
+          "bytes": 415786,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 25,
+              "section": "7",
+              "caption": "Direct issuance with badge selection and multi-student selection."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-22-issuance-result",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-22-issuance-result.png",
+          "width": 2880,
+          "height": 5586,
+          "sha256": "d8f4b9d41f1661ee8bcea6e985b7442aa6decfcbcca8414c6ae728ad30747875",
+          "bytes": 1186977,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 26,
+              "section": "7",
+              "caption": "Issuance result summary."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-23-issued-list",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-23-issued-list.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "1a33cb8239bc57b28588a63bf0cf9a3c3e3811f932102b0e24f560888ed15ed7",
+          "bytes": 408363,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 27,
+              "section": "7",
+              "caption": "Issued credentials for the class."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-24-credential-detail",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-24-credential-detail.png",
+          "width": 2880,
+          "height": 4796,
+          "sha256": "d2943032f18a9c09cfc705d37afac0d2fee580753da4df0e7038a49accc5df5c",
+          "bytes": 926913,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 30,
+              "section": "7",
+              "caption": "Credential detail with status, metadata, downloads, verification, and sharing."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-24b-credential-detail-active",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-24b-credential-detail-active.png",
+          "width": 2880,
+          "height": 5098,
+          "sha256": "feb49c07701bb1fd9356cde0b64ccec5043b4016042d327a5dd4f8520d94ab5b",
+          "bytes": 1105919,
+          "used_in_manual": false,
+          "figures": [],
+          "status": "supplementary-or-known-issue",
+          "note": "Alternate capture of the credential detail page before revocation; superseded by FAC-24-credential-detail for manual figure use."
+        },
+        {
+          "id": "FAC-25-revoke-confirm",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-25-revoke-confirm.png",
+          "width": 2880,
+          "height": 4716,
+          "sha256": "8d8178446bb3c6d201c4a88966a37b497311d21dc1afacfc9d3284228e447aa3",
+          "bytes": 931933,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 31,
+              "section": "7",
+              "caption": "Revocation form with required reason and confirmation."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-26-credential-revoked",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-26-credential-revoked.png",
+          "width": 2880,
+          "height": 3544,
+          "sha256": "5a59e72026ed4dc83618be59cbb8bcd8eeb14a5d8650f5cf7dfa0b935e5ca862",
+          "bytes": 762326,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 32,
+              "section": "7",
+              "caption": "Credential after revocation."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-27-welcome-email-dialog",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-27-welcome-email-dialog.png",
+          "width": 2880,
+          "height": 2280,
+          "sha256": "48c42a0afbebba35731b7145526a6b6049b7f4566ef0ad9311033a394d0a2b1d",
+          "bytes": 600067,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 16,
+              "section": "4",
+              "caption": "Welcome email confirmation dialog for an individual student."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-28-welcome-email-queued",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-28-welcome-email-queued.png",
+          "width": 2880,
+          "height": 2380,
+          "sha256": "9bbc4981592e0d005aac9acba6b7f71759f4064518c070f052eea7b91ce3f1d0",
+          "bytes": 618316,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 17,
+              "section": "4",
+              "caption": "Welcome email queued confirmation."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-29-badge-issuance-monitoring",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-29-badge-issuance-monitoring.png",
+          "width": 2880,
+          "height": 2068,
+          "sha256": "ca359df4c20563f27cab1f2a51111826c8bede6b6b40ee79ddd667fdb9ad29c8",
+          "bytes": 570535,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 33,
+              "section": "8",
+              "caption": "Faculty required-badge monitoring."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-30-all-issued-badges",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-30-all-issued-badges.png",
+          "width": 2880,
+          "height": 1922,
+          "sha256": "8dfce5c4c64c5f393b49f3125388787a5494ff1d20602d0424df0a8a2e5fb074",
+          "bytes": 581814,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 34,
+              "section": "8",
+              "caption": "All issued badges for the faculty member's classes."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-31-class-settings",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-31-class-settings.png",
+          "width": 2880,
+          "height": 2644,
+          "sha256": "bf45bee9310cd11f8fc21dafbb9ada1926a7f57b03d2b19c0046459dd572c37b",
+          "bytes": 589410,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 8,
+              "section": "3",
+              "caption": "Class Settings with standardized course mapping and read-only configuration details."
+            }
+          ],
+          "status": "used",
+          "annotated_copy": {
+            "file": "faculty/screenshots/annotated/FAC-31-class-settings.png",
+            "width": 2880,
+            "height": 2644,
+            "sha256": "42d662c07a96b85c28e433cf98df1e9f0dd4f1de38c8d18e904415e15a5f868c",
+            "bytes": 590788,
+            "callouts": [
+              "Standardized course mapping",
+              "Read-only class details",
+              "Return to classes"
+            ]
+          }
+        },
+        {
+          "id": "FAC-32-archived-classes",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-32-archived-classes.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "6f9f7541abb5bf83bcc8583454ff39b3c0d9a5a46e759174fd9bddeb1bbe5340",
+          "bytes": 532229,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 9,
+              "section": "3",
+              "caption": "Archived Classes list."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-33-batch-validation-preview",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-33-batch-validation-preview.png",
+          "width": 2880,
+          "height": 6486,
+          "sha256": "2f157d9a6ca53fa60b5474fa936bd14c5a7a32c62f6a2cc184cd4f37b80f1d4e",
+          "bytes": 1427557,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 28,
+              "section": "7",
+              "caption": "Batch validation preview with ready, already-issued, and invalid rows."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "FAC-34-batch-multi-row-error",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-34-batch-multi-row-error.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "1a2065285702ff8a9d9e40a72110eef58a5a94fbdab25b443766b13d9f8a55e7",
+          "bytes": 64758,
+          "used_in_manual": false,
+          "figures": [],
+          "status": "supplementary-or-known-issue",
+          "note": "Known-issue evidence: multi-row batch commit returned the safe unavailable error and created no credentials. Deliberately excluded from the manual body and retained for the validation report."
+        },
+        {
+          "id": "FAC-34-batch-single-result",
+          "role": "faculty",
+          "manual": "Faculty Manual",
+          "file": "faculty/screenshots/original/FAC-34-batch-single-result.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "e8e401877f208e423742c5e1fa3aa5a04779c12967bcc0a6db6de24f29d03152",
+          "bytes": 484853,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 29,
+              "section": "7",
+              "caption": "Successful single-row batch result with issuance summary."
+            }
+          ],
+          "status": "used"
+        }
+      ]
+    },
+    "student": {
+      "count": 13,
+      "used": 13,
+      "annotated": 2,
+      "items": [
+        {
+          "id": "STU-01-welcome-email",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-01-welcome-email.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "cdc0f52dba4fe53bac43b66b661c08f489544c4306b53f7516fc5ea577a1d459",
+          "bytes": 529874,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 1,
+              "section": "2",
+              "caption": "Student welcome email with activation link."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-02-set-password",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-02-set-password.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "610e81ac5830c46bf783d46a246d2d003b8540161d1aa915c5fe17f060c31ad0",
+          "bytes": 149068,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 2,
+              "section": "2",
+              "caption": "Set-password page."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-03-activation-success",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-03-activation-success.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "80d2b6e7c16dee7216183f81f42fee9398615bb3d9569c328d87e660d05700f3",
+          "bytes": 819021,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 3,
+              "section": "2",
+              "caption": "Activation success."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-04-dashboard",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-04-dashboard.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "6879c3bc0245347bbcb7cdfb39a1db2019fc574fb4dad0848b77c3cd6ac38001",
+          "bytes": 353083,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 6,
+              "section": "3",
+              "caption": "Student Overview with badge and account summary."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-05-my-badges",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-05-my-badges.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "970f2169ff273ba95b5ba98af78879a0337fb1a927c9122b55a34ff408974eed",
+          "bytes": 405298,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 7,
+              "section": "4",
+              "caption": "My Badges list."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-06-badge-detail",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-06-badge-detail.png",
+          "width": 2880,
+          "height": 3922,
+          "sha256": "6eaaeaaf3537ed7f647e1a2dd1cfcb366a8c47e0b20499ccd3f9955cd8e70276",
+          "bytes": 732204,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 8,
+              "section": "4",
+              "caption": "Credential detail with downloads, cryptographic verification, and sharing."
+            }
+          ],
+          "status": "used",
+          "annotated_copy": {
+            "file": "student/screenshots/annotated/STU-06-badge-detail.png",
+            "width": 2880,
+            "height": 3922,
+            "sha256": "40e1c6359bb4398d67284af224ab65490a4e4415783795b95b904936dbe948c3",
+            "bytes": 742913,
+            "callouts": [
+              "Credential status",
+              "Criteria, skills, and alignment",
+              "Metadata and downloads",
+              "Cryptographic verification",
+              "Sharing and QR code"
+            ]
+          }
+        },
+        {
+          "id": "STU-07-public-verification",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-07-public-verification.png",
+          "width": 2880,
+          "height": 3624,
+          "sha256": "4ba1375f6156268f7c6f4860691f680122903ba9f954ea84deca55a59d10bc1d",
+          "bytes": 504144,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 9,
+              "section": "5",
+              "caption": "Public credential verification with status, criteria, issuer, downloads, and sharing."
+            }
+          ],
+          "status": "used",
+          "annotated_copy": {
+            "file": "student/screenshots/annotated/STU-07-public-verification.png",
+            "width": 2880,
+            "height": 3624,
+            "sha256": "b48f1ed52630b5d1dccdc40d2ddf937648c02e2527febdfc9fcf580bad6776e9",
+            "bytes": 514967,
+            "callouts": [
+              "Current status",
+              "Recipient, criteria, and issuer",
+              "Cryptographic verification",
+              "Machine-readable downloads",
+              "Sharing and QR code"
+            ]
+          }
+        },
+        {
+          "id": "STU-08-notifications",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-08-notifications.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "ad6a219b74bafa837dcf88b3704a64e14899e91262b68af39ae96832c9a92608",
+          "bytes": 462068,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 11,
+              "section": "6",
+              "caption": "Notifications page for account and badge messages."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-09-profile",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-09-profile.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "53d73599fb0c27a9035726a327b6612238730fc6b3272f0f8da40a6cb3a95384",
+          "bytes": 432309,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 10,
+              "section": "6",
+              "caption": "Student profile."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-10-help",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-10-help.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "61f6feb2a1af53fc9fa5386dc3477d38a73cf5a2fcba08de124e497ce4a67ef8",
+          "bytes": 500711,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 12,
+              "section": "6",
+              "caption": "Student Help with verification, download, and recovery guidance."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-11-public-revoked",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-11-public-revoked.png",
+          "width": 2880,
+          "height": 3910,
+          "sha256": "7477fc282caafeb42dc17f254786ba4ab43bbfa6bd00e4db7c6f6b9844093f9b",
+          "bytes": 552066,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 13,
+              "section": "6",
+              "caption": "Public verification of a revoked credential. The record remains visible with its revoked status."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-12-student-login",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-12-student-login.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "4c039e42f7a2e6762488e6b4f6be75ed63d3169375e75a627b0208208d8f5a49",
+          "bytes": 794552,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 4,
+              "section": "3",
+              "caption": "Student sign-in page."
+            }
+          ],
+          "status": "used"
+        },
+        {
+          "id": "STU-13-recover-access",
+          "role": "student",
+          "manual": "Student Manual",
+          "file": "student/screenshots/original/STU-13-recover-access.png",
+          "width": 2880,
+          "height": 1800,
+          "sha256": "d3b87c89098e75b400b23b045c28d7913b29b951c0af99b477955e46c44424a0",
+          "bytes": 127434,
+          "used_in_manual": true,
+          "figures": [
+            {
+              "figure": 5,
+              "section": "3",
+              "caption": "Account recovery request."
+            }
+          ],
+          "status": "used"
+        }
+      ]
+    }
+  }
+}
